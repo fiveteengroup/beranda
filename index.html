@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Cashier Desk & Small Monitor</title>
+  <title>3D Cashier Desk & Small Monitor (9:16)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    /* Reset and lock viewport so the 3D scene always fits the screen with zero scroll */
+    /* Reset and lock viewport so the 9:16 stage always fits the screen with zero scroll */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -16,16 +16,29 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1e293b;
+      background: #0b1120;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       font-family: Inter, system-ui, -apple-system, sans-serif;
     }
+    /* 9:16 stage wrapper centered inside the viewport */
+    #stage916 {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      transform: translate(-50%, -50%);
+      overflow: hidden;
+      background: #1e293b;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+      border-radius: 16px;
+    }
     canvas#scene {
       display: block;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       cursor: grab;
     }
     canvas#scene:active {
@@ -33,7 +46,7 @@
     }
     /* Floating textless toggle switches projected beside each 3D lamp */
     .lamp-toggle {
-      position: fixed;
+      position: absolute;
       left: 0;
       top: 0;
       transform: translate(-120%, -50%);
@@ -81,11 +94,11 @@
     .lamp-toggle[aria-pressed="true"] .toggle-knob {
       transform: translateX(13px);
     }
-    /* Top-right floating controls */
+    /* Top-right floating controls inside 9:16 stage */
     .top-controls {
-      position: fixed;
-      top: 16px;
-      right: 16px;
+      position: absolute;
+      top: 14px;
+      right: 14px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -122,7 +135,6 @@
       width: 16px;
       height: 16px;
     }
-    /* Show Moon in night mode, Sun in day mode */
     .night-toggle .sun-icon {
       display: none;
       color: #f59e0b;
@@ -188,71 +200,99 @@
       background: rgba(15, 23, 42, 0.82);
       border-color: rgba(248, 250, 252, 0.22);
     }
-    /* Owner Login Modal */
+    /* Owner Login & Panel Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 14px;
       z-index: 60;
       touch-action: pan-y;
       user-select: text;
       -webkit-user-select: text;
       overflow-y: auto;
+      opacity: 0;
+      transition: opacity 0.22s ease;
     }
     .modal-backdrop.open {
       display: flex;
+      opacity: 1;
     }
     .modal-card {
       width: 100%;
-      max-width: 420px;
-      max-height: calc(100dvh - 24px);
+      max-width: 468px;
+      max-height: calc(100dvh - 28px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: 20px;
-      background: #ffffff;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.98) 100%);
       color: #0f172a;
       border: 1px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
     }
     body.night-mode .modal-card {
-      background: #0f172a;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(9, 14, 26, 0.98) 100%);
       color: #f8fafc;
-      border-color: rgba(248, 250, 252, 0.14);
+      border-color: rgba(148, 163, 184, 0.2);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(248, 250, 252, 0.06) inset;
     }
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       position: sticky;
       top: -18px;
       margin: -18px -18px 0 -18px;
-      padding: 14px 18px 10px 18px;
+      padding: 15px 18px 13px 18px;
       background: inherit;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      z-index: 2;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      z-index: 3;
+    }
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .modal-badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+      flex-shrink: 0;
+    }
+    .modal-card.is-owner .modal-badge-dot {
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
     }
     .modal-title {
       font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-weight: 750;
+      letter-spacing: -0.015em;
     }
     .modal-close {
-      border: none;
-      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(148, 163, 184, 0.14);
       color: inherit;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       font-size: 20px;
       line-height: 1;
       cursor: pointer;
@@ -261,11 +301,22 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .modal-close:hover {
+      background: rgba(239, 68, 68, 0.16);
+      color: #ef4444;
+      transform: rotate(90deg);
     }
     .modal-desc {
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #475569;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      text-align: left;
     }
     body.night-mode .modal-desc {
       color: #94a3b8;
@@ -276,27 +327,35 @@
       gap: 5px;
     }
     .field-label {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    body.night-mode .field-label {
+      color: #94a3b8;
     }
     .field-input {
       width: 100%;
-      min-height: 42px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      min-height: 41px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.9);
       color: #0f172a;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     body.night-mode .field-input {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.85);
       color: #f8fafc;
-      border-color: #334155;
+      border-color: rgba(148, 163, 184, 0.25);
     }
     .field-input:focus {
       border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
     }
     .check-row {
       display: flex;
@@ -327,66 +386,89 @@
     .btn-secondary,
     .btn-primary,
     .btn-danger {
-      min-height: 40px;
-      padding: 9px 14px;
-      border-radius: 11px;
+      min-height: 39px;
+      padding: 8px 14px;
+      border-radius: 12px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
       border: 1px solid transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
+    }
+    .btn-secondary:active,
+    .btn-primary:active,
+    .btn-danger:active {
+      transform: scale(0.97);
     }
     .btn-secondary {
-      background: transparent;
+      background: rgba(148, 163, 184, 0.1);
       color: inherit;
-      border-color: rgba(148, 163, 184, 0.4);
+      border-color: rgba(148, 163, 184, 0.35);
     }
     .btn-primary {
-      background: #0f172a;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
     }
     body.night-mode .btn-primary {
-      background: #f59e0b;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       color: #0f172a;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
     }
     .btn-danger {
-      background: #fee2e2;
-      color: #991b1b;
-      border-color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.35);
     }
     .status-box {
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 12px;
       line-height: 1.45;
       display: none;
+      text-align: left;
     }
     .status-box.visible {
       display: block;
     }
     .status-box.error {
-      background: #fef2f2;
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    body:not(.night-mode) .status-box.error {
       color: #991b1b;
-      border: 1px solid #fecaca;
     }
     .status-box.success {
-      background: #ecfdf5;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    body:not(.night-mode) .status-box.success {
       color: #065f46;
-      border: 1px solid #a7f3d0;
     }
     .owner-profile {
       display: none;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.1);
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.06) 100%);
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
     .owner-profile.active {
       display: flex;
+    }
+    .owner-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
     }
     .owner-profile img {
       width: 40px;
@@ -394,6 +476,7 @@
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
+      border: 2px solid rgba(16, 185, 129, 0.55);
     }
     .owner-meta {
       display: flex;
@@ -402,33 +485,99 @@
       min-width: 0;
     }
     .owner-name {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 750;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .owner-handle {
-      font-size: 12px;
+      font-size: 11px;
       color: #64748b;
     }
-    /* Owner Product Manager inside Modal */
+    body.night-mode .owner-handle {
+      color: #94a3b8;
+    }
+    .owner-pill-verified {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
     .owner-products-section {
       display: none;
       flex-direction: column;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      gap: 12px;
+      padding-top: 2px;
     }
     .owner-products-section.active {
       display: flex;
     }
-    .section-subtitle {
-      font-size: 13px;
+    .rack-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .rack-tab {
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .rack-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+    body.night-mode .rack-tab.active {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+    .rack-tab-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #10b981;
+    }
+    .rack-tab.active .rack-tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+    }
+    .panel-card {
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .product-grid-row {
+      display: grid;
+      grid-template-columns: 1fr 118px;
+      gap: 8px;
+    }
+    .product-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
     .file-upload-box {
@@ -436,29 +585,39 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 10px;
-      border-radius: 11px;
-      border: 1px dashed #94a3b8;
-      background: rgba(148, 163, 184, 0.08);
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.55);
+      background: rgba(148, 163, 184, 0.07);
       font-size: 12px;
       min-width: 0;
+      text-align: left;
     }
     .file-upload-box input[type="file"] {
-      font-size: 12px;
+      font-size: 11px;
       min-width: 0;
       flex: 1;
     }
-    .product-grid-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .product-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      padding: 0 2px;
+      text-align: left;
     }
     .product-list {
-      max-height: 165px;
+      max-height: 168px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      padding-right: 2px;
     }
     .product-item {
       display: flex;
@@ -466,26 +625,27 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.11);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       font-size: 12px;
     }
     .product-item-info {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
     .product-thumb {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       object-fit: contain;
-      border-radius: 6px;
+      border-radius: 8px;
       background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 8px 8px;
       flex-shrink: 0;
     }
     .product-item-title {
-      font-weight: 600;
+      font-weight: 650;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -495,18 +655,32 @@
       color: #64748b;
     }
     .btn-mini-del {
-      border: none;
-      background: #fee2e2;
-      color: #991b1b;
-      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      border-radius: 9px;
       padding: 6px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background 0.15s ease;
     }
-    /* Responsive adjustments for mobile phones */
+    .btn-mini-del:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
     @media (max-width: 480px) {
+      #stage916 {
+        border-radius: 0;
+      }
       .top-controls {
         top: 12px;
         right: 12px;
@@ -522,23 +696,32 @@
       }
       .modal-card {
         max-width: 100%;
-        max-height: 88dvh;
-        border-radius: 22px 22px 0 0;
-        padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px;
+        max-height: 91dvh;
+        border-radius: 24px 24px 0 0;
+        padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
         border-left: none;
         border-right: none;
         border-bottom: none;
       }
+      .modal-card::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.45);
+        margin: -6px auto 8px auto;
+      }
       .modal-header {
         top: -16px;
         margin: -16px -16px 0 -16px;
-        padding: 14px 16px 10px 16px;
+        padding: 12px 16px 12px 16px;
       }
-      /* Prevent iOS Safari automatic page zoom when focusing input fields */
       .field-input {
         font-size: 16px;
       }
-      .product-grid-row {
+      .product-grid-row,
+      .product-grid-3 {
         grid-template-columns: 1fr;
       }
       .file-upload-box {
@@ -548,24 +731,11 @@
       .file-upload-box input[type="file"] {
         width: 100%;
       }
-      .modal-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-      .modal-actions .btn-primary {
-        grid-column: span 2;
-      }
-      .modal-actions:not(:has(#ownerLogoutBtn[style*="inline"])) .btn-primary {
-        grid-column: auto;
-      }
-      #addRack1ProductBtn {
-        width: 100%;
-      }
     }
-    /* Floating product focus bar when zoomed in on a product */
+    /* Floating focus bar when zoomed into a product or monitor */
     .product-focus-bar {
-      position: fixed;
-      bottom: 22px;
+      position: absolute;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       display: inline-flex;
@@ -585,6 +755,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
     }
     .product-focus-bar.visible {
       opacity: 1;
@@ -609,54 +780,76 @@
   </style>
 </head>
 <body class="night-mode">
-  <canvas id="scene"></canvas>
+  <div id="stage916" aria-label="9:16 3D Stage">
+    <canvas id="scene"></canvas>
 
-  <!-- Floating bar shown when zoomed into a clicked rack product -->
-  <div id="productFocusBar" class="product-focus-bar" role="status">
-    <span id="focusedProductName">Produk</span>
-    <button type="button" id="resetZoomBtn" class="focus-close-btn">Kembali</button>
-  </div>
+    <!-- Floating bar shown when zoomed into a clicked rack product or monitor -->
+    <div id="productFocusBar" class="product-focus-bar" role="status">
+      <span id="focusedProductName">Produk</span>
+      <button type="button" id="resetZoomBtn" class="focus-close-btn">Kembali</button>
+    </div>
 
-  <div class="top-controls">
-    <button type="button" id="ownerLoginBtn" class="owner-btn" aria-haspopup="dialog" aria-label="Owner Settings" title="Owner Settings">
-      <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-      <img id="ownerAvatar" class="owner-avatar" alt="Owner avatar" />
-      <span id="ownerBtnLabel" style="display:none;">Owner Login</span>
+    <div class="top-controls">
+      <button type="button" id="ownerLoginBtn" class="owner-btn" aria-haspopup="dialog" aria-label="Owner Settings" title="Owner Settings">
+        <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <img id="ownerAvatar" class="owner-avatar" alt="Owner avatar" />
+        <span id="ownerBtnLabel" style="display:none;">Owner Login</span>
+      </button>
+
+      <button type="button" id="nightToggle" class="night-toggle" aria-pressed="true" aria-label="Toggle Malam / Siang" title="Toggle Malam / Siang">
+        <span class="mode-icon moon-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+        <span class="mode-icon sun-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </span>
+        <span class="toggle-pill"><span class="toggle-knob"></span></span>
+      </button>
+    </div>
+
+    <!-- Textless 1-lamp = 1-toggle switches positioned beside each lamp -->
+    <button type="button" class="lamp-toggle" data-lamp="desk" aria-label="Kasir" aria-pressed="false">
+      <span class="toggle-pill"><span class="toggle-knob"></span></span>
     </button>
-
-    <button type="button" id="nightToggle" class="night-toggle" aria-pressed="true" aria-label="Toggle Malam / Siang" title="Toggle Malam / Siang">
-      <span class="mode-icon moon-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </span>
-      <span class="mode-icon sun-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-        </svg>
-      </span>
+    <button type="button" class="lamp-toggle" data-lamp="rack-0" aria-label="Rak 1" aria-pressed="false">
+      <span class="toggle-pill"><span class="toggle-knob"></span></span>
+    </button>
+    <button type="button" class="lamp-toggle" data-lamp="rack-1" aria-label="Rak 2" aria-pressed="false">
+      <span class="toggle-pill"><span class="toggle-knob"></span></span>
+    </button>
+    <button type="button" class="lamp-toggle" data-lamp="rack-2" aria-label="Rak 3" aria-pressed="false">
       <span class="toggle-pill"><span class="toggle-knob"></span></span>
     </button>
   </div>
 
-  <!-- Owner GitHub Token Modal -->
+  <!-- Owner GitHub Token & Rack 1–3 Manager Modal -->
   <div id="ownerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
-    <div class="modal-card">
+    <div id="ownerModalCard" class="modal-card">
       <div class="modal-header">
-        <h2 id="ownerModalTitle" class="modal-title">Owner Login (GitHub Token)</h2>
+        <div class="modal-title-wrap">
+          <span class="modal-badge-dot" aria-hidden="true"></span>
+          <h2 id="ownerModalTitle" class="modal-title">Owner Login (GitHub Token)</h2>
+        </div>
         <button type="button" id="closeOwnerModal" class="modal-close" aria-label="Close">&times;</button>
       </div>
 
       <div id="ownerProfileCard" class="owner-profile">
-        <img id="profileAvatar" alt="GitHub profile" />
-        <div class="owner-meta">
-          <div id="profileName" class="owner-name">Owner</div>
-          <div id="profileHandle" class="owner-handle">@username</div>
+        <div class="owner-profile-left">
+          <img id="profileAvatar" alt="GitHub profile" />
+          <div class="owner-meta">
+            <div id="profileName" class="owner-name">Owner</div>
+            <div id="profileHandle" class="owner-handle">@username</div>
+          </div>
         </div>
+        <span class="owner-pill-verified">Verified</span>
       </div>
 
       <p id="ownerLoginDesc" class="modal-desc">
@@ -700,88 +893,92 @@
 
       <div id="ownerStatusBox" class="status-box" role="status"></div>
 
-      <!-- Owner Rack 1 Transparent PNG Product Manager (visible after Owner Login) -->
+      <!-- Owner Rack 1–3 Transparent PNG Product Manager -->
       <div id="ownerProductsSection" class="owner-products-section">
-        <div class="section-subtitle">
-          <span>Produk Rak 1 (Berjejer 10 ke Belakang)</span>
-          <span id="rack1CountBadge" style="font-size:11px;color:#10b981;">0 baris</span>
+        <div class="rack-tabs" role="tablist" aria-label="Pilih Rak">
+          <button type="button" class="rack-tab active" data-rack="0" role="tab" aria-selected="true">
+            <span>Rak 1</span>
+            <span id="rackBadge0" class="rack-tab-badge">0</span>
+          </button>
+          <button type="button" class="rack-tab" data-rack="1" role="tab" aria-selected="false">
+            <span>Rak 2</span>
+            <span id="rackBadge1" class="rack-tab-badge">0</span>
+          </button>
+          <button type="button" class="rack-tab" data-rack="2" role="tab" aria-selected="false">
+            <span>Rak 3</span>
+            <span id="rackBadge2" class="rack-tab-badge">0</span>
+          </button>
         </div>
 
-        <div class="field-group">
-          <label for="prodPngInput" class="field-label">Upload PNG Transparan</label>
-          <div class="file-upload-box">
-            <input id="prodPngInput" type="file" accept="image/png,image/webp" />
-            <span id="pngPreviewStatus" style="font-size:11px;color:#64748b;">Belum dipilih</span>
-          </div>
-        </div>
-
-        <div class="product-grid-row">
+        <div class="panel-card">
           <div class="field-group">
-            <label for="prodNameInput" class="field-label">Nama Produk</label>
-            <input id="prodNameInput" type="text" class="field-input" placeholder="Botol Kopi" />
+            <label for="prodPngInput" class="field-label">PNG Transparan (HD)</label>
+            <div class="file-upload-box">
+              <input id="prodPngInput" type="file" accept="image/png,image/webp" />
+              <span id="pngPreviewStatus" style="font-size:11px;color:#64748b;white-space:nowrap;">Belum dipilih</span>
+            </div>
           </div>
-          <div class="field-group">
-            <label for="prodShelfSelect" class="field-label">Tingkat Rak 1</label>
-            <select id="prodShelfSelect" class="field-input">
-              <option value="3">Tingkat 4 (Atas)</option>
-              <option value="2" selected>Tingkat 3</option>
-              <option value="1">Tingkat 2</option>
-              <option value="0">Tingkat 1 (Bawah)</option>
-            </select>
+
+          <div class="product-grid-row">
+            <div class="field-group">
+              <label for="prodNameInput" class="field-label">Nama Produk</label>
+              <input id="prodNameInput" type="text" class="field-input" placeholder="Botol Kopi" />
+            </div>
+            <div class="field-group">
+              <label for="prodDepthCountInput" class="field-label">Ke Belakang (1–10)</label>
+              <input id="prodDepthCountInput" type="number" min="1" max="10" value="10" class="field-input" />
+            </div>
+          </div>
+
+          <div class="product-grid-3">
+            <div class="field-group">
+              <label for="prodShelfSelect" class="field-label">Tingkat</label>
+              <select id="prodShelfSelect" class="field-input">
+                <option value="3">T4 (Atas)</option>
+                <option value="2" selected>T3</option>
+                <option value="1">T2</option>
+                <option value="0">T1 (Bawah)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="prodColSelect" class="field-label">Kolom</label>
+              <select id="prodColSelect" class="field-input">
+                <option value="0">K1 (Kiri)</option>
+                <option value="1">K2</option>
+                <option value="2">K3</option>
+                <option value="3">K4 (Kanan)</option>
+              </select>
+            </div>
+            <div class="field-group" style="justify-content:flex-end;">
+              <button type="button" id="addRackProductBtn" class="btn-primary" style="width:100%;">+ Simpan</button>
+            </div>
           </div>
         </div>
 
-        <div class="product-grid-row">
-          <div class="field-group">
-            <label for="prodColSelect" class="field-label">Baris Kiri-Kanan</label>
-            <select id="prodColSelect" class="field-input">
-              <option value="0">Kolom 1 (Kiri)</option>
-              <option value="1">Kolom 2</option>
-              <option value="2">Kolom 3</option>
-              <option value="3">Kolom 4 (Kanan)</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="prodDepthCountInput" class="field-label">Jumlah ke Belakang (1–10)</label>
-            <input id="prodDepthCountInput" type="number" min="1" max="10" value="10" class="field-input" />
-          </div>
+        <div class="product-list-header">
+          <span id="rackListHeading">Daftar Produk • Rak 1</span>
+          <span id="rackListCount">0 item</span>
         </div>
+        <div id="rackProductList" class="product-list"></div>
 
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" id="addRack1ProductBtn" class="btn-primary">+ Tambah ke Rak 1</button>
-        </div>
-
-        <div id="rack1ProductList" class="product-list"></div>
-
-        <div class="modal-actions" style="margin-top:6px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);">
-          <button type="button" id="ownerLogoutBtn" class="btn-danger" style="display:none;">Logout Owner</button>
-          <button type="button" id="doneOwnerBtn" class="btn-secondary">Selesai</button>
+        <div class="panel-footer">
+          <button type="button" id="ownerLogoutBtn" class="btn-danger" style="display:none;">Logout</button>
+          <button type="button" id="doneOwnerBtn" class="btn-secondary" style="margin-left:auto;">Selesai</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Textless 1-lamp = 1-toggle switches positioned beside each lamp -->
-  <button type="button" class="lamp-toggle" data-lamp="desk" aria-label="Kasir" aria-pressed="false">
-    <span class="toggle-pill"><span class="toggle-knob"></span></span>
-  </button>
-  <button type="button" class="lamp-toggle" data-lamp="rack-0" aria-label="Rak 1" aria-pressed="false">
-    <span class="toggle-pill"><span class="toggle-knob"></span></span>
-  </button>
-  <button type="button" class="lamp-toggle" data-lamp="rack-1" aria-label="Rak 2" aria-pressed="false">
-    <span class="toggle-pill"><span class="toggle-knob"></span></span>
-  </button>
-  <button type="button" class="lamp-toggle" data-lamp="rack-2" aria-label="Rak 3" aria-pressed="false">
-    <span class="toggle-pill"><span class="toggle-knob"></span></span>
-  </button>
-
   <script>
     (function () {
       'use strict';
 
+      // Target aspect ratio locked to 9:16
+      const TARGET_ASPECT = 9 / 16;
+
       // Core Three.js references
-      let renderer, scene, camera;
-      let deskGroup, monitorGroup, screenMesh, ledMesh, screenTex;
+      let renderer, scene, camera, stageEl;
+      let deskGroup, monitorGroup, housingGroup, screenMesh, ledMesh, screenTex;
       let clockGroup, clockHourHand, clockMinuteHand, clockSecondHand, clockFaceTex;
       let floorMesh, hemiLight, keyLight, fillLight;
       let isNightMode = true;
@@ -804,16 +1001,65 @@
       const projVec = new THREE.Vector3();
       let animationFrameId = null;
 
-      // Owner GitHub session state
+      // Owner GitHub session & Rack 1–3 product state
       const OWNER_SESSION_KEY = 'pos_owner_github_session_v1';
-      const RACK1_PRODUCTS_KEY = 'pos_rack1_png_products_v1';
+      const RACKS_PRODUCTS_KEY = 'pos_racks_png_products_v1';
+      const LEGACY_RACK1_KEY = 'pos_rack1_png_products_v2';
       let ownerSession = null;
+      let activeRackIndex = 0; // 0 = Rak 1, 1 = Rak 2, 2 = Rak 3
       let rackGroups = [];
-      let rack1ProductMeshes = null;
-      let rack1Products = [];
+      let rackProductMeshGroups = [null, null, null];
+      let racksProducts = [[], [], []];
       let pendingPngDataUrl = '';
       let pendingPngAspect = 1;
       const loadedProductTextures = {};
+
+      // Default catalog products shown inside the 3D Monitor UI (merged with Rak 1-3 items)
+      const DEFAULT_MONITOR_PRODUCTS = [
+        {
+          id: 'pkg-pos-pro',
+          name: 'POS Kasir Pro Pack',
+          category: 'Rak 1 • Bundle',
+          size: '142 MB',
+          accent: '#f59e0b',
+          driveUrl: 'https://drive.google.com/drive/folders/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms'
+        },
+        {
+          id: 'pkg-png-assets',
+          name: 'PNG Produk HD Set',
+          category: 'Rak 2 • Assets',
+          size: '86 MB',
+          accent: '#38bdf8',
+          driveUrl: 'https://drive.google.com/drive/folders/1a2b3c4d5e6f7g8h9i0j'
+        },
+        {
+          id: 'pkg-label-kit',
+          name: 'Template Label & Struk',
+          category: 'Rak 3 • Print',
+          size: '34 MB',
+          accent: '#34d399',
+          driveUrl: 'https://drive.google.com/drive/folders/1z9y8x7w6v5u4t3s2r1q'
+        },
+        {
+          id: 'pkg-inventory-xls',
+          name: 'Stok & Harga Master',
+          category: 'Sheet • CSV',
+          size: '12 MB',
+          accent: '#a78bfa',
+          driveUrl: 'https://drive.google.com/drive/folders/1q2w3e4r5t6y7u8i9o0p'
+        }
+      ];
+
+      // Interactive 3D Monitor screen state (scroll + hitboxes + toast feedback)
+      let monitorScrollX = 0;
+      let monitorMaxScrollX = 0;
+      let isDraggingMonitorScreen = false;
+      let monitorDragStartU = 0;
+      let monitorDragStartScrollX = 0;
+      let monitorDragMoved = false;
+      let monitorHitRects = [];
+      let monitorToastText = '';
+      let monitorToastTimer = null;
 
       // Horizontal X-axis drag state (NO OrbitControls, NO camera rotation/zoom)
       let isDraggingX = false;
@@ -823,39 +1069,57 @@
       const minGroupX = -3.75;
       const maxGroupX = 0;
 
-      // Subtle, locked parallax state (NO OrbitControls, NO camera rotation/zoom)
+      // Subtle, locked parallax state
       let targetParallaxX = 0;
       let targetParallaxY = 0;
       let currentParallaxX = 0;
       let currentParallaxY = 0;
-      const baseCamPos = new THREE.Vector3(0, 1.48, 4.45);
+      const baseCamPos = new THREE.Vector3(0, 1.82, 8.2);
       const baseLookAt = new THREE.Vector3(0, 0.92, 0);
 
-      // Interactive product click & smooth camera zoom state
+      // Interactive product click & monitor zoom state
       const raycaster = new THREE.Raycaster();
       const pointerNdc = new THREE.Vector2();
       let pointerDownPos = { x: 0, y: 0 };
       let focusedProductMesh = null;
-      const currentCamPos = new THREE.Vector3(0, 1.48, 4.45);
+      let isZoomedToMonitor = false;
+      const currentCamPos = new THREE.Vector3(0, 1.82, 8.2);
       const currentLookAt = new THREE.Vector3(0, 0.92, 0);
-      const desiredCamPos = new THREE.Vector3(0, 1.48, 4.45);
+      const desiredCamPos = new THREE.Vector3(0, 1.82, 8.2);
       const desiredLookAt = new THREE.Vector3(0, 0.92, 0);
       const tempWorldPos = new THREE.Vector3();
+      const tempWorldQuat = new THREE.Quaternion();
+      const tempScreenNormal = new THREE.Vector3(0, 0, 1);
+
+      /**
+       * Helper to apply sharp filtering & anisotropic sampling to textures.
+       */
+      function configureSharpTexture(tex) {
+        if (!tex || !renderer) return;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        if (renderer.capabilities && typeof renderer.capabilities.getMaxAnisotropy === 'function') {
+          tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+        }
+        tex.needsUpdate = true;
+      }
 
       /**
        * Initializes the WebGL renderer, scene, lighting, and 3D geometry.
        */
       function init() {
         try {
+          stageEl = document.getElementById('stage916');
           const canvas = document.getElementById('scene');
-          if (!canvas || typeof THREE === 'undefined') return;
+          if (!canvas || !stageEl || typeof THREE === 'undefined') return;
 
           renderer = new THREE.WebGLRenderer({
             canvas: canvas,
             antialias: true,
-            powerPreference: 'low-power'
+            powerPreference: 'high-performance'
           });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
           renderer.shadowMap.enabled = false;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
           renderer.toneMappingExposure = 1.08;
@@ -863,7 +1127,7 @@
           scene = new THREE.Scene();
           scene.background = new THREE.Color(0x1e293b);
 
-          camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 30);
+          camera = new THREE.PerspectiveCamera(40, TARGET_ASPECT, 0.1, 30);
           camera.position.copy(baseCamPos);
           camera.lookAt(baseLookAt);
 
@@ -884,10 +1148,79 @@
           fitCameraToViewport();
           bindEvents();
           restoreOwnerSession();
-          restoreRack1Products();
+          restoreRacksProducts();
         } catch (err) {
           console.error('3D initialization error:', err);
         }
+      }
+
+      /**
+       * Builds combined product list for the 3D monitor carousel.
+       */
+      function getMonitorProducts() {
+        const list = DEFAULT_MONITOR_PRODUCTS.slice();
+        for (let r = 0; r < 3; r++) {
+          const items = racksProducts[r] || [];
+          items.forEach((item, idx) => {
+            list.push({
+              id: 'rack-' + r + '-' + (item.id || idx),
+              name: item.name || 'Produk Rak ' + (r + 1),
+              category: 'Rak ' + (r + 1) + ' • T' + ((item.shelfIndex || 0) + 1),
+              size: (item.depthCount || 10) + ' pcs',
+              accent: '#f59e0b',
+              dataUrl: item.dataUrl || '',
+              driveUrl: 'https://drive.google.com/drive/search?q=' + encodeURIComponent(item.name || 'produk')
+            });
+          });
+        }
+        return list;
+      }
+
+      /**
+       * Shows a temporary status message on the 3D monitor screen.
+       */
+      function showMonitorToast(text) {
+        monitorToastText = text;
+        redrawMonitorScreen();
+        if (monitorToastTimer) {
+          clearTimeout(monitorToastTimer);
+        }
+        monitorToastTimer = setTimeout(() => {
+          monitorToastText = '';
+          redrawMonitorScreen();
+        }, 2200);
+      }
+
+      /**
+       * Enters smooth camera zoom into the physical 3D monitor.
+       */
+      function zoomToMonitor() {
+        focusedProductMesh = null;
+        isZoomedToMonitor = true;
+        targetGroupX = 0;
+        const bar = document.getElementById('productFocusBar');
+        const nameEl = document.getElementById('focusedProductName');
+        if (nameEl) {
+          nameEl.textContent = 'Monitor Produk • Geser & Klik Download Drive';
+        }
+        if (bar) {
+          bar.classList.add('visible');
+        }
+        redrawMonitorScreen();
+      }
+
+      /**
+       * Exits monitor/product zoom back to the default store view.
+       */
+      function clearProductFocus() {
+        focusedProductMesh = null;
+        isZoomedToMonitor = false;
+        isDraggingMonitorScreen = false;
+        const bar = document.getElementById('productFocusBar');
+        if (bar) {
+          bar.classList.remove('visible');
+        }
+        redrawMonitorScreen();
       }
 
       /**
@@ -897,6 +1230,7 @@
         const btn = document.getElementById('ownerLoginBtn');
         const label = document.getElementById('ownerBtnLabel');
         const avatar = document.getElementById('ownerAvatar');
+        const modalCard = document.getElementById('ownerModalCard');
         const profileCard = document.getElementById('ownerProfileCard');
         const profileAvatar = document.getElementById('profileAvatar');
         const profileName = document.getElementById('profileName');
@@ -917,6 +1251,7 @@
             avatar.src = ownerSession.avatar_url;
             profileAvatar.src = ownerSession.avatar_url;
           }
+          if (modalCard) modalCard.classList.add('is-owner');
           if (modalTitle) modalTitle.textContent = 'Owner Panel';
           if (loginForm) loginForm.style.display = 'none';
           if (loginDesc) loginDesc.style.display = 'none';
@@ -932,6 +1267,7 @@
           label.textContent = 'Owner Login';
           label.style.display = 'none';
           avatar.removeAttribute('src');
+          if (modalCard) modalCard.classList.remove('is-owner');
           if (modalTitle) modalTitle.textContent = 'Owner Login (GitHub Token)';
           if (loginForm) loginForm.style.display = 'flex';
           if (loginDesc) loginDesc.style.display = 'block';
@@ -944,57 +1280,99 @@
       }
 
       /**
-       * Restores saved Rack 1 PNG products from localStorage and renders them in 3D.
+       * Restores saved Rak 1–3 PNG products from localStorage (with legacy Rak 1 migration).
        */
-      function restoreRack1Products() {
+      function restoreRacksProducts() {
         try {
-          const raw = window.localStorage.getItem(RACK1_PRODUCTS_KEY);
+          const raw = window.localStorage.getItem(RACKS_PRODUCTS_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              rack1Products = parsed;
+            if (Array.isArray(parsed) && parsed.length === 3) {
+              racksProducts = [
+                Array.isArray(parsed[0]) ? parsed[0] : [],
+                Array.isArray(parsed[1]) ? parsed[1] : [],
+                Array.isArray(parsed[2]) ? parsed[2] : []
+              ];
+            }
+          } else {
+            const legacyRaw = window.localStorage.getItem(LEGACY_RACK1_KEY);
+            if (legacyRaw) {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (Array.isArray(legacyParsed)) {
+                racksProducts[0] = legacyParsed;
+              }
             }
           }
         } catch (err) {
-          console.warn('Failed to restore Rack 1 products:', err);
+          console.warn('Failed to restore racks products:', err);
         }
-        renderRack1ProductListUI();
-        rebuildRack1ProductMeshes();
+        syncRackTabsUI();
+        renderRackProductListUI();
+        for (let r = 0; r < 3; r++) {
+          rebuildRackProductMeshes(r);
+        }
+        redrawMonitorScreen();
       }
 
       /**
-       * Saves Rack 1 PNG products to localStorage.
+       * Saves Rak 1–3 PNG products to localStorage.
        */
-      function saveRack1Products() {
+      function saveRacksProducts() {
         try {
-          window.localStorage.setItem(RACK1_PRODUCTS_KEY, JSON.stringify(rack1Products));
+          window.localStorage.setItem(RACKS_PRODUCTS_KEY, JSON.stringify(racksProducts));
         } catch (err) {
-          setOwnerStatus('error', 'Penyimpanan penuh, kurangi ukuran gambar PNG.');
+          setOwnerStatus('error', 'Penyimpanan penuh (kuota lokal). Coba kurangi jumlah produk atau gunakan PNG lebih ringkas.');
         }
       }
 
       /**
-       * Renders the list of configured Rack 1 products inside the Owner modal.
+       * Updates tab active states and count badges for Rak 1, Rak 2, and Rak 3.
        */
-      function renderRack1ProductListUI() {
-        const listEl = document.getElementById('rack1ProductList');
-        const badgeEl = document.getElementById('rack1CountBadge');
-        if (badgeEl) {
-          badgeEl.textContent = rack1Products.length + ' baris';
+      function syncRackTabsUI() {
+        const tabs = document.querySelectorAll('.rack-tab');
+        tabs.forEach((tab) => {
+          const rIdx = parseInt(tab.getAttribute('data-rack') || '0', 10);
+          const isActive = rIdx === activeRackIndex;
+          tab.classList.toggle('active', isActive);
+          tab.setAttribute('aria-selected', String(isActive));
+        });
+
+        for (let r = 0; r < 3; r++) {
+          const badge = document.getElementById('rackBadge' + r);
+          if (badge) {
+            badge.textContent = String((racksProducts[r] || []).length);
+          }
         }
+
+        const heading = document.getElementById('rackListHeading');
+        const countEl = document.getElementById('rackListCount');
+        const items = racksProducts[activeRackIndex] || [];
+        if (heading) heading.textContent = 'Daftar Produk • Rak ' + (activeRackIndex + 1);
+        if (countEl) countEl.textContent = items.length + ' item';
+      }
+
+      /**
+       * Renders the product list for the currently selected rack tab (Rak 1 / Rak 2 / Rak 3).
+       */
+      function renderRackProductListUI() {
+        const listEl = document.getElementById('rackProductList');
         if (!listEl) return;
 
+        const items = racksProducts[activeRackIndex] || [];
         listEl.innerHTML = '';
-        if (rack1Products.length === 0) {
+
+        if (items.length === 0) {
           const empty = document.createElement('div');
-          empty.style.fontSize = '11px';
+          empty.style.fontSize = '11.5px';
           empty.style.color = '#64748b';
-          empty.textContent = 'Belum ada produk PNG di Rak 1.';
+          empty.style.padding = '10px 4px';
+          empty.style.textAlign = 'left';
+          empty.textContent = 'Belum ada produk PNG di Rak ' + (activeRackIndex + 1) + '.';
           listEl.appendChild(empty);
           return;
         }
 
-        rack1Products.forEach((item, idx) => {
+        items.forEach((item, idx) => {
           const row = document.createElement('div');
           row.className = 'product-item';
 
@@ -1015,7 +1393,7 @@
 
           const meta = document.createElement('div');
           meta.className = 'product-item-meta';
-          meta.textContent = 'Tingkat ' + (item.shelfIndex + 1) + ' • Kolom ' + (item.colIndex + 1) + ' • ' + item.depthCount + ' ke belakang';
+          meta.textContent = 'T' + (item.shelfIndex + 1) + ' • K' + (item.colIndex + 1) + ' • ' + item.depthCount + ' ke belakang';
 
           textWrap.appendChild(title);
           textWrap.appendChild(meta);
@@ -1027,10 +1405,13 @@
           delBtn.className = 'btn-mini-del';
           delBtn.textContent = 'Hapus';
           delBtn.addEventListener('click', () => {
-            rack1Products.splice(idx, 1);
-            saveRack1Products();
-            renderRack1ProductListUI();
-            rebuildRack1ProductMeshes();
+            const targetRack = activeRackIndex;
+            racksProducts[targetRack].splice(idx, 1);
+            saveRacksProducts();
+            syncRackTabsUI();
+            renderRackProductListUI();
+            rebuildRackProductMeshes(targetRack);
+            redrawMonitorScreen();
           });
 
           row.appendChild(info);
@@ -1040,22 +1421,24 @@
       }
 
       /**
-       * Rebuilds 3D transparent PNG product cutouts lined up front-to-back (up to 10) on Rack 1.
+       * Rebuilds 3D transparent PNG product cutouts lined up front-to-back (up to 10) on the given rack.
        */
-      function rebuildRack1ProductMeshes() {
-        const rack1 = rackGroups[0];
-        if (!rack1) return;
+      function rebuildRackProductMeshes(rackIndex) {
+        const rackGroup = rackGroups[rackIndex];
+        if (!rackGroup) return;
 
-        if (!rack1ProductMeshes) {
-          rack1ProductMeshes = new THREE.Group();
-          rack1.add(rack1ProductMeshes);
+        let meshGroup = rackProductMeshGroups[rackIndex];
+        if (!meshGroup) {
+          meshGroup = new THREE.Group();
+          rackGroup.add(meshGroup);
+          rackProductMeshGroups[rackIndex] = meshGroup;
         }
 
-        while (rack1ProductMeshes.children.length > 0) {
-          const child = rack1ProductMeshes.children[0];
+        while (meshGroup.children.length > 0) {
+          const child = meshGroup.children[0];
           if (child.geometry) child.geometry.dispose();
           if (child.material) child.material.dispose();
-          rack1ProductMeshes.remove(child);
+          meshGroup.remove(child);
         }
 
         const shelfSurfaceHeights = [0.175, 0.575, 0.995, 1.415];
@@ -1064,7 +1447,8 @@
         const backZ = -0.155;
         const maxDepthSlots = 10;
 
-        rack1Products.forEach((item) => {
+        const items = racksProducts[rackIndex] || [];
+        items.forEach((item) => {
           const shelfY = shelfSurfaceHeights[item.shelfIndex] !== undefined
             ? shelfSurfaceHeights[item.shelfIndex]
             : shelfSurfaceHeights[2];
@@ -1078,15 +1462,16 @@
             const img = new Image();
             img.src = item.dataUrl;
             tex = new THREE.Texture(img);
-            tex.minFilter = THREE.LinearFilter;
-            tex.magFilter = THREE.LinearFilter;
             img.onload = () => {
-              tex.needsUpdate = true;
+              configureSharpTexture(tex);
+              redrawMonitorScreen();
             };
             if (img.complete) {
-              tex.needsUpdate = true;
+              configureSharpTexture(tex);
             }
             loadedProductTextures[item.dataUrl] = tex;
+          } else {
+            configureSharpTexture(tex);
           }
 
           const itemHeight = 0.25;
@@ -1111,28 +1496,49 @@
             mesh.position.set(posX, shelfY + itemHeight / 2, posZ);
             mesh.userData = {
               isProduct: true,
+              rackIndex: rackIndex,
               productName: item.name || 'Produk',
               shelfIndex: item.shelfIndex,
               colIndex: item.colIndex,
               depthIndex: d
             };
-            rack1ProductMeshes.add(mesh);
+            meshGroup.add(mesh);
           }
         });
       }
 
       /**
-       * Focuses the camera smoothly onto a clicked product mesh on the rack.
+       * Collects all interactive product meshes across Rak 1, Rak 2, and Rak 3.
+       */
+      function getAllProductMeshes() {
+        const list = [];
+        for (let r = 0; r < rackProductMeshGroups.length; r++) {
+          const grp = rackProductMeshGroups[r];
+          if (grp && grp.children.length > 0) {
+            for (let i = 0; i < grp.children.length; i++) {
+              list.push(grp.children[i]);
+            }
+          }
+        }
+        return list;
+      }
+
+      /**
+       * Focuses the camera smoothly onto a clicked product mesh on any rack.
        */
       function focusOnProduct(mesh) {
         if (!mesh) return;
+        isZoomedToMonitor = false;
         focusedProductMesh = mesh;
 
         const bar = document.getElementById('productFocusBar');
         const nameEl = document.getElementById('focusedProductName');
         if (nameEl) {
           const info = mesh.userData || {};
-          nameEl.textContent = (info.productName || 'Produk') + ' • Tingkat ' + ((info.shelfIndex || 0) + 1);
+          nameEl.textContent =
+            (info.productName || 'Produk') +
+            ' • Rak ' + ((info.rackIndex || 0) + 1) +
+            ' T' + ((info.shelfIndex || 0) + 1);
         }
         if (bar) {
           bar.classList.add('visible');
@@ -1140,37 +1546,85 @@
       }
 
       /**
-       * Resets the camera zoom back to the default store framing.
+       * Raycasts pointer coordinates against the 3D monitor screen inside the 9:16 stage.
        */
-      function clearProductFocus() {
-        focusedProductMesh = null;
-        const bar = document.getElementById('productFocusBar');
-        if (bar) {
-          bar.classList.remove('visible');
-        }
-      }
-
-      /**
-       * Performs a raycast from screen coordinates to check if a rack product was clicked.
-       */
-      function handleSceneTap(clientX, clientY) {
-        if (!camera || !rack1ProductMeshes || rack1ProductMeshes.children.length === 0) return;
-
+      function raycastMonitorScreen(clientX, clientY) {
+        if (!camera || !screenMesh || !renderer) return null;
         const rect = renderer.domElement.getBoundingClientRect();
         pointerNdc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
         pointerNdc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-
         raycaster.setFromCamera(pointerNdc, camera);
-        const hits = raycaster.intersectObjects(rack1ProductMeshes.children, false);
+        const hits = raycaster.intersectObject(screenMesh, false);
+        return hits && hits.length > 0 ? hits[0] : null;
+      }
 
-        if (hits && hits.length > 0) {
-          const hitMesh = hits[0].object;
-          if (focusedProductMesh === hitMesh) {
+      /**
+       * Handles taps on the 3D scene: monitor zoom, direct monitor UI interaction, or rack product zoom.
+       */
+      function handleSceneTap(clientX, clientY) {
+        if (!camera) return;
+
+        if (isZoomedToMonitor && !monitorDragMoved) {
+          const monHit = raycastMonitorScreen(clientX, clientY);
+          if (monHit && monHit.uv) {
+            const canvas = screenTex && screenTex.image;
+            if (canvas) {
+              const px = monHit.uv.x * canvas.width;
+              const py = (1 - monHit.uv.y) * canvas.height;
+              for (let i = 0; i < monitorHitRects.length; i++) {
+                const r = monitorHitRects[i];
+                if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+                  if (r.type === 'download' && r.url) {
+                    const win = window.open(r.url, '_blank', 'noopener,noreferrer');
+                    if (!win) {
+                      const a = document.createElement('a');
+                      a.href = r.url;
+                      a.target = '_blank';
+                      a.rel = 'noopener noreferrer';
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                    }
+                    showMonitorToast('Membuka Google Drive: ' + (r.name || 'File'));
+                  }
+                  return;
+                }
+              }
+            }
+            return;
+          }
+        }
+
+        const monHit = raycastMonitorScreen(clientX, clientY);
+        if (monHit) {
+          if (isZoomedToMonitor) {
             clearProductFocus();
           } else {
-            focusOnProduct(hitMesh);
+            zoomToMonitor();
           }
-        } else if (focusedProductMesh) {
+          return;
+        }
+
+        const targets = getAllProductMeshes();
+        if (targets.length > 0) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointerNdc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          pointerNdc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+          raycaster.setFromCamera(pointerNdc, camera);
+          const hits = raycaster.intersectObjects(targets, false);
+
+          if (hits && hits.length > 0) {
+            const hitMesh = hits[0].object;
+            if (focusedProductMesh === hitMesh) {
+              clearProductFocus();
+            } else {
+              focusOnProduct(hitMesh);
+            }
+            return;
+          }
+        }
+
+        if (focusedProductMesh || isZoomedToMonitor) {
           clearProductFocus();
         }
       }
@@ -1191,7 +1645,7 @@
       }
 
       /**
-       * Restores a previously saved session from sessionStorage (without persisting raw token if unchecked).
+       * Restores a previously saved session from sessionStorage.
        */
       function restoreOwnerSession() {
         try {
@@ -1439,7 +1893,7 @@
       }
 
       /**
-       * Builds a compact white wire-mesh rack beside the cashier desk.
+       * Builds a compact white wire-mesh rack beside the cashier desk using ONLY rear vertical posts.
        */
       function buildStainlessRack(posX, posY, posZ, rotY) {
         if (!deskGroup) return;
@@ -1454,16 +1908,14 @@
         const width = 0.92;
         const depth = 0.42;
         const height = 1.48;
-        const postRadius = 0.018;
+        const postRadius = 0.02;
 
-        const postOffsets = [
+        const rearPostOffsets = [
           [-width / 2 + 0.03, -depth / 2 + 0.03],
-          [width / 2 - 0.03, -depth / 2 + 0.03],
-          [-width / 2 + 0.03, depth / 2 - 0.03],
-          [width / 2 - 0.03, depth / 2 - 0.03]
+          [width / 2 - 0.03, -depth / 2 + 0.03]
         ];
 
-        postOffsets.forEach(([px, pz]) => {
+        rearPostOffsets.forEach(([px, pz]) => {
           const post = new THREE.Mesh(
             new THREE.CylinderGeometry(postRadius, postRadius, height, 12),
             postMat
@@ -1519,32 +1971,6 @@
           rackGroup.add(bar);
         }
 
-        const sideCols = 11;
-        const sideRows = 25;
-        [sideXLeft, sideXRight].forEach((sx) => {
-          for (let i = 0; i < sideCols; i++) {
-            const t = i / (sideCols - 1);
-            const z = THREE.MathUtils.lerp(-depth / 2 + 0.03, depth / 2 - 0.03, t);
-            const bar = new THREE.Mesh(
-              new THREE.CylinderGeometry(wireRadius, wireRadius, height - 0.08, 6),
-              meshMat
-            );
-            bar.position.set(sx, height / 2, z);
-            rackGroup.add(bar);
-          }
-          for (let r = 0; r < sideRows; r++) {
-            const t = r / (sideRows - 1);
-            const y = THREE.MathUtils.lerp(0.18, 1.42, t);
-            const bar = new THREE.Mesh(
-              new THREE.CylinderGeometry(wireRadius, wireRadius, depth - 0.06, 6),
-              meshMat
-            );
-            bar.rotation.x = Math.PI / 2;
-            bar.position.set(sx, y, 0);
-            rackGroup.add(bar);
-          }
-        });
-
         rackGroup.position.set(posX, posY, posZ);
         rackGroup.rotation.y = rotY;
         deskGroup.add(rackGroup);
@@ -1552,7 +1978,7 @@
       }
 
       /**
-       * Builds a smaller, minimalist 3D POS monitor.
+       * Builds a smaller, minimalist 3D POS monitor with interactive screen UI.
        */
       function buildSmallMonitor() {
         monitorGroup = new THREE.Group();
@@ -1569,7 +1995,7 @@
         neck.rotation.x = -0.12;
         monitorGroup.add(neck);
 
-        const housingGroup = new THREE.Group();
+        housingGroup = new THREE.Group();
         housingGroup.position.set(0, 0.23, 0.01);
         housingGroup.rotation.x = -0.1;
 
@@ -1577,20 +2003,20 @@
         housingGroup.add(bezel);
 
         const screenCanvas = document.createElement('canvas');
-        screenCanvas.width = 256;
-        screenCanvas.height = 160;
+        screenCanvas.width = 1280;
+        screenCanvas.height = 780;
         const ctx = screenCanvas.getContext('2d');
         drawAbstractScreen(ctx, screenCanvas.width, screenCanvas.height);
 
         screenTex = new THREE.CanvasTexture(screenCanvas);
-        screenTex.minFilter = THREE.LinearFilter;
-        screenTex.magFilter = THREE.LinearFilter;
+        configureSharpTexture(screenTex);
 
         screenMesh = new THREE.Mesh(
           new THREE.PlaneGeometry(0.41, 0.25),
           new THREE.MeshBasicMaterial({ map: screenTex })
         );
         screenMesh.position.set(0, 0.005, 0.019);
+        screenMesh.userData = { isMonitorScreen: true };
         housingGroup.add(screenMesh);
 
         ledMesh = new THREE.Mesh(
@@ -1608,7 +2034,7 @@
       }
 
       /**
-       * Redraws the 3D monitor texture to reflect Owner login status.
+       * Redraws the 3D monitor texture with scrollable product cards and Google Drive download buttons.
        */
       function redrawMonitorScreen() {
         if (!screenTex || !screenTex.image) return;
@@ -1616,6 +2042,173 @@
         if (!ctx) return;
         drawAbstractScreen(ctx, screenTex.image.width, screenTex.image.height);
         screenTex.needsUpdate = true;
+      }
+
+      /**
+       * Helper to draw rounded rectangles on the 2D monitor canvas.
+       */
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      /**
+       * Draws the interactive product storefront UI on the 3D monitor screen.
+       */
+      function drawAbstractScreen(ctx, w, h) {
+        monitorHitRects = [];
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
+        ctx.fillRect(0, 0, w, 92);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 32px Inter, system-ui, sans-serif';
+        ctx.fillText('KATALOG PRODUK', 36, 58);
+
+        const badgeText = ownerSession && ownerSession.login
+          ? '@' + ownerSession.login
+          : (isZoomedToMonitor ? 'GESER & SENTUH' : 'KLIK ZOOM');
+        ctx.fillStyle = ownerSession ? 'rgba(16, 185, 129, 0.22)' : 'rgba(245, 158, 11, 0.2)';
+        roundRectPath(ctx, w - 310, 22, 274, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = ownerSession ? '#34d399' : '#fbbf24';
+        ctx.font = '700 22px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeText, w - 173, 54);
+        ctx.textAlign = 'left';
+
+        const products = getMonitorProducts();
+        const cardW = 360;
+        const cardGap = 28;
+        const totalContentW = products.length * (cardW + cardGap) + cardGap * 2;
+        monitorMaxScrollX = Math.max(0, totalContentW - w);
+        monitorScrollX = Math.min(Math.max(monitorScrollX, 0), monitorMaxScrollX);
+
+        const listTop = 128;
+        const listH = 530;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, listTop, w, listH);
+        ctx.clip();
+
+        for (let i = 0; i < products.length; i++) {
+          const item = products[i];
+          const x = cardGap + i * (cardW + cardGap) - monitorScrollX;
+          const y = listTop + 14;
+          const cardH = listH - 28;
+
+          ctx.fillStyle = '#1e293b';
+          roundRectPath(ctx, x, y, cardW, cardH, 28);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          const thumbX = x + 22;
+          const thumbY = y + 22;
+          const thumbW = cardW - 44;
+          const thumbH = 225;
+          ctx.fillStyle = '#0f172a';
+          roundRectPath(ctx, thumbX, thumbY, thumbW, thumbH, 20);
+          ctx.fill();
+
+          if (item.dataUrl && loadedProductTextures[item.dataUrl] && loadedProductTextures[item.dataUrl].image) {
+            const img = loadedProductTextures[item.dataUrl].image;
+            if (img.complete && img.naturalWidth > 0) {
+              const scale = Math.min((thumbW - 24) / img.naturalWidth, (thumbH - 24) / img.naturalHeight);
+              const dw = img.naturalWidth * scale;
+              const dh = img.naturalHeight * scale;
+              ctx.drawImage(img, thumbX + (thumbW - dw) / 2, thumbY + (thumbH - dh) / 2, dw, dh);
+            }
+          } else {
+            ctx.fillStyle = item.accent || '#f59e0b';
+            roundRectPath(ctx, thumbX + 95, thumbY + 42, thumbW - 190, thumbH - 84, 18);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 34px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ZIP / PNG', thumbX + thumbW / 2, thumbY + thumbH / 2 + 12);
+            ctx.textAlign = 'left';
+          }
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 21px Inter, system-ui, sans-serif';
+          ctx.fillText((item.category || 'Produk') + ' • ' + (item.size || ''), x + 24, y + 292);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 28px Inter, system-ui, sans-serif';
+          const shortName = item.name.length > 21 ? item.name.slice(0, 20) + '…' : item.name;
+          ctx.fillText(shortName, x + 24, y + 334);
+
+          const btnX = x + 22;
+          const btnY = y + cardH - 96;
+          const btnW = cardW - 44;
+          const btnH = 74;
+
+          const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY);
+          btnGrad.addColorStop(0, '#10b981');
+          btnGrad.addColorStop(1, '#059669');
+          ctx.fillStyle = btnGrad;
+          roundRectPath(ctx, btnX, btnY, btnW, btnH, 18);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 24px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⬇ Download Google Drive', btnX + btnW / 2, btnY + 46);
+          ctx.textAlign = 'left';
+
+          monitorHitRects.push({
+            x: btnX,
+            y: btnY,
+            w: btnW,
+            h: btnH,
+            type: 'download',
+            url: item.driveUrl,
+            name: item.name
+          });
+        }
+
+        ctx.restore();
+
+        if (monitorMaxScrollX > 0) {
+          const trackX = 36;
+          const trackY = h - 54;
+          const trackW = w - 72;
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+          roundRectPath(ctx, trackX, trackY, trackW, 14, 7);
+          ctx.fill();
+
+          const ratio = w / (w + monitorMaxScrollX);
+          const thumbW = Math.max(120, trackW * ratio);
+          const thumbX = trackX + (monitorScrollX / monitorMaxScrollX) * (trackW - thumbW);
+          ctx.fillStyle = '#f59e0b';
+          roundRectPath(ctx, thumbX, trackY, thumbW, 14, 7);
+          ctx.fill();
+        }
+
+        if (monitorToastText) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.96)';
+          roundRectPath(ctx, w / 2 - 340, h - 135, 680, 62, 18);
+          ctx.fill();
+          ctx.fillStyle = '#052e16';
+          ctx.font = '700 24px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(monitorToastText, w / 2, h - 95);
+          ctx.textAlign = 'left';
+        }
       }
 
       /**
@@ -1654,17 +2247,16 @@
         clockGroup.add(bezelRing);
 
         const dialCanvas = document.createElement('canvas');
-        dialCanvas.width = 512;
-        dialCanvas.height = 512;
+        dialCanvas.width = 1024;
+        dialCanvas.height = 1024;
         const ctx = dialCanvas.getContext('2d');
         drawClockDial(ctx, dialCanvas.width, dialCanvas.height);
 
         clockFaceTex = new THREE.CanvasTexture(dialCanvas);
-        clockFaceTex.minFilter = THREE.LinearFilter;
-        clockFaceTex.magFilter = THREE.LinearFilter;
+        configureSharpTexture(clockFaceTex);
 
         const dialMesh = new THREE.Mesh(
-          new THREE.CircleGeometry(radius, 36),
+          new THREE.CircleGeometry(radius, 48),
           new THREE.MeshBasicMaterial({ map: clockFaceTex })
         );
         dialMesh.position.z = 0.032;
@@ -1726,7 +2318,7 @@
           const inner = isHour ? r * 0.82 : r * 0.91;
 
           ctx.strokeStyle = isHour ? '#0f172a' : '#94a3b8';
-          ctx.lineWidth = isHour ? 8 : 3;
+          ctx.lineWidth = isHour ? 16 : 6;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
@@ -1735,7 +2327,7 @@
         }
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = '700 42px Inter, system-ui, -apple-system, sans-serif';
+        ctx.font = '700 84px Inter, system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -1766,57 +2358,28 @@
       }
 
       /**
-       * Draws minimal abstract blocks on the monitor screen texture, plus an Owner badge when logged in.
-       */
-      function drawAbstractScreen(ctx, w, h) {
-        ctx.fillStyle = '#292524';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.38)';
-        ctx.fillRect(20, 24, 128, 32);
-        ctx.fillRect(20, 68, 128, 64);
-        ctx.fillStyle = ownerSession ? 'rgba(52, 211, 153, 0.88)' : 'rgba(134, 239, 172, 0.78)';
-        ctx.fillRect(164, 24, 72, 108);
-
-        if (ownerSession && ownerSession.login) {
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '700 14px Inter, system-ui, sans-serif';
-          ctx.fillText('OWNER', 28, 45);
-          ctx.fillStyle = '#fef3c7';
-          ctx.font = '600 13px Inter, system-ui, sans-serif';
-          ctx.fillText('@' + ownerSession.login, 28, 96);
-        }
-      }
-
-      /**
-       * Adjusts camera distance based on aspect ratio so the desk, lamp & monitor fit cleanly.
+       * Locks the renderer and camera aspect strictly to 9:16 inside #stage916.
        */
       function fitCameraToViewport() {
-        if (!renderer || !camera) return;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        const aspect = w / Math.max(h, 1);
+        if (!renderer || !camera || !stageEl) return;
+        const rect = stageEl.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
 
-        camera.aspect = aspect;
+        camera.aspect = TARGET_ASPECT;
+        baseCamPos.set(0, 1.82, 8.2);
 
-        if (aspect < 0.75) {
-          baseCamPos.set(0, 1.82, 8.2);
-        } else if (aspect < 1.15) {
-          baseCamPos.set(0, 1.76, 6.85);
-        } else {
-          baseCamPos.set(0, 1.74, 6.05);
-        }
-
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
       }
 
       /**
-       * Binds resize, Owner GitHub Login modal, lamp toggle switches, X-axis drag, and parallax events.
+       * Binds resize, Owner GitHub Login modal, Rack 1–3 tabs, lamp toggles, monitor drag, X-axis drag, and parallax events.
        */
       function bindEvents() {
         window.addEventListener('resize', fitCameraToViewport);
 
-        // Owner Modal bindings
         const ownerBtn = document.getElementById('ownerLoginBtn');
         const ownerModal = document.getElementById('ownerModal');
         const modalCard = ownerModal ? ownerModal.querySelector('.modal-card') : null;
@@ -1832,6 +2395,8 @@
         const openModal = () => {
           lastModalOpenAt = Date.now();
           setOwnerStatus('', '');
+          syncRackTabsUI();
+          renderRackProductListUI();
           if (ownerModal) ownerModal.classList.add('open');
         };
         const closeModal = () => {
@@ -1860,7 +2425,6 @@
           });
           ownerModal.addEventListener('click', (e) => {
             e.stopPropagation();
-            // Prevent accidental close right after opening or when drag started inside the card
             if (Date.now() - lastModalOpenAt < 350) return;
             if (e.target === ownerModal && backdropPointerDownOnOverlay) {
               closeModal();
@@ -1868,6 +2432,18 @@
             backdropPointerDownOnOverlay = false;
           });
         }
+
+        document.querySelectorAll('.rack-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const rIdx = parseInt(tab.getAttribute('data-rack') || '0', 10);
+            if (rIdx >= 0 && rIdx <= 2) {
+              activeRackIndex = rIdx;
+              setOwnerStatus('', '');
+              syncRackTabsUI();
+              renderRackProductListUI();
+            }
+          });
+        });
 
         if (ownerLoginForm) {
           ownerLoginForm.addEventListener('submit', async (e) => {
@@ -1900,7 +2476,9 @@
 
               if (tokenInput) tokenInput.value = '';
               updateOwnerUI();
-              setOwnerStatus('success', 'Login berhasil sebagai @' + sessionData.login + '. Silakan atur produk Rak 1 di bawah.');
+              syncRackTabsUI();
+              renderRackProductListUI();
+              setOwnerStatus('success', 'Login berhasil sebagai @' + sessionData.login + '.');
             } catch (err) {
               setOwnerStatus('error', err && err.message ? err.message : 'Verifikasi token gagal.');
             } finally {
@@ -1921,10 +2499,9 @@
           });
         }
 
-        // Rack 1 PNG Transparent Product Upload & Add bindings
         const prodPngInput = document.getElementById('prodPngInput');
         const pngPreviewStatus = document.getElementById('pngPreviewStatus');
-        const addRack1ProductBtn = document.getElementById('addRack1ProductBtn');
+        const addRackProductBtn = document.getElementById('addRackProductBtn');
 
         if (prodPngInput) {
           prodPngInput.addEventListener('change', (e) => {
@@ -1939,8 +2516,7 @@
               const rawDataUrl = String(reader.result || '');
               const img = new Image();
               img.onload = () => {
-                // Resize to max 256px to keep WebGL & localStorage fast and lightweight
-                const maxDim = 256;
+                const maxDim = 1024;
                 const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
                 const cw = Math.max(1, Math.round(img.width * scale));
                 const ch = Math.max(1, Math.round(img.height * scale));
@@ -1948,12 +2524,14 @@
                 offCanvas.width = cw;
                 offCanvas.height = ch;
                 const offCtx = offCanvas.getContext('2d');
+                offCtx.imageSmoothingEnabled = true;
+                offCtx.imageSmoothingQuality = 'high';
                 offCtx.clearRect(0, 0, cw, ch);
                 offCtx.drawImage(img, 0, 0, cw, ch);
                 pendingPngDataUrl = offCanvas.toDataURL('image/png');
                 pendingPngAspect = cw / ch;
                 if (pngPreviewStatus) {
-                  pngPreviewStatus.textContent = 'Siap (' + cw + 'x' + ch + ')';
+                  pngPreviewStatus.textContent = cw + 'x' + ch;
                   pngPreviewStatus.style.color = '#10b981';
                 }
               };
@@ -1963,14 +2541,14 @@
           });
         }
 
-        if (addRack1ProductBtn) {
-          addRack1ProductBtn.addEventListener('click', () => {
+        if (addRackProductBtn) {
+          addRackProductBtn.addEventListener('click', () => {
             if (!ownerSession) {
               setOwnerStatus('error', 'Login sebagai Owner terlebih dahulu.');
               return;
             }
             if (!pendingPngDataUrl) {
-              setOwnerStatus('error', 'Pilih file gambar PNG transparan terlebih dahulu.');
+              setOwnerStatus('error', 'Pilih file PNG transparan terlebih dahulu.');
               return;
             }
 
@@ -1979,17 +2557,18 @@
             const colSelect = document.getElementById('prodColSelect');
             const depthInput = document.getElementById('prodDepthCountInput');
 
+            const targetRack = activeRackIndex;
+            const rackItems = racksProducts[targetRack] || [];
             const name = nameInput && nameInput.value.trim()
               ? nameInput.value.trim()
-              : 'Produk #' + (rack1Products.length + 1);
+              : 'Produk #' + (rackItems.length + 1);
             const shelfIndex = shelfSelect ? parseInt(shelfSelect.value, 10) : 2;
             const colIndex = colSelect ? parseInt(colSelect.value, 10) : 0;
             const depthCount = depthInput
               ? Math.min(10, Math.max(1, parseInt(depthInput.value, 10) || 10))
               : 10;
 
-            // Replace if same shelf & column already occupied
-            const existingIdx = rack1Products.findIndex(
+            const existingIdx = rackItems.findIndex(
               (p) => p.shelfIndex === shelfIndex && p.colIndex === colIndex
             );
             const entry = {
@@ -2003,14 +2582,17 @@
             };
 
             if (existingIdx >= 0) {
-              rack1Products[existingIdx] = entry;
+              rackItems[existingIdx] = entry;
             } else {
-              rack1Products.push(entry);
+              rackItems.push(entry);
             }
+            racksProducts[targetRack] = rackItems;
 
-            saveRack1Products();
-            renderRack1ProductListUI();
-            rebuildRack1ProductMeshes();
+            saveRacksProducts();
+            syncRackTabsUI();
+            renderRackProductListUI();
+            rebuildRackProductMeshes(targetRack);
+            redrawMonitorScreen();
 
             if (nameInput) nameInput.value = '';
             if (prodPngInput) prodPngInput.value = '';
@@ -2019,7 +2601,7 @@
               pngPreviewStatus.textContent = 'Belum dipilih';
               pngPreviewStatus.style.color = '#64748b';
             }
-            setOwnerStatus('success', 'Produk "' + name + '" ditambahkan berjejer ' + depthCount + ' ke belakang di Rak 1.');
+            setOwnerStatus('success', '"' + name + '" disimpan ke Rak ' + (targetRack + 1) + '.');
           });
         }
 
@@ -2028,12 +2610,14 @@
           const stopToggleDrag = (e) => {
             e.stopPropagation();
             isDraggingX = false;
+            isDraggingMonitorScreen = false;
           };
           nightBtn.addEventListener('pointerdown', stopToggleDrag);
           nightBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             e.preventDefault();
             isDraggingX = false;
+            isDraggingMonitorScreen = false;
             isNightMode = !isNightMode;
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
@@ -2066,30 +2650,67 @@
         });
 
         const updateParallax = (clientX, clientY) => {
-          const nx = (clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-          const ny = (clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+          const rect = stageEl ? stageEl.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+          const nx = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          const ny = ((clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
           targetParallaxX = nx * 0.05;
           targetParallaxY = -ny * 0.03;
         };
 
         window.addEventListener('pointerdown', (e) => {
-          isDraggingX = true;
           lastPointerX = e.clientX;
           pointerDownPos.x = e.clientX;
           pointerDownPos.y = e.clientY;
+          monitorDragMoved = false;
+
+          if (isZoomedToMonitor && e.target === renderer.domElement) {
+            const hit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (hit && hit.uv) {
+              isDraggingMonitorScreen = true;
+              monitorDragStartU = hit.uv.x;
+              monitorDragStartScrollX = monitorScrollX;
+              return;
+            }
+          }
+
+          isDraggingX = true;
         }, { passive: true });
 
         window.addEventListener('pointermove', (e) => {
           updateParallax(e.clientX, e.clientY);
 
-          // Change cursor to pointer when hovering over a product
-          if (!isDraggingX && camera && rack1ProductMeshes && rack1ProductMeshes.children.length > 0) {
-            const rect = renderer.domElement.getBoundingClientRect();
-            pointerNdc.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-            pointerNdc.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-            raycaster.setFromCamera(pointerNdc, camera);
-            const hits = raycaster.intersectObjects(rack1ProductMeshes.children, false);
-            renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+          if (isDraggingMonitorScreen) {
+            const hit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (hit && hit.uv) {
+              const deltaU = hit.uv.x - monitorDragStartU;
+              if (Math.abs(e.clientX - pointerDownPos.x) > 5) {
+                monitorDragMoved = true;
+              }
+              monitorScrollX = THREE.MathUtils.clamp(
+                monitorDragStartScrollX - deltaU * 1450,
+                0,
+                monitorMaxScrollX
+              );
+              redrawMonitorScreen();
+            }
+            return;
+          }
+
+          if (!isDraggingX && camera) {
+            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (monHit) {
+              renderer.domElement.style.cursor = 'pointer';
+              return;
+            }
+            const targets = getAllProductMeshes();
+            if (targets.length > 0) {
+              const rect = renderer.domElement.getBoundingClientRect();
+              pointerNdc.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+              pointerNdc.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+              raycaster.setFromCamera(pointerNdc, camera);
+              const hits = raycaster.intersectObjects(targets, false);
+              renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+            }
           }
 
           if (!isDraggingX) return;
@@ -2105,20 +2726,35 @@
           );
         }, { passive: true });
 
+        window.addEventListener('wheel', (e) => {
+          if (!isZoomedToMonitor) return;
+          monitorScrollX = THREE.MathUtils.clamp(
+            monitorScrollX + (e.deltaY || e.deltaX) * 0.65,
+            0,
+            monitorMaxScrollX
+          );
+          redrawMonitorScreen();
+        }, { passive: true });
+
         const stopDrag = (e) => {
-          if (isDraggingX && e && typeof e.clientX === 'number') {
+          const wasMonitorDrag = isDraggingMonitorScreen;
+          const wasSceneDrag = isDraggingX;
+
+          if ((wasSceneDrag || wasMonitorDrag) && e && typeof e.clientX === 'number') {
             const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-            // Treat short tap/click (< 6px drag) on canvas as product selection
-            if (dist < 6 && e.target === renderer.domElement) {
+            if (dist < 7 && e.target === renderer.domElement) {
               handleSceneTap(e.clientX, e.clientY);
             }
           }
+
           isDraggingX = false;
+          isDraggingMonitorScreen = false;
         };
 
         window.addEventListener('pointerup', stopDrag, { passive: true });
         window.addEventListener('pointercancel', () => {
           isDraggingX = false;
+          isDraggingMonitorScreen = false;
         }, { passive: true });
 
         window.addEventListener('dblclick', () => {
@@ -2127,8 +2763,12 @@
         });
 
         window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && focusedProductMesh) {
-            clearProductFocus();
+          if (e.key === 'Escape') {
+            if (ownerModal && ownerModal.classList.contains('open')) {
+              closeModal();
+            } else if (focusedProductMesh || isZoomedToMonitor) {
+              clearProductFocus();
+            }
           }
         });
 
@@ -2143,14 +2783,15 @@
       }
 
       /**
-       * Projects each lamp's side anchor to screen coordinates so its toggle sits beside the lamp.
+       * Projects each lamp's side anchor to 9:16 stage coordinates so its toggle sits beside the lamp.
        */
       function updateLampTogglePositions() {
-        if (!camera) return;
+        if (!camera || !stageEl) return;
         camera.updateMatrixWorld();
 
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const rect = stageEl.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
 
         Object.keys(lampAnchors).forEach((key) => {
           const anchor = lampAnchors[key];
@@ -2160,7 +2801,7 @@
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
 
-          const visible = projVec.z < 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
+          const visible = !isZoomedToMonitor && projVec.z < 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
           if (!visible) {
             btn.style.opacity = '0';
             btn.style.pointerEvents = 'none';
@@ -2177,7 +2818,7 @@
       }
 
       /**
-       * Lightweight animation loop with locked camera framing, real-time clock, and subtle LED/lamp pulse.
+       * Lightweight animation loop with monitor zoom, product zoom, real-time clock, and subtle LED/lamp pulse.
        */
       function animate(time) {
         animationFrameId = requestAnimationFrame(animate);
@@ -2217,7 +2858,16 @@
         currentParallaxX += (targetParallaxX - currentParallaxX) * 0.06;
         currentParallaxY += (targetParallaxY - currentParallaxY) * 0.06;
 
-        if (focusedProductMesh && focusedProductMesh.parent) {
+        if (isZoomedToMonitor && screenMesh) {
+          screenMesh.getWorldPosition(tempWorldPos);
+          screenMesh.getWorldQuaternion(tempWorldQuat);
+          tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
+
+          desiredLookAt.copy(tempWorldPos);
+          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 1.32);
+          desiredCamPos.x += currentParallaxX * 0.2;
+          desiredCamPos.y += currentParallaxY * 0.2;
+        } else if (focusedProductMesh && focusedProductMesh.parent) {
           focusedProductMesh.getWorldPosition(tempWorldPos);
           desiredLookAt.copy(tempWorldPos);
           desiredCamPos.set(
@@ -2234,8 +2884,8 @@
           );
         }
 
-        currentCamPos.lerp(desiredCamPos, 0.1);
-        currentLookAt.lerp(desiredLookAt, 0.12);
+        currentCamPos.lerp(desiredCamPos, 0.11);
+        currentLookAt.lerp(desiredLookAt, 0.13);
 
         camera.position.copy(currentCamPos);
         camera.lookAt(currentLookAt);
