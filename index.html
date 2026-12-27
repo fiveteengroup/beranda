@@ -200,6 +200,60 @@
       background: rgba(15, 23, 42, 0.82);
       border-color: rgba(248, 250, 252, 0.22);
     }
+
+    /* Folding Gate Control inside Owner Panel */
+    .gate-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(148, 163, 184, 0.1);
+      color: inherit;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .gate-btn {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.14);
+      color: inherit;
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.14s ease, border-color 0.16s ease;
+    }
+    .gate-btn:active {
+      transform: scale(0.96);
+    }
+    .gate-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+    .gate-slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 72px;
+    }
+    .gate-slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+    input[type="range"].gate-slider {
+      width: 100%;
+      accent-color: #f59e0b;
+      cursor: pointer;
+      height: 18px;
+    }
+
     /* Owner Login & Panel Modal */
     .modal-backdrop {
       position: fixed;
@@ -735,7 +789,7 @@
     /* Floating focus bar when zoomed into a product or monitor */
     .product-focus-bar {
       position: absolute;
-      bottom: 20px;
+      bottom: 72px;
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       display: inline-flex;
@@ -895,6 +949,19 @@
 
       <!-- Owner Rack 1–3 Transparent PNG Product Manager -->
       <div id="ownerProductsSection" class="owner-products-section">
+        <!-- Folding Gate Belah Dua Control (Owner Only) -->
+        <div id="gateDock" class="gate-dock" role="group" aria-label="Kontrol Folding Gate Belah Dua">
+          <button type="button" id="gateOpenBtn" class="gate-btn">Buka</button>
+          <div class="gate-slider-wrap">
+            <div class="gate-slider-label">
+              <span>Folding Gate (2 Arah)</span>
+              <span id="gatePercentLabel">100%</span>
+            </div>
+            <input id="gateSlider" class="gate-slider" type="range" min="0" max="100" value="100" aria-label="Posisi Geser Folding Gate" />
+          </div>
+          <button type="button" id="gateCloseBtn" class="gate-btn active">Tutup</button>
+        </div>
+
         <div class="rack-tabs" role="tablist" aria-label="Pilih Rak">
           <button type="button" class="rack-tab active" data-rack="0" role="tab" aria-selected="true">
             <span>Rak 1</span>
@@ -978,9 +1045,9 @@
 
       // Core Three.js references
       let renderer, scene, camera, stageEl;
-      let deskGroup, monitorGroup, housingGroup, screenMesh, ledMesh, screenTex;
+      let deskGroup, streetGroup, monitorGroup, housingGroup, screenMesh, ledMesh, screenTex;
       let clockGroup, clockHourHand, clockMinuteHand, clockSecondHand, clockFaceTex;
-      let floorMesh, hemiLight, keyLight, fillLight;
+      let floorMesh, tileFloorMesh, sidewalkMesh, curbMesh, roadMesh, roadDashedLines = [], roadEdgeLines = [], hemiLight, keyLight, fillLight;
       let isNightMode = true;
       let deskLampLight, lampBulbMat;
       let rackLampLights = [];
@@ -1001,12 +1068,84 @@
       const projVec = new THREE.Vector3();
       let animationFrameId = null;
 
+      // Folding Gate Belah Dua (2 arah: kiri & kanan bertemu di tengah)
+      let gateRootGroup = null;
+      let leftLeaf = null;
+      let rightLeaf = null;
+      let gateWheels = [];
+      let gateWallPanels = [];
+      let gateCurrentRatio = 1.0; // 0 = terbuka penuh, 1 = tertutup rapat di tengah
+      let gateTargetRatio = 1.0;
+      let gateVelocity = 0.0;
+      let gateHandleMeshes = [];
+      let isDraggingGateHandle = false;
+      let gateDragStartClientX = 0;
+      let gateDragStartRatio = 1.0;
+      const GATE_LEFT_ANCHOR_X = -1.28;
+      const GATE_RIGHT_ANCHOR_X = 4.65;
+      const GATE_TOTAL_SPAN = GATE_RIGHT_ANCHOR_X - GATE_LEFT_ANCHOR_X;
+      const GATE_HALF_SPAN = GATE_TOTAL_SPAN / 2;
+      const GATE_HEIGHT = 2.18;
+      const GATE_Z = 0.62;
+
+      // Kertas gantung di bawah gagang folding gate (BUKA / TUTUP)
+      let hangingTagGroup = null;
+      let hangingTagTex = null;
+      let hangingTagLastState = null;
+
+      function isStoreClosedByGate() {
+        return gateCurrentRatio >= 0.72 || gateTargetRatio >= 0.72;
+      }
+
+      function drawHangingTagTexture(ctx, w, h, isClosed) {
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = '#f8fafc';
+        roundRectPath(ctx, 10, 10, w - 20, h - 20, 22);
+        ctx.fill();
+
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = isClosed ? '#ef4444' : '#10b981';
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(w / 2, 34, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isClosed ? '#ef4444' : '#10b981';
+        ctx.fillRect(28, 56, w - 56, 44);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 22px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FOLDING GATE', w / 2, 79);
+
+        ctx.fillStyle = isClosed ? '#b91c1c' : '#047857';
+        ctx.font = '900 68px Inter, system-ui, sans-serif';
+        ctx.fillText(isClosed ? 'TUTUP' : 'BUKA', w / 2, h * 0.64);
+      }
+
+      function updateHangingTagStatus(force) {
+        const closed = isStoreClosedByGate();
+        if (!force && hangingTagLastState === closed) return;
+        hangingTagLastState = closed;
+
+        if (hangingTagTex && hangingTagTex.image) {
+          const ctx = hangingTagTex.image.getContext('2d');
+          if (ctx) {
+            drawHangingTagTexture(ctx, hangingTagTex.image.width, hangingTagTex.image.height, closed);
+            hangingTagTex.needsUpdate = true;
+          }
+        }
+      }
+
       // Owner GitHub session & Rack 1–3 product state
       const OWNER_SESSION_KEY = 'pos_owner_github_session_v1';
       const RACKS_PRODUCTS_KEY = 'pos_racks_png_products_v1';
       const LEGACY_RACK1_KEY = 'pos_rack1_png_products_v2';
       let ownerSession = null;
-      let activeRackIndex = 0; // 0 = Rak 1, 1 = Rak 2, 2 = Rak 3
+      let activeRackIndex = 0;
       let rackGroups = [];
       let rackProductMeshGroups = [null, null, null];
       let racksProducts = [[], [], []];
@@ -1014,7 +1153,6 @@
       let pendingPngAspect = 1;
       const loadedProductTextures = {};
 
-      // Default catalog products shown inside the 3D Monitor UI (merged with Rak 1-3 items)
       const DEFAULT_MONITOR_PRODUCTS = [
         {
           id: 'pkg-pos-pro',
@@ -1050,7 +1188,6 @@
         }
       ];
 
-      // Interactive 3D Monitor screen state (scroll + hitboxes + toast feedback)
       let monitorScrollX = 0;
       let monitorMaxScrollX = 0;
       let isDraggingMonitorScreen = false;
@@ -1061,7 +1198,6 @@
       let monitorToastText = '';
       let monitorToastTimer = null;
 
-      // Horizontal X-axis drag state (NO OrbitControls, NO camera rotation/zoom)
       let isDraggingX = false;
       let lastPointerX = 0;
       let targetGroupX = 0;
@@ -1069,7 +1205,6 @@
       const minGroupX = -3.75;
       const maxGroupX = 0;
 
-      // Subtle, locked parallax state
       let targetParallaxX = 0;
       let targetParallaxY = 0;
       let currentParallaxX = 0;
@@ -1077,7 +1212,6 @@
       const baseCamPos = new THREE.Vector3(0, 1.82, 8.2);
       const baseLookAt = new THREE.Vector3(0, 0.92, 0);
 
-      // Interactive product click & monitor zoom state
       const raycaster = new THREE.Raycaster();
       const pointerNdc = new THREE.Vector2();
       let pointerDownPos = { x: 0, y: 0 };
@@ -1091,9 +1225,6 @@
       const tempWorldQuat = new THREE.Quaternion();
       const tempScreenNormal = new THREE.Vector3(0, 0, 1);
 
-      /**
-       * Helper to apply sharp filtering & anisotropic sampling to textures.
-       */
       function configureSharpTexture(tex) {
         if (!tex || !renderer) return;
         tex.generateMipmaps = true;
@@ -1105,9 +1236,6 @@
         tex.needsUpdate = true;
       }
 
-      /**
-       * Initializes the WebGL renderer, scene, lighting, and 3D geometry.
-       */
       function init() {
         try {
           stageEl = document.getElementById('stage916');
@@ -1143,20 +1271,323 @@
           buildDeskPendantLamp(3.86, 0.72, -0.04, 1.35);
           buildSmallMonitor();
           buildRealTimeWallClock();
+          buildFoldingGate();
 
           applyLightingMode();
           fitCameraToViewport();
           bindEvents();
           restoreOwnerSession();
           restoreRacksProducts();
+          syncGateControlsUI(gateTargetRatio);
+          updateHangingTagStatus(true);
         } catch (err) {
           console.error('3D initialization error:', err);
         }
       }
 
-      /**
-       * Builds combined product list for the 3D monitor carousel.
-       */
+      function createGateLeaf(anchorX, direction, railMat, slatMat, scissorMat, accentMat) {
+        const leaf = {
+          anchorX: anchorX,
+          direction: direction,
+          group: new THREE.Group(),
+          carriage: new THREE.Group(),
+          slats: [],
+          scissors: [],
+          handle: null
+        };
+
+        const slatCount = 7;
+        const slatGeom = new THREE.BoxGeometry(0.04, GATE_HEIGHT - 0.14, 0.065);
+        for (let i = 0; i < slatCount; i++) {
+          const slat = new THREE.Mesh(slatGeom, slatMat);
+          slat.position.set(anchorX, (GATE_HEIGHT - 0.06) / 2 + 0.03, 0);
+          leaf.group.add(slat);
+          leaf.slats.push(slat);
+        }
+
+        const tierHeights = [0.46, 1.12, 1.78];
+        const barGeom = new THREE.BoxGeometry(1, 0.024, 0.024);
+        for (let b = 0; b < slatCount - 1; b++) {
+          tierHeights.forEach((ty) => {
+            const barA = new THREE.Mesh(barGeom, scissorMat);
+            const barB = new THREE.Mesh(barGeom, scissorMat);
+            barA.position.set(anchorX, ty, 0.022);
+            barB.position.set(anchorX, ty, -0.022);
+            leaf.group.add(barA);
+            leaf.group.add(barB);
+            leaf.scissors.push({ barA, barB, y: ty });
+          });
+        }
+
+        const leadPost = new THREE.Mesh(
+          new THREE.BoxGeometry(0.085, GATE_HEIGHT + 0.04, 0.11),
+          railMat
+        );
+        leadPost.position.set(0, (GATE_HEIGHT + 0.04) / 2, 0);
+        leaf.carriage.add(leadPost);
+
+        const handle = new THREE.Mesh(
+          new THREE.BoxGeometry(0.065, 0.36, 0.21),
+          accentMat
+        );
+        handle.position.set(0, 1.02, 0.045);
+        handle.userData = { isGateHandle: true };
+        leaf.carriage.add(handle);
+        leaf.handle = handle;
+        gateHandleMeshes.push(handle);
+
+        const wheelGeom = new THREE.CylinderGeometry(0.032, 0.032, 0.09, 14);
+        wheelGeom.rotateX(Math.PI / 2);
+        const topWheel = new THREE.Mesh(wheelGeom, accentMat);
+        topWheel.position.set(0, GATE_HEIGHT - 0.01, 0);
+        const botWheel = new THREE.Mesh(wheelGeom, accentMat);
+        botWheel.position.set(0, 0.042, 0);
+        leaf.carriage.add(topWheel);
+        leaf.carriage.add(botWheel);
+        gateWheels.push(topWheel, botWheel);
+
+        leaf.group.add(leaf.carriage);
+        return leaf;
+      }
+
+      function buildEdgeGrayWallPanel(posX, width, railMat, wallMat, plinthMat) {
+        const panelGroup = new THREE.Group();
+        panelGroup.position.set(posX, 0, 0);
+
+        const wallHeight = GATE_HEIGHT - 0.06;
+        const wallMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(width, wallHeight, 0.14),
+          wallMat
+        );
+        wallMesh.position.set(0, wallHeight / 2 + 0.03, 0);
+        panelGroup.add(wallMesh);
+
+        // Plint bawah & lis atas tembok abu-abu
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 0.02, 0.12, 0.17), plinthMat);
+        plinth.position.set(0, 0.06, 0);
+        panelGroup.add(plinth);
+
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(width + 0.04, 0.055, 0.18), railMat);
+        cap.position.set(0, GATE_HEIGHT + 0.01, 0);
+        panelGroup.add(cap);
+
+        gateWallPanels.push(wallMesh);
+        return panelGroup;
+      }
+
+      function buildFoldingGate() {
+        if (!deskGroup) return;
+
+        gateRootGroup = new THREE.Group();
+        gateRootGroup.position.set(0, 0, GATE_Z);
+        gateHandleMeshes = [];
+        gateWheels = [];
+        gateWallPanels = [];
+
+        const railMat = new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          roughness: 0.35,
+          metalness: 0.85
+        });
+        const slatMat = new THREE.MeshStandardMaterial({
+          color: 0xdbeafe,
+          roughness: 0.28,
+          metalness: 0.78
+        });
+        const scissorMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b,
+          roughness: 0.32,
+          metalness: 0.86
+        });
+        const accentMat = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          roughness: 0.3,
+          metalness: 0.55
+        });
+        const wallMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b,
+          roughness: 0.86,
+          metalness: 0.06
+        });
+        const plinthMat = new THREE.MeshStandardMaterial({
+          color: 0x475569,
+          roughness: 0.78,
+          metalness: 0.12
+        });
+
+        const sideWallWidth = 0.76;
+        const railSpan = GATE_TOTAL_SPAN + sideWallWidth * 2 + 0.24;
+        const railCenterX = (GATE_LEFT_ANCHOR_X + GATE_RIGHT_ANCHOR_X) / 2;
+
+        const topRail = new THREE.Mesh(
+          new THREE.BoxGeometry(railSpan, 0.06, 0.14),
+          railMat
+        );
+        topRail.position.set(railCenterX, GATE_HEIGHT + 0.03, 0);
+        gateRootGroup.add(topRail);
+
+        const bottomRail = new THREE.Mesh(
+          new THREE.BoxGeometry(railSpan, 0.026, 0.14),
+          railMat
+        );
+        bottomRail.position.set(railCenterX, 0.013, 0);
+        gateRootGroup.add(bottomRail);
+
+        // Tembok abu-abu di pinggiran kiri & kanan folding gate
+        const leftWall = buildEdgeGrayWallPanel(
+          GATE_LEFT_ANCHOR_X - sideWallWidth / 2 - 0.04,
+          sideWallWidth,
+          railMat,
+          wallMat,
+          plinthMat
+        );
+        const rightWall = buildEdgeGrayWallPanel(
+          GATE_RIGHT_ANCHOR_X + sideWallWidth / 2 + 0.04,
+          sideWallWidth,
+          railMat,
+          wallMat,
+          plinthMat
+        );
+        gateRootGroup.add(leftWall);
+        gateRootGroup.add(rightWall);
+
+        // Tiang pinggir luar tembok
+        const leftOuterPost = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, GATE_HEIGHT + 0.06, 0.16),
+          railMat
+        );
+        leftOuterPost.position.set(GATE_LEFT_ANCHOR_X - sideWallWidth - 0.06, (GATE_HEIGHT + 0.06) / 2, 0);
+        gateRootGroup.add(leftOuterPost);
+
+        const rightOuterPost = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, GATE_HEIGHT + 0.06, 0.16),
+          railMat
+        );
+        rightOuterPost.position.set(GATE_RIGHT_ANCHOR_X + sideWallWidth + 0.06, (GATE_HEIGHT + 0.06) / 2, 0);
+        gateRootGroup.add(rightOuterPost);
+
+        const leftAnchorPost = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, GATE_HEIGHT + 0.04, 0.14),
+          railMat
+        );
+        leftAnchorPost.position.set(GATE_LEFT_ANCHOR_X, (GATE_HEIGHT + 0.04) / 2, 0);
+        gateRootGroup.add(leftAnchorPost);
+
+        const rightAnchorPost = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, GATE_HEIGHT + 0.04, 0.14),
+          railMat
+        );
+        rightAnchorPost.position.set(GATE_RIGHT_ANCHOR_X, (GATE_HEIGHT + 0.04) / 2, 0);
+        gateRootGroup.add(rightAnchorPost);
+
+        leftLeaf = createGateLeaf(GATE_LEFT_ANCHOR_X, 1, railMat, slatMat, scissorMat, accentMat);
+        rightLeaf = createGateLeaf(GATE_RIGHT_ANCHOR_X, -1, railMat, slatMat, scissorMat, accentMat);
+        gateRootGroup.add(leftLeaf.group);
+        gateRootGroup.add(rightLeaf.group);
+
+        // Kertas gantung (BUKA / TUTUP) di bawah gagang daun kiri
+        hangingTagGroup = new THREE.Group();
+        hangingTagGroup.position.set(0, 0.82, 0.12);
+
+        const stringMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+        const stringMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 8), stringMat);
+        stringMesh.position.set(0, -0.05, 0);
+        hangingTagGroup.add(stringMesh);
+
+        const tagCanvas = document.createElement('canvas');
+        tagCanvas.width = 512;
+        tagCanvas.height = 320;
+        const tagCtx = tagCanvas.getContext('2d');
+        drawHangingTagTexture(tagCtx, tagCanvas.width, tagCanvas.height, true);
+        hangingTagTex = new THREE.CanvasTexture(tagCanvas);
+        configureSharpTexture(hangingTagTex);
+
+        const tagMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.34, 0.22, 0.012),
+          new THREE.MeshBasicMaterial({ map: hangingTagTex })
+        );
+        tagMesh.position.set(0, -0.21, 0);
+        hangingTagGroup.add(tagMesh);
+
+        leftLeaf.carriage.add(hangingTagGroup);
+
+        deskGroup.add(gateRootGroup);
+        updateFoldingGateGeometry(gateCurrentRatio);
+      }
+
+      function updateLeafGeometry(leaf, activeSpan) {
+        if (!leaf) return;
+        const dir = leaf.direction;
+        const leadX = leaf.anchorX + dir * activeSpan;
+        leaf.carriage.position.x = leadX;
+
+        const slatCount = leaf.slats.length;
+        for (let i = 0; i < slatCount; i++) {
+          const t = slatCount > 1 ? i / (slatCount - 1) : 0;
+          leaf.slats[i].position.x = leaf.anchorX + dir * t * activeSpan;
+        }
+
+        const cellSpan = slatCount > 1 ? activeSpan / (slatCount - 1) : 0.1;
+        const cellHeight = 0.56;
+        const diagLen = Math.hypot(cellSpan, cellHeight);
+        const angle = Math.atan2(cellHeight, Math.max(cellSpan, 0.001)) * dir;
+
+        let idx = 0;
+        for (let b = 0; b < slatCount - 1; b++) {
+          const x0 = leaf.anchorX + dir * b * cellSpan;
+          const x1 = leaf.anchorX + dir * (b + 1) * cellSpan;
+          const midX = (x0 + x1) * 0.5;
+          for (let t = 0; t < 3; t++) {
+            const pair = leaf.scissors[idx++];
+            if (!pair) continue;
+            pair.barA.position.x = midX;
+            pair.barB.position.x = midX;
+            pair.barA.scale.set(diagLen, 1, 1);
+            pair.barB.scale.set(diagLen, 1, 1);
+            pair.barA.rotation.z = angle;
+            pair.barB.rotation.z = -angle;
+          }
+        }
+      }
+
+      function updateFoldingGateGeometry(ratio) {
+        if (!gateRootGroup || !leftLeaf || !rightLeaf) return;
+
+        const clamped = THREE.MathUtils.clamp(ratio, 0, 1);
+        const foldedHalfSpan = 0.24;
+        const activeHalfSpan = THREE.MathUtils.lerp(foldedHalfSpan, GATE_HALF_SPAN, clamped);
+
+        updateLeafGeometry(leftLeaf, activeHalfSpan);
+        updateLeafGeometry(rightLeaf, activeHalfSpan);
+
+        const wheelAngle = clamped * Math.PI * 10;
+        for (let w = 0; w < gateWheels.length; w++) {
+          gateWheels[w].rotation.y = wheelAngle;
+        }
+      }
+
+      function syncGateControlsUI(ratio) {
+        const pct = Math.round(THREE.MathUtils.clamp(ratio, 0, 1) * 100);
+        const slider = document.getElementById('gateSlider');
+        const label = document.getElementById('gatePercentLabel');
+        const openBtn = document.getElementById('gateOpenBtn');
+        const closeBtn = document.getElementById('gateCloseBtn');
+
+        if (slider) slider.value = String(pct);
+        if (label) label.textContent = pct + '%';
+        if (openBtn) openBtn.classList.toggle('active', pct <= 5);
+        if (closeBtn) closeBtn.classList.toggle('active', pct >= 95);
+      }
+
+      function setGateTarget(ratio) {
+        gateTargetRatio = THREE.MathUtils.clamp(ratio, 0, 1);
+        syncGateControlsUI(gateTargetRatio);
+        updateHangingTagStatus(false);
+        if (isStoreClosedByGate()) {
+          clearProductFocus();
+        }
+      }
+
       function getMonitorProducts() {
         const list = DEFAULT_MONITOR_PRODUCTS.slice();
         for (let r = 0; r < 3; r++) {
@@ -1176,9 +1607,6 @@
         return list;
       }
 
-      /**
-       * Shows a temporary status message on the 3D monitor screen.
-       */
       function showMonitorToast(text) {
         monitorToastText = text;
         redrawMonitorScreen();
@@ -1191,10 +1619,8 @@
         }, 2200);
       }
 
-      /**
-       * Enters smooth camera zoom into the physical 3D monitor.
-       */
       function zoomToMonitor() {
+        if (isStoreClosedByGate()) return;
         focusedProductMesh = null;
         isZoomedToMonitor = true;
         targetGroupX = 0;
@@ -1209,9 +1635,6 @@
         redrawMonitorScreen();
       }
 
-      /**
-       * Exits monitor/product zoom back to the default store view.
-       */
       function clearProductFocus() {
         focusedProductMesh = null;
         isZoomedToMonitor = false;
@@ -1220,12 +1643,12 @@
         if (bar) {
           bar.classList.remove('visible');
         }
+        if (renderer && renderer.domElement) {
+          renderer.domElement.style.cursor = 'grab';
+        }
         redrawMonitorScreen();
       }
 
-      /**
-       * Updates the Owner Login UI controls based on current authentication state.
-       */
       function updateOwnerUI() {
         const btn = document.getElementById('ownerLoginBtn');
         const label = document.getElementById('ownerBtnLabel');
@@ -1279,9 +1702,6 @@
         redrawMonitorScreen();
       }
 
-      /**
-       * Restores saved Rak 1–3 PNG products from localStorage (with legacy Rak 1 migration).
-       */
       function restoreRacksProducts() {
         try {
           const raw = window.localStorage.getItem(RACKS_PRODUCTS_KEY);
@@ -1314,9 +1734,6 @@
         redrawMonitorScreen();
       }
 
-      /**
-       * Saves Rak 1–3 PNG products to localStorage.
-       */
       function saveRacksProducts() {
         try {
           window.localStorage.setItem(RACKS_PRODUCTS_KEY, JSON.stringify(racksProducts));
@@ -1325,9 +1742,6 @@
         }
       }
 
-      /**
-       * Updates tab active states and count badges for Rak 1, Rak 2, and Rak 3.
-       */
       function syncRackTabsUI() {
         const tabs = document.querySelectorAll('.rack-tab');
         tabs.forEach((tab) => {
@@ -1351,9 +1765,6 @@
         if (countEl) countEl.textContent = items.length + ' item';
       }
 
-      /**
-       * Renders the product list for the currently selected rack tab (Rak 1 / Rak 2 / Rak 3).
-       */
       function renderRackProductListUI() {
         const listEl = document.getElementById('rackProductList');
         if (!listEl) return;
@@ -1420,9 +1831,6 @@
         });
       }
 
-      /**
-       * Rebuilds 3D transparent PNG product cutouts lined up front-to-back (up to 10) on the given rack.
-       */
       function rebuildRackProductMeshes(rackIndex) {
         const rackGroup = rackGroups[rackIndex];
         if (!rackGroup) return;
@@ -1507,9 +1915,6 @@
         });
       }
 
-      /**
-       * Collects all interactive product meshes across Rak 1, Rak 2, and Rak 3.
-       */
       function getAllProductMeshes() {
         const list = [];
         for (let r = 0; r < rackProductMeshGroups.length; r++) {
@@ -1523,11 +1928,8 @@
         return list;
       }
 
-      /**
-       * Focuses the camera smoothly onto a clicked product mesh on any rack.
-       */
       function focusOnProduct(mesh) {
-        if (!mesh) return;
+        if (!mesh || isStoreClosedByGate()) return;
         isZoomedToMonitor = false;
         focusedProductMesh = mesh;
 
@@ -1545,9 +1947,6 @@
         }
       }
 
-      /**
-       * Raycasts pointer coordinates against the 3D monitor screen inside the 9:16 stage.
-       */
       function raycastMonitorScreen(clientX, clientY) {
         if (!camera || !screenMesh || !renderer) return null;
         const rect = renderer.domElement.getBoundingClientRect();
@@ -1558,11 +1957,25 @@
         return hits && hits.length > 0 ? hits[0] : null;
       }
 
-      /**
-       * Handles taps on the 3D scene: monitor zoom, direct monitor UI interaction, or rack product zoom.
-       */
+      function raycastGateHandle(clientX, clientY) {
+        if (!camera || gateHandleMeshes.length === 0 || !renderer) return false;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNdc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(gateHandleMeshes, false);
+        return hits && hits.length > 0;
+      }
+
       function handleSceneTap(clientX, clientY) {
         if (!camera) return;
+
+        if (isStoreClosedByGate()) {
+          if (focusedProductMesh || isZoomedToMonitor) {
+            clearProductFocus();
+          }
+          return;
+        }
 
         if (isZoomedToMonitor && !monitorDragMoved) {
           const monHit = raycastMonitorScreen(clientX, clientY);
@@ -1629,9 +2042,6 @@
         }
       }
 
-      /**
-       * Displays feedback inside the Owner Login modal.
-       */
       function setOwnerStatus(type, message) {
         const box = document.getElementById('ownerStatusBox');
         if (!box) return;
@@ -1644,9 +2054,6 @@
         box.textContent = message;
       }
 
-      /**
-       * Restores a previously saved session from sessionStorage.
-       */
       function restoreOwnerSession() {
         try {
           const raw = window.sessionStorage.getItem(OWNER_SESSION_KEY);
@@ -1668,9 +2075,6 @@
         updateOwnerUI();
       }
 
-      /**
-       * Verifies a GitHub token against api.github.com/user.
-       */
       async function verifyGitHubToken(token, expectedOwner) {
         const res = await fetch('https://api.github.com/user', {
           method: 'GET',
@@ -1709,9 +2113,6 @@
         };
       }
 
-      /**
-       * Configures lightweight studio lighting without shadows.
-       */
       function setupLighting() {
         hemiLight = new THREE.HemisphereLight(0xffedd5, 0x3f332a, 1.12);
         scene.add(hemiLight);
@@ -1725,21 +2126,143 @@
         scene.add(fillLight);
       }
 
-      /**
-       * Builds a minimal floor plane so the desk stays clean and lightweight.
-       */
       function buildEnvironment() {
         floorMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(12, 12),
+          new THREE.PlaneGeometry(36, 18),
           new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0.02 })
         );
         floorMesh.rotation.x = -Math.PI / 2;
         scene.add(floorMesh);
+
+        streetGroup = new THREE.Group();
+        scene.add(streetGroup);
+
+        const tileCanvas = document.createElement('canvas');
+        tileCanvas.width = 512;
+        tileCanvas.height = 512;
+        const tctx = tileCanvas.getContext('2d');
+        const cells = 4;
+        const cellSize = 512 / cells;
+        for (let ty = 0; ty < cells; ty++) {
+          for (let tx = 0; tx < cells; tx++) {
+            tctx.fillStyle = (tx + ty) % 2 === 0 ? '#ffffff' : '#f1f5f9';
+            tctx.fillRect(tx * cellSize, ty * cellSize, cellSize, cellSize);
+          }
+        }
+        tctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        tctx.lineWidth = 4;
+        for (let g = 0; g <= cells; g++) {
+          const p = g * cellSize;
+          tctx.beginPath();
+          tctx.moveTo(p, 0);
+          tctx.lineTo(p, 512);
+          tctx.stroke();
+          tctx.beginPath();
+          tctx.moveTo(0, p);
+          tctx.lineTo(512, p);
+          tctx.stroke();
+        }
+        const tileTex = new THREE.CanvasTexture(tileCanvas);
+        tileTex.wrapS = THREE.RepeatWrapping;
+        tileTex.wrapT = THREE.RepeatWrapping;
+        tileTex.repeat.set(14, 4);
+        configureSharpTexture(tileTex);
+
+        tileFloorMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(12, 0.014, 2.2),
+          new THREE.MeshStandardMaterial({
+            map: tileTex,
+            color: 0xffffff,
+            roughness: 0.35,
+            metalness: 0.05
+          })
+        );
+        tileFloorMesh.position.set(1.5, 0.007, -0.45);
+        streetGroup.add(tileFloorMesh);
+
+        const sidewalkCanvas = document.createElement('canvas');
+        sidewalkCanvas.width = 512;
+        sidewalkCanvas.height = 512;
+        const sctx = sidewalkCanvas.getContext('2d');
+        sctx.fillStyle = '#cbd5e1';
+        sctx.fillRect(0, 0, 512, 512);
+        sctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+        sctx.lineWidth = 4;
+        for (let gx = 0; gx <= 512; gx += 64) {
+          sctx.beginPath();
+          sctx.moveTo(gx, 0);
+          sctx.lineTo(gx, 512);
+          sctx.stroke();
+        }
+        for (let gy = 0; gy <= 512; gy += 64) {
+          sctx.beginPath();
+          sctx.moveTo(0, gy);
+          sctx.lineTo(512, gy);
+          sctx.stroke();
+        }
+        const sidewalkTex = new THREE.CanvasTexture(sidewalkCanvas);
+        sidewalkTex.wrapS = THREE.RepeatWrapping;
+        sidewalkTex.wrapT = THREE.RepeatWrapping;
+        sidewalkTex.repeat.set(16, 2);
+        configureSharpTexture(sidewalkTex);
+
+        const sidewalkFrontEdgeZ = 2.02;
+        const sidewalkDepth = sidewalkFrontEdgeZ - GATE_Z;
+        const sidewalkCenterZ = GATE_Z + sidewalkDepth / 2;
+
+        sidewalkMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(36, 0.06, sidewalkDepth),
+          new THREE.MeshStandardMaterial({
+            map: sidewalkTex,
+            color: 0xe2e8f0,
+            roughness: 0.88,
+            metalness: 0.04
+          })
+        );
+        sidewalkMesh.position.set(1.5, 0.03, sidewalkCenterZ);
+        streetGroup.add(sidewalkMesh);
+
+        curbMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(36, 0.11, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.82, metalness: 0.06 })
+        );
+        curbMesh.position.set(1.5, 0.055, sidewalkFrontEdgeZ + 0.06);
+        streetGroup.add(curbMesh);
+
+        roadMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(40, 0.024, 7.6),
+          new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            roughness: 0.9,
+            metalness: 0.05
+          })
+        );
+        roadMesh.position.set(1.5, 0.002, sidewalkFrontEdgeZ + 3.85);
+        streetGroup.add(roadMesh);
+
+        roadDashedLines = [];
+        roadEdgeLines = [];
+        const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+        const whiteEdgeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+        const nearEdgeLine = new THREE.Mesh(new THREE.BoxGeometry(40, 0.014, 0.14), whiteEdgeMat);
+        nearEdgeLine.position.set(1.5, 0.016, sidewalkFrontEdgeZ + 0.55);
+        streetGroup.add(nearEdgeLine);
+        roadEdgeLines.push(nearEdgeLine);
+
+        const farEdgeLine = new THREE.Mesh(new THREE.BoxGeometry(40, 0.014, 0.14), whiteEdgeMat);
+        farEdgeLine.position.set(1.5, 0.016, sidewalkFrontEdgeZ + 7.15);
+        streetGroup.add(farEdgeLine);
+        roadEdgeLines.push(farEdgeLine);
+
+        for (let i = -9; i <= 11; i++) {
+          const dash = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.016, 0.16), yellowLineMat);
+          dash.position.set(i * 2.9, 0.019, sidewalkFrontEdgeZ + 3.85);
+          streetGroup.add(dash);
+          roadDashedLines.push(dash);
+        }
       }
 
-      /**
-       * Applies Malam (default) or Siang lighting, background, and floor colors.
-       */
       function applyLightingMode() {
         if (!scene) return;
 
@@ -1748,6 +2271,29 @@
           if (floorMesh && floorMesh.material) {
             floorMesh.material.color.setHex(0x28364d);
           }
+          if (tileFloorMesh && tileFloorMesh.material) {
+            tileFloorMesh.material.color.setHex(0xcbd5e1);
+          }
+          if (sidewalkMesh && sidewalkMesh.material) {
+            sidewalkMesh.material.color.setHex(0x64748b);
+          }
+          if (curbMesh && curbMesh.material) {
+            curbMesh.material.color.setHex(0x475569);
+          }
+          if (roadMesh && roadMesh.material) {
+            roadMesh.material.color.setHex(0x090d16);
+          }
+          roadDashedLines.forEach((dash) => {
+            if (dash && dash.material) dash.material.color.setHex(0xeab308);
+          });
+          roadEdgeLines.forEach((edge) => {
+            if (edge && edge.material) edge.material.color.setHex(0xe2e8f0);
+          });
+          gateWallPanels.forEach((wall) => {
+            if (wall && wall.material) {
+              wall.material.color.setHex(0x475569);
+            }
+          });
           if (hemiLight) {
             hemiLight.color.setHex(0x5b6f8d);
             hemiLight.groundColor.setHex(0x172236);
@@ -1766,6 +2312,29 @@
           if (floorMesh && floorMesh.material) {
             floorMesh.material.color.setHex(0xffffff);
           }
+          if (tileFloorMesh && tileFloorMesh.material) {
+            tileFloorMesh.material.color.setHex(0xffffff);
+          }
+          if (sidewalkMesh && sidewalkMesh.material) {
+            sidewalkMesh.material.color.setHex(0xe2e8f0);
+          }
+          if (curbMesh && curbMesh.material) {
+            curbMesh.material.color.setHex(0x94a3b8);
+          }
+          if (roadMesh && roadMesh.material) {
+            roadMesh.material.color.setHex(0x111827);
+          }
+          roadDashedLines.forEach((dash) => {
+            if (dash && dash.material) dash.material.color.setHex(0xfacc15);
+          });
+          roadEdgeLines.forEach((edge) => {
+            if (edge && edge.material) edge.material.color.setHex(0xf8fafc);
+          });
+          gateWallPanels.forEach((wall) => {
+            if (wall && wall.material) {
+              wall.material.color.setHex(0x94a3b8);
+            }
+          });
           if (hemiLight) {
             hemiLight.color.setHex(0xffedd5);
             hemiLight.groundColor.setHex(0x3f332a);
@@ -1782,9 +2351,6 @@
         }
       }
 
-      /**
-       * Builds a compact, minimalist 3D cashier desk with a paired rug.
-       */
       function buildCashierDesk() {
         deskGroup = new THREE.Group();
 
@@ -1809,22 +2375,9 @@
         topSlab.position.set(0, 0.81, 0);
         deskGroup.add(topSlab);
 
-        const rugMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.92, metalness: 0.02 });
-        const rug = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.014, 1.45), rugMat);
-        rug.position.set(0, 0.007, 0.08);
-        deskGroup.add(rug);
-
-        const rugBorderMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.9, metalness: 0.04 });
-        const rugBorder = new THREE.Mesh(new THREE.BoxGeometry(2.61, 0.008, 1.51), rugBorderMat);
-        rugBorder.position.set(0, 0.004, 0.08);
-        deskGroup.add(rugBorder);
-
         scene.add(deskGroup);
       }
 
-      /**
-       * Builds a minimalist hanging pendant lamp above the cashier desk or a rack.
-       */
       function buildDeskPendantLamp(posX, posY, posZ, lightIntensity) {
         if (!deskGroup) return;
 
@@ -1892,9 +2445,6 @@
         deskGroup.add(lampGroup);
       }
 
-      /**
-       * Builds a compact white wire-mesh rack beside the cashier desk using ONLY rear vertical posts.
-       */
       function buildStainlessRack(posX, posY, posZ, rotY) {
         if (!deskGroup) return;
 
@@ -1977,9 +2527,6 @@
         rackGroups.push(rackGroup);
       }
 
-      /**
-       * Builds a smaller, minimalist 3D POS monitor with interactive screen UI.
-       */
       function buildSmallMonitor() {
         monitorGroup = new THREE.Group();
 
@@ -2033,9 +2580,6 @@
         deskGroup.add(monitorGroup);
       }
 
-      /**
-       * Redraws the 3D monitor texture with scrollable product cards and Google Drive download buttons.
-       */
       function redrawMonitorScreen() {
         if (!screenTex || !screenTex.image) return;
         const ctx = screenTex.image.getContext('2d');
@@ -2044,9 +2588,6 @@
         screenTex.needsUpdate = true;
       }
 
-      /**
-       * Helper to draw rounded rectangles on the 2D monitor canvas.
-       */
       function roundRectPath(ctx, x, y, w, h, r) {
         const rad = Math.min(r, w / 2, h / 2);
         ctx.beginPath();
@@ -2058,9 +2599,6 @@
         ctx.closePath();
       }
 
-      /**
-       * Draws the interactive product storefront UI on the 3D monitor screen.
-       */
       function drawAbstractScreen(ctx, w, h) {
         monitorHitRects = [];
 
@@ -2076,13 +2614,17 @@
         ctx.font = '700 32px Inter, system-ui, sans-serif';
         ctx.fillText('KATALOG PRODUK', 36, 58);
 
-        const badgeText = ownerSession && ownerSession.login
-          ? '@' + ownerSession.login
-          : (isZoomedToMonitor ? 'GESER & SENTUH' : 'KLIK ZOOM');
-        ctx.fillStyle = ownerSession ? 'rgba(16, 185, 129, 0.22)' : 'rgba(245, 158, 11, 0.2)';
+        const badgeText = isStoreClosedByGate()
+          ? 'TOKO TUTUP'
+          : (ownerSession && ownerSession.login
+            ? '@' + ownerSession.login
+            : (isZoomedToMonitor ? 'GESER & SENTUH' : 'KLIK ZOOM'));
+        ctx.fillStyle = isStoreClosedByGate()
+          ? 'rgba(239, 68, 68, 0.24)'
+          : (ownerSession ? 'rgba(16, 185, 129, 0.22)' : 'rgba(245, 158, 11, 0.2)');
         roundRectPath(ctx, w - 310, 22, 274, 48, 24);
         ctx.fill();
-        ctx.fillStyle = ownerSession ? '#34d399' : '#fbbf24';
+        ctx.fillStyle = isStoreClosedByGate() ? '#f87171' : (ownerSession ? '#34d399' : '#fbbf24');
         ctx.font = '700 22px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(badgeText, w - 173, 54);
@@ -2211,9 +2753,6 @@
         }
       }
 
-      /**
-       * Builds a real-time analog wall clock positioned cleanly above the cashier desk.
-       */
       function buildRealTimeWallClock() {
         if (!deskGroup) return;
 
@@ -2298,9 +2837,6 @@
         updateClockHands();
       }
 
-      /**
-       * Draws a clean minimalist analog dial with 12 hour ticks and 60 minute ticks.
-       */
       function drawClockDial(ctx, w, h) {
         const cx = w / 2;
         const cy = h / 2;
@@ -2340,9 +2876,6 @@
         }
       }
 
-      /**
-       * Updates the 3D clock hands using the device's real-time local clock.
-       */
       function updateClockHands() {
         if (!clockHourHand || !clockMinuteHand || !clockSecondHand) return;
 
@@ -2357,9 +2890,6 @@
         clockHourHand.rotation.z = -(hours / 12) * Math.PI * 2;
       }
 
-      /**
-       * Locks the renderer and camera aspect strictly to 9:16 inside #stage916.
-       */
       function fitCameraToViewport() {
         if (!renderer || !camera || !stageEl) return;
         const rect = stageEl.getBoundingClientRect();
@@ -2374,11 +2904,55 @@
         renderer.setSize(w, h, false);
       }
 
-      /**
-       * Binds resize, Owner GitHub Login modal, Rack 1–3 tabs, lamp toggles, monitor drag, X-axis drag, and parallax events.
-       */
       function bindEvents() {
         window.addEventListener('resize', fitCameraToViewport);
+
+        const gateOpenBtn = document.getElementById('gateOpenBtn');
+        const gateCloseBtn = document.getElementById('gateCloseBtn');
+        const gateSlider = document.getElementById('gateSlider');
+
+        const ensureOwnerForGate = () => {
+          if (!ownerSession) {
+            setOwnerStatus('error', 'Hanya Owner yang dapat membuka atau menutup Folding Gate.');
+            return false;
+          }
+          return true;
+        };
+
+        if (gateOpenBtn) {
+          gateOpenBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!ensureOwnerForGate()) return;
+            setGateTarget(0);
+          });
+        }
+        if (gateCloseBtn) {
+          gateCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!ensureOwnerForGate()) return;
+            setGateTarget(1);
+          });
+        }
+        if (gateSlider) {
+          gateSlider.addEventListener('input', (e) => {
+            e.stopPropagation();
+            if (!ensureOwnerForGate()) {
+              syncGateControlsUI(gateTargetRatio);
+              return;
+            }
+            const val = parseFloat(e.target.value) / 100;
+            gateTargetRatio = val;
+            gateVelocity = 0;
+            const label = document.getElementById('gatePercentLabel');
+            if (label) label.textContent = Math.round(val * 100) + '%';
+            if (gateOpenBtn) gateOpenBtn.classList.toggle('active', val <= 0.05);
+            if (gateCloseBtn) gateCloseBtn.classList.toggle('active', val >= 0.95);
+            updateHangingTagStatus(false);
+            if (isStoreClosedByGate()) {
+              clearProductFocus();
+            }
+          });
+        }
 
         const ownerBtn = document.getElementById('ownerLoginBtn');
         const ownerModal = document.getElementById('ownerModal');
@@ -2611,6 +3185,7 @@
             e.stopPropagation();
             isDraggingX = false;
             isDraggingMonitorScreen = false;
+            isDraggingGateHandle = false;
           };
           nightBtn.addEventListener('pointerdown', stopToggleDrag);
           nightBtn.addEventListener('click', (e) => {
@@ -2618,6 +3193,7 @@
             e.preventDefault();
             isDraggingX = false;
             isDraggingMonitorScreen = false;
+            isDraggingGateHandle = false;
             isNightMode = !isNightMode;
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
@@ -2663,7 +3239,20 @@
           pointerDownPos.y = e.clientY;
           monitorDragMoved = false;
 
-          if (isZoomedToMonitor && e.target === renderer.domElement) {
+          if (e.target === renderer.domElement && !isZoomedToMonitor && raycastGateHandle(e.clientX, e.clientY)) {
+            if (!ownerSession) {
+              isDraggingX = true;
+              return;
+            }
+            isDraggingGateHandle = true;
+            gateDragStartClientX = e.clientX;
+            gateDragStartRatio = gateTargetRatio;
+            gateVelocity = 0;
+            renderer.domElement.style.cursor = 'ew-resize';
+            return;
+          }
+
+          if (!isStoreClosedByGate() && isZoomedToMonitor && e.target === renderer.domElement) {
             const hit = raycastMonitorScreen(e.clientX, e.clientY);
             if (hit && hit.uv) {
               isDraggingMonitorScreen = true;
@@ -2679,7 +3268,15 @@
         window.addEventListener('pointermove', (e) => {
           updateParallax(e.clientX, e.clientY);
 
-          if (isDraggingMonitorScreen) {
+          if (isDraggingGateHandle) {
+            const dx = e.clientX - gateDragStartClientX;
+            const stageW = stageEl ? stageEl.getBoundingClientRect().width : 420;
+            const deltaRatio = dx / Math.max(stageW * 0.45, 140);
+            setGateTarget(gateDragStartRatio + deltaRatio);
+            return;
+          }
+
+          if (isDraggingMonitorScreen && !isStoreClosedByGate()) {
             const hit = raycastMonitorScreen(e.clientX, e.clientY);
             if (hit && hit.uv) {
               const deltaU = hit.uv.x - monitorDragStartU;
@@ -2697,6 +3294,14 @@
           }
 
           if (!isDraggingX && camera) {
+            if (isStoreClosedByGate()) {
+              renderer.domElement.style.cursor = (ownerSession && raycastGateHandle(e.clientX, e.clientY)) ? 'ew-resize' : 'grab';
+              return;
+            }
+            if (!isZoomedToMonitor && ownerSession && raycastGateHandle(e.clientX, e.clientY)) {
+              renderer.domElement.style.cursor = 'ew-resize';
+              return;
+            }
             const monHit = raycastMonitorScreen(e.clientX, e.clientY);
             if (monHit) {
               renderer.domElement.style.cursor = 'pointer';
@@ -2727,7 +3332,7 @@
         }, { passive: true });
 
         window.addEventListener('wheel', (e) => {
-          if (!isZoomedToMonitor) return;
+          if (!isZoomedToMonitor || isStoreClosedByGate()) return;
           monitorScrollX = THREE.MathUtils.clamp(
             monitorScrollX + (e.deltaY || e.deltaX) * 0.65,
             0,
@@ -2737,10 +3342,11 @@
         }, { passive: true });
 
         const stopDrag = (e) => {
+          const wasGateDrag = isDraggingGateHandle;
           const wasMonitorDrag = isDraggingMonitorScreen;
           const wasSceneDrag = isDraggingX;
 
-          if ((wasSceneDrag || wasMonitorDrag) && e && typeof e.clientX === 'number') {
+          if (!wasGateDrag && (wasSceneDrag || wasMonitorDrag) && e && typeof e.clientX === 'number') {
             const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
             if (dist < 7 && e.target === renderer.domElement) {
               handleSceneTap(e.clientX, e.clientY);
@@ -2749,12 +3355,17 @@
 
           isDraggingX = false;
           isDraggingMonitorScreen = false;
+          isDraggingGateHandle = false;
+          if (renderer && renderer.domElement) {
+            renderer.domElement.style.cursor = 'grab';
+          }
         };
 
         window.addEventListener('pointerup', stopDrag, { passive: true });
         window.addEventListener('pointercancel', () => {
           isDraggingX = false;
           isDraggingMonitorScreen = false;
+          isDraggingGateHandle = false;
         }, { passive: true });
 
         window.addEventListener('dblclick', () => {
@@ -2782,9 +3393,6 @@
         }
       }
 
-      /**
-       * Projects each lamp's side anchor to 9:16 stage coordinates so its toggle sits beside the lamp.
-       */
       function updateLampTogglePositions() {
         if (!camera || !stageEl) return;
         camera.updateMatrixWorld();
@@ -2817,15 +3425,37 @@
         });
       }
 
-      /**
-       * Lightweight animation loop with monitor zoom, product zoom, real-time clock, and subtle LED/lamp pulse.
-       */
       function animate(time) {
         animationFrameId = requestAnimationFrame(animate);
 
         currentGroupX += (targetGroupX - currentGroupX) * 0.14;
         if (deskGroup) {
           deskGroup.position.x = currentGroupX;
+        }
+        if (streetGroup) {
+          streetGroup.position.x = currentGroupX;
+        }
+
+        const stiffness = 0.14;
+        const damping = 0.78;
+        const diff = gateTargetRatio - gateCurrentRatio;
+        gateVelocity = (gateVelocity + diff * stiffness) * damping;
+        gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity, 0, 1);
+        if (Math.abs(diff) < 0.0005 && Math.abs(gateVelocity) < 0.0005) {
+          gateCurrentRatio = gateTargetRatio;
+          gateVelocity = 0;
+        }
+        updateFoldingGateGeometry(gateCurrentRatio);
+        updateHangingTagStatus(false);
+
+        if (hangingTagGroup) {
+          const swing = THREE.MathUtils.clamp(-gateVelocity * 2.6, -0.32, 0.32);
+          const idleSway = Math.sin((time || 0) * 0.0022) * 0.025;
+          hangingTagGroup.rotation.z = swing + idleSway;
+        }
+
+        if (isStoreClosedByGate() && (isZoomedToMonitor || focusedProductMesh)) {
+          clearProductFocus();
         }
 
         updateClockHands();
@@ -2858,7 +3488,7 @@
         currentParallaxX += (targetParallaxX - currentParallaxX) * 0.06;
         currentParallaxY += (targetParallaxY - currentParallaxY) * 0.06;
 
-        if (isZoomedToMonitor && screenMesh) {
+        if (!isStoreClosedByGate() && isZoomedToMonitor && screenMesh) {
           screenMesh.getWorldPosition(tempWorldPos);
           screenMesh.getWorldQuaternion(tempWorldQuat);
           tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
@@ -2867,7 +3497,7 @@
           desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 1.32);
           desiredCamPos.x += currentParallaxX * 0.2;
           desiredCamPos.y += currentParallaxY * 0.2;
-        } else if (focusedProductMesh && focusedProductMesh.parent) {
+        } else if (!isStoreClosedByGate() && focusedProductMesh && focusedProductMesh.parent) {
           focusedProductMesh.getWorldPosition(tempWorldPos);
           desiredLookAt.copy(tempWorldPos);
           desiredCamPos.set(
@@ -2908,6 +3538,9 @@
         }
         if (clockFaceTex) {
           clockFaceTex.dispose();
+        }
+        if (hangingTagTex) {
+          hangingTagTex.dispose();
         }
       });
     })();
