@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cashier Desk & Small Monitor</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* Reset and lock viewport so the 3D scene always fits the screen with zero scroll */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1e293b;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    canvas#scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    canvas#scene:active {
+      cursor: grabbing;
+    }
+    /* Floating textless toggle switches projected beside each 3D lamp */
+    .lamp-toggle {
+      position: fixed;
+      left: 0;
+      top: 0;
+      transform: translate(-120%, -50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      z-index: 20;
+      transition: border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+    .lamp-toggle[aria-pressed="true"] {
+      background: rgba(255, 251, 235, 0.95);
+      border-color: #f59e0b;
+    }
+    .toggle-pill {
+      position: relative;
+      width: 28px;
+      height: 15px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .lamp-toggle[aria-pressed="true"] .toggle-pill {
+      background: #f59e0b;
+    }
+    .toggle-knob {
+      position: absolute;
+      top: 1.5px;
+      left: 1.5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+    .lamp-toggle[aria-pressed="true"] .toggle-knob {
+      transform: translateX(13px);
+    }
+    /* Top-right floating controls */
+    .top-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 30;
+    }
+    .owner-btn,
+    .night-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .night-toggle .mode-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .night-toggle .mode-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+    /* Show Moon in night mode, Sun in day mode */
+    .night-toggle .sun-icon {
+      display: none;
+      color: #f59e0b;
+    }
+    .night-toggle .moon-icon {
+      display: inline-flex;
+      color: #38bdf8;
+    }
+    body:not(.night-mode) .night-toggle .sun-icon {
+      display: inline-flex;
+    }
+    body:not(.night-mode) .night-toggle .moon-icon {
+      display: none;
+    }
+    .night-toggle[aria-pressed="true"] .toggle-pill {
+      background: #334155;
+    }
+    .night-toggle[aria-pressed="true"] .toggle-knob {
+      transform: translateX(13px);
+    }
+    .night-toggle[aria-pressed="false"] .toggle-pill {
+      background: #f59e0b;
+    }
+    .owner-btn.logged-in {
+      border-color: #10b981;
+      background: rgba(236, 253, 245, 0.95);
+      color: #065f46;
+    }
+    .owner-btn .gear-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .owner-btn:hover .gear-icon {
+      transform: rotate(35deg);
+    }
+    .owner-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: none;
+    }
+    .owner-btn.logged-in .owner-avatar {
+      display: inline-block;
+    }
+    .owner-btn.logged-in .gear-icon {
+      display: none;
+    }
+    body.night-mode .owner-btn,
+    body.night-mode .night-toggle {
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.2);
+    }
+    body.night-mode .owner-btn.logged-in {
+      background: rgba(6, 78, 59, 0.9);
+      color: #d1fae5;
+      border-color: #34d399;
+    }
+    body.night-mode .lamp-toggle {
+      background: rgba(15, 23, 42, 0.82);
+      border-color: rgba(248, 250, 252, 0.22);
+    }
+    /* Owner Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      touch-action: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    body.night-mode .modal-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.14);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .modal-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #475569;
+    }
+    body.night-mode .modal-desc {
+      color: #94a3b8;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      outline: none;
+    }
+    body.night-mode .field-input {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .field-input:focus {
+      border-color: #f59e0b;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+    }
+    body.night-mode .check-row {
+      color: #cbd5e1;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-secondary,
+    .btn-primary,
+    .btn-danger {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: inherit;
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+    .btn-primary {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    body.night-mode .btn-primary {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: none;
+    }
+    .status-box.visible {
+      display: block;
+    }
+    .status-box.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .status-box.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .owner-profile {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .owner-profile.active {
+      display: flex;
+    }
+    .owner-profile img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .owner-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .owner-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .owner-handle {
+      font-size: 12px;
+      color: #64748b;
+    }
+    /* Owner Product Manager inside Modal */
+    .owner-products-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .owner-products-section.active {
+      display: flex;
+    }
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .file-upload-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed #94a3b8;
+      background: rgba(148, 163, 184, 0.08);
+      font-size: 12px;
+    }
+    .file-upload-box input[type="file"] {
+      font-size: 11px;
+      max-width: 195px;
+    }
+    .product-grid-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .product-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .product-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      font-size: 11px;
+    }
+    .product-item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .product-thumb {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 8px 8px;
+      flex-shrink: 0;
+    }
+    .product-item-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .product-item-meta {
+      font-size: 10px;
+      color: #64748b;
+    }
+    .btn-mini-del {
+      border: none;
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="night-mode">
+  <canvas id="scene"></canvas>
+
+  <div class="top-controls">
+    <button type="button" id="ownerLoginBtn" class="owner-btn" aria-haspopup="dialog" aria-label="Owner Settings" title="Owner Settings">
+      <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <img id="ownerAvatar" class="owner-avatar" alt="Owner avatar" />
+      <span id="ownerBtnLabel" style="display:none;">Owner Login</span>
+    </button>
+
+    <button type="button" id="nightToggle" class="night-toggle" aria-pressed="true" aria-label="Toggle Malam / Siang" title="Toggle Malam / Siang">
+      <span class="mode-icon moon-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </span>
+      <span class="mode-icon sun-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+      </span>
+      <span class="toggle-pill"><span class="toggle-knob"></span></span>
+    </button>
+  </div>
+
+  <!-- Owner GitHub Token Modal -->
+  <div id="ownerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="ownerModalTitle" class="modal-title">Owner Login (GitHub Token)</h2>
+        <button type="button" id="closeOwnerModal" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="ownerProfileCard" class="owner-profile">
+        <img id="profileAvatar" alt="GitHub profile" />
+        <div class="owner-meta">
+          <div id="profileName" class="owner-name">Owner</div>
+          <div id="profileHandle" class="owner-handle">@username</div>
+        </div>
+      </div>
+
+      <p class="modal-desc">
+        Masukkan GitHub Personal Access Token (PAT) untuk memverifikasi akun owner via <code>api.github.com/user</code>. Opsional: isi username owner yang diizinkan.
+      </p>
+
+      <form id="ownerLoginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-group">
+          <label for="ghTokenInput" class="field-label">GitHub Token</label>
+          <input
+            id="ghTokenInput"
+            type="password"
+            class="field-input"
+            placeholder="ghp_xxxxxxxxxxxx atau github_pat_xxxx"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="expectedOwnerInput" class="field-label">Expected Owner Username (Optional)</label>
+          <input
+            id="expectedOwnerInput"
+            type="text"
+            class="field-input"
+            placeholder="contoh: octocat"
+            autocomplete="off"
+          />
+        </div>
+
+        <label class="check-row">
+          <input id="rememberTokenCheckbox" type="checkbox" />
+          <span>Simpan sesi di browser ini (sessionStorage)</span>
+        </label>
+
+        <div id="ownerStatusBox" class="status-box" role="status"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="ownerLogoutBtn" class="btn-danger" style="display:none;">Logout</button>
+          <button type="button" id="cancelOwnerBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" id="submitOwnerBtn" class="btn-primary">Verify &amp; Login</button>
+        </div>
+      </form>
+
+      <!-- Owner Rack 1 Transparent PNG Product Manager (visible after Owner Login) -->
+      <div id="ownerProductsSection" class="owner-products-section">
+        <div class="section-subtitle">
+          <span>Produk Rak 1 (Berjejer 10 ke Belakang)</span>
+          <span id="rack1CountBadge" style="font-size:11px;color:#10b981;">0 slot</span>
+        </div>
+
+        <div class="field-group">
+          <label for="prodPngInput" class="field-label">Upload PNG Transparan</label>
+          <div class="file-upload-box">
+            <input id="prodPngInput" type="file" accept="image/png,image/webp" />
+            <span id="pngPreviewStatus" style="font-size:11px;color:#64748b;">Belum dipilih</span>
+          </div>
+        </div>
+
+        <div class="product-grid-row">
+          <div class="field-group">
+            <label for="prodNameInput" class="field-label">Nama Produk</label>
+            <input id="prodNameInput" type="text" class="field-input" placeholder="Botol Kopi" />
+          </div>
+          <div class="field-group">
+            <label for="prodShelfSelect" class="field-label">Tingkat Rak 1</label>
+            <select id="prodShelfSelect" class="field-input">
+              <option value="3">Tingkat 4 (Atas)</option>
+              <option value="2" selected>Tingkat 3</option>
+              <option value="1">Tingkat 2</option>
+              <option value="0">Tingkat 1 (Bawah)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid-row">
+          <div class="field-group">
+            <label for="prodColSelect" class="field-label">Baris Kiri-Kanan</label>
+            <select id="prodColSelect" class="field-input">
+              <option value="0">Kolom 1 (Kiri)</option>
+              <option value="1">Kolom 2</option>
+              <option value="2">Kolom 3</option>
+              <option value="3">Kolom 4 (Kanan)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="prodDepthCountInput" class="field-label">Jumlah ke Belakang (1–10)</label>
+            <input id="prodDepthCountInput" type="number" min="1" max="10" value="10" class="field-input" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="addRack1ProductBtn" class="btn-primary">+ Tambah ke Rak 1</button>
+        </div>
+
+        <div id="rack1ProductList" class="product-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Textless 1-lamp = 1-toggle switches positioned beside each lamp -->
+  <button type="button" class="lamp-toggle" data-lamp="desk" aria-label="Kasir" aria-pressed="false">
+    <span class="toggle-pill"><span class="toggle-knob"></span></span>
+  </button>
+  <button type="button" class="lamp-toggle" data-lamp="rack-0" aria-label="Rak 1" aria-pressed="false">
+    <span class="toggle-pill"><span class="toggle-knob"></span></span>
+  </button>
+  <button type="button" class="lamp-toggle" data-lamp="rack-1" aria-label="Rak 2" aria-pressed="false">
+    <span class="toggle-pill"><span class="toggle-knob"></span></span>
+  </button>
+  <button type="button" class="lamp-toggle" data-lamp="rack-2" aria-label="Rak 3" aria-pressed="false">
+    <span class="toggle-pill"><span class="toggle-knob"></span></span>
+  </button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Core Three.js references
+      let renderer, scene, camera;
+      let deskGroup, monitorGroup, screenMesh, ledMesh, screenTex;
+      let clockGroup, clockHourHand, clockMinuteHand, clockSecondHand, clockFaceTex;
+      let floorMesh, hemiLight, keyLight, fillLight;
+      let isNightMode = true;
+      let deskLampLight, lampBulbMat;
+      let rackLampLights = [];
+      let lampAnchors = {};
+      let lampButtons = {};
+      let lampStates = {
+        desk: false,
+        'rack-0': false,
+        'rack-1': false,
+        'rack-2': false
+      };
+      let lampBulbs = {
+        desk: null,
+        'rack-0': null,
+        'rack-1': null,
+        'rack-2': null
+      };
+      const projVec = new THREE.Vector3();
+      let animationFrameId = null;
+
+      // Owner GitHub session state
+      const OWNER_SESSION_KEY = 'pos_owner_github_session_v1';
+      const RACK1_PRODUCTS_KEY = 'pos_rack1_png_products_v1';
+      let ownerSession = null;
+      let rackGroups = [];
+      let rack1ProductMeshes = null;
+      let rack1Products = [];
+      let pendingPngDataUrl = '';
+      let pendingPngAspect = 1;
+      const loadedProductTextures = {};
+
+      // Horizontal X-axis drag state (NO OrbitControls, NO camera rotation/zoom)
+      let isDraggingX = false;
+      let lastPointerX = 0;
+      let targetGroupX = 0;
+      let currentGroupX = 0;
+      const minGroupX = -3.75;
+      const maxGroupX = 0;
+
+      // Subtle, locked parallax state (NO OrbitControls, NO camera rotation/zoom)
+      let targetParallaxX = 0;
+      let targetParallaxY = 0;
+      let currentParallaxX = 0;
+      let currentParallaxY = 0;
+      const baseCamPos = new THREE.Vector3(0, 1.48, 4.45);
+      const baseLookAt = new THREE.Vector3(0, 0.92, 0);
+
+      /**
+       * Initializes the WebGL renderer, scene, lighting, and 3D geometry.
+       */
+      function init() {
+        try {
+          const canvas = document.getElementById('scene');
+          if (!canvas || typeof THREE === 'undefined') return;
+
+          renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            antialias: true,
+            powerPreference: 'low-power'
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+          renderer.shadowMap.enabled = false;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.08;
+
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x1e293b);
+
+          camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 30);
+          camera.position.copy(baseCamPos);
+          camera.lookAt(baseLookAt);
+
+          setupLighting();
+          buildEnvironment();
+          buildCashierDesk();
+          buildDeskPendantLamp();
+          buildStainlessRack(1.82, 0.014, 0.0, 0);
+          buildDeskPendantLamp(1.82, 0.72, -0.04, 1.35);
+          buildStainlessRack(2.84, 0.014, 0.0, 0);
+          buildDeskPendantLamp(2.84, 0.72, -0.04, 1.35);
+          buildStainlessRack(3.86, 0.014, 0.0, 0);
+          buildDeskPendantLamp(3.86, 0.72, -0.04, 1.35);
+          buildSmallMonitor();
+          buildRealTimeWallClock();
+
+          applyLightingMode();
+          fitCameraToViewport();
+          bindEvents();
+          restoreOwnerSession();
+          restoreRack1Products();
+        } catch (err) {
+          console.error('3D initialization error:', err);
+        }
+      }
+
+      /**
+       * Updates the Owner Login UI controls based on current authentication state.
+       */
+      function updateOwnerUI() {
+        const btn = document.getElementById('ownerLoginBtn');
+        const label = document.getElementById('ownerBtnLabel');
+        const avatar = document.getElementById('ownerAvatar');
+        const profileCard = document.getElementById('ownerProfileCard');
+        const profileAvatar = document.getElementById('profileAvatar');
+        const profileName = document.getElementById('profileName');
+        const profileHandle = document.getElementById('profileHandle');
+        const logoutBtn = document.getElementById('ownerLogoutBtn');
+        const productsSection = document.getElementById('ownerProductsSection');
+
+        if (ownerSession && ownerSession.login) {
+          btn.classList.add('logged-in');
+          btn.setAttribute('aria-label', 'Owner Settings (@' + ownerSession.login + ')');
+          btn.setAttribute('title', 'Owner Settings (@' + ownerSession.login + ')');
+          label.textContent = ownerSession.login;
+          label.style.display = 'inline';
+          if (ownerSession.avatar_url) {
+            avatar.src = ownerSession.avatar_url;
+            profileAvatar.src = ownerSession.avatar_url;
+          }
+          profileCard.classList.add('active');
+          profileName.textContent = ownerSession.name || ownerSession.login;
+          profileHandle.textContent = '@' + ownerSession.login;
+          logoutBtn.style.display = 'inline-flex';
+          if (productsSection) productsSection.classList.add('active');
+        } else {
+          btn.classList.remove('logged-in');
+          btn.setAttribute('aria-label', 'Owner Settings');
+          btn.setAttribute('title', 'Owner Settings');
+          label.textContent = 'Owner Login';
+          label.style.display = 'none';
+          avatar.removeAttribute('src');
+          profileCard.classList.remove('active');
+          logoutBtn.style.display = 'none';
+          if (productsSection) productsSection.classList.remove('active');
+        }
+
+        redrawMonitorScreen();
+      }
+
+      /**
+       * Restores saved Rack 1 PNG products from localStorage and renders them in 3D.
+       */
+      function restoreRack1Products() {
+        try {
+          const raw = window.localStorage.getItem(RACK1_PRODUCTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              rack1Products = parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to restore Rack 1 products:', err);
+        }
+        renderRack1ProductListUI();
+        rebuildRack1ProductMeshes();
+      }
+
+      /**
+       * Saves Rack 1 PNG products to localStorage.
+       */
+      function saveRack1Products() {
+        try {
+          window.localStorage.setItem(RACK1_PRODUCTS_KEY, JSON.stringify(rack1Products));
+        } catch (err) {
+          setOwnerStatus('error', 'Penyimpanan penuh, kurangi ukuran gambar PNG.');
+        }
+      }
+
+      /**
+       * Renders the list of configured Rack 1 products inside the Owner modal.
+       */
+      function renderRack1ProductListUI() {
+        const listEl = document.getElementById('rack1ProductList');
+        const badgeEl = document.getElementById('rack1CountBadge');
+        if (badgeEl) {
+          badgeEl.textContent = rack1Products.length + ' baris';
+        }
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        if (rack1Products.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.fontSize = '11px';
+          empty.style.color = '#64748b';
+          empty.textContent = 'Belum ada produk PNG di Rak 1.';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        rack1Products.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'product-item';
+
+          const info = document.createElement('div');
+          info.className = 'product-item-info';
+
+          const thumb = document.createElement('img');
+          thumb.className = 'product-thumb';
+          thumb.src = item.dataUrl;
+          thumb.alt = item.name || 'Produk';
+
+          const textWrap = document.createElement('div');
+          textWrap.style.minWidth = '0';
+
+          const title = document.createElement('div');
+          title.className = 'product-item-title';
+          title.textContent = item.name || 'Produk #' + (idx + 1);
+
+          const meta = document.createElement('div');
+          meta.className = 'product-item-meta';
+          meta.textContent = 'Tingkat ' + (item.shelfIndex + 1) + ' • Kolom ' + (item.colIndex + 1) + ' • ' + item.depthCount + ' ke belakang';
+
+          textWrap.appendChild(title);
+          textWrap.appendChild(meta);
+          info.appendChild(thumb);
+          info.appendChild(textWrap);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-mini-del';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', () => {
+            rack1Products.splice(idx, 1);
+            saveRack1Products();
+            renderRack1ProductListUI();
+            rebuildRack1ProductMeshes();
+          });
+
+          row.appendChild(info);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      /**
+       * Rebuilds 3D transparent PNG product cutouts lined up front-to-back (up to 10) on Rack 1.
+       */
+      function rebuildRack1ProductMeshes() {
+        const rack1 = rackGroups[0];
+        if (!rack1) return;
+
+        if (!rack1ProductMeshes) {
+          rack1ProductMeshes = new THREE.Group();
+          rack1.add(rack1ProductMeshes);
+        }
+
+        while (rack1ProductMeshes.children.length > 0) {
+          const child = rack1ProductMeshes.children[0];
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) child.material.dispose();
+          rack1ProductMeshes.remove(child);
+        }
+
+        const shelfSurfaceHeights = [0.175, 0.575, 0.995, 1.415];
+        const colPositionsX = [-0.30, -0.10, 0.10, 0.30];
+        const frontZ = 0.165;
+        const backZ = -0.155;
+        const maxDepthSlots = 10;
+
+        rack1Products.forEach((item) => {
+          const shelfY = shelfSurfaceHeights[item.shelfIndex] !== undefined
+            ? shelfSurfaceHeights[item.shelfIndex]
+            : shelfSurfaceHeights[2];
+          const posX = colPositionsX[item.colIndex] !== undefined
+            ? colPositionsX[item.colIndex]
+            : colPositionsX[0];
+          const count = Math.min(Math.max(parseInt(item.depthCount, 10) || 10, 1), maxDepthSlots);
+
+          let tex = loadedProductTextures[item.dataUrl];
+          if (!tex) {
+            const img = new Image();
+            img.src = item.dataUrl;
+            tex = new THREE.Texture(img);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            img.onload = () => {
+              tex.needsUpdate = true;
+            };
+            if (img.complete) {
+              tex.needsUpdate = true;
+            }
+            loadedProductTextures[item.dataUrl] = tex;
+          }
+
+          const itemHeight = 0.25;
+          const aspect = item.aspect && item.aspect > 0 ? item.aspect : 0.75;
+          const itemWidth = Math.min(0.18, Math.max(0.08, itemHeight * aspect));
+
+          for (let d = 0; d < count; d++) {
+            const t = maxDepthSlots > 1 ? d / (maxDepthSlots - 1) : 0;
+            const posZ = THREE.MathUtils.lerp(frontZ, backZ, t);
+
+            const geom = new THREE.PlaneGeometry(itemWidth, itemHeight);
+            const mat = new THREE.MeshStandardMaterial({
+              map: tex,
+              transparent: true,
+              alphaTest: 0.08,
+              side: THREE.DoubleSide,
+              roughness: 0.55,
+              metalness: 0.05
+            });
+
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.position.set(posX, shelfY + itemHeight / 2, posZ);
+            rack1ProductMeshes.add(mesh);
+          }
+        });
+      }
+
+      /**
+       * Displays feedback inside the Owner Login modal.
+       */
+      function setOwnerStatus(type, message) {
+        const box = document.getElementById('ownerStatusBox');
+        if (!box) return;
+        if (!message) {
+          box.className = 'status-box';
+          box.textContent = '';
+          return;
+        }
+        box.className = 'status-box visible ' + type;
+        box.textContent = message;
+      }
+
+      /**
+       * Restores a previously saved session from sessionStorage (without persisting raw token if unchecked).
+       */
+      function restoreOwnerSession() {
+        try {
+          const raw = window.sessionStorage.getItem(OWNER_SESSION_KEY);
+          if (!raw) {
+            updateOwnerUI();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.login) {
+            ownerSession = parsed;
+            if (parsed.expectedOwner) {
+              const expInput = document.getElementById('expectedOwnerInput');
+              if (expInput) expInput.value = parsed.expectedOwner;
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to restore owner session:', err);
+        }
+        updateOwnerUI();
+      }
+
+      /**
+       * Verifies a GitHub token against api.github.com/user.
+       */
+      async function verifyGitHubToken(token, expectedOwner) {
+        const res = await fetch('https://api.github.com/user', {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (res.status === 401) {
+          throw new Error('Token GitHub tidak valid atau sudah kedaluwarsa.');
+        }
+        if (res.status === 403) {
+          throw new Error('Akses ditolak oleh GitHub (rate limit atau scope token kurang).');
+        }
+        if (!res.ok) {
+          throw new Error('Gagal memverifikasi token (HTTP ' + res.status + ').');
+        }
+
+        const user = await res.json();
+        if (!user || !user.login) {
+          throw new Error('Respons GitHub tidak memuat data akun.');
+        }
+
+        const normalizedExpected = (expectedOwner || '').trim().toLowerCase();
+        if (normalizedExpected && user.login.toLowerCase() !== normalizedExpected) {
+          throw new Error('Akun @' + user.login + ' bukan owner yang diharapkan (@' + normalizedExpected + ').');
+        }
+
+        return {
+          login: user.login,
+          name: user.name || user.login,
+          avatar_url: user.avatar_url || '',
+          verifiedAt: new Date().toISOString(),
+          expectedOwner: normalizedExpected
+        };
+      }
+
+      /**
+       * Configures lightweight studio lighting without shadows.
+       */
+      function setupLighting() {
+        hemiLight = new THREE.HemisphereLight(0xffedd5, 0x3f332a, 1.12);
+        scene.add(hemiLight);
+
+        keyLight = new THREE.DirectionalLight(0xfffbeb, 1.12);
+        keyLight.position.set(2.5, 4.4, 3.2);
+        scene.add(keyLight);
+
+        fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.35);
+        fillLight.position.set(-3.0, 2.0, -2.0);
+        scene.add(fillLight);
+      }
+
+      /**
+       * Builds a minimal floor plane so the desk stays clean and lightweight.
+       */
+      function buildEnvironment() {
+        floorMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0.02 })
+        );
+        floorMesh.rotation.x = -Math.PI / 2;
+        scene.add(floorMesh);
+      }
+
+      /**
+       * Applies Malam (default) or Siang lighting, background, and floor colors.
+       */
+      function applyLightingMode() {
+        if (!scene) return;
+
+        if (isNightMode) {
+          scene.background.setHex(0x172236);
+          if (floorMesh && floorMesh.material) {
+            floorMesh.material.color.setHex(0x28364d);
+          }
+          if (hemiLight) {
+            hemiLight.color.setHex(0x5b6f8d);
+            hemiLight.groundColor.setHex(0x172236);
+            hemiLight.intensity = 0.68;
+          }
+          if (keyLight) {
+            keyLight.color.setHex(0x7c93b2);
+            keyLight.intensity = 0.46;
+          }
+          if (fillLight) {
+            fillLight.color.setHex(0x5b6f8d);
+            fillLight.intensity = 0.26;
+          }
+        } else {
+          scene.background.setHex(0xffffff);
+          if (floorMesh && floorMesh.material) {
+            floorMesh.material.color.setHex(0xffffff);
+          }
+          if (hemiLight) {
+            hemiLight.color.setHex(0xffedd5);
+            hemiLight.groundColor.setHex(0x3f332a);
+            hemiLight.intensity = 1.12;
+          }
+          if (keyLight) {
+            keyLight.color.setHex(0xfffbeb);
+            keyLight.intensity = 1.12;
+          }
+          if (fillLight) {
+            fillLight.color.setHex(0xe2e8f0);
+            fillLight.intensity = 0.35;
+          }
+        }
+      }
+
+      /**
+       * Builds a compact, minimalist 3D cashier desk with a paired rug.
+       */
+      function buildCashierDesk() {
+        deskGroup = new THREE.Group();
+
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.88 });
+        const topMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.94 });
+        const accentMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.92 });
+        const kickMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.34, metalness: 0.86 });
+
+        const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.74, 0.78), bodyMat);
+        cabinet.position.set(0, 0.41, 0);
+        deskGroup.add(cabinet);
+
+        const toeKick = new THREE.Mesh(new THREE.BoxGeometry(1.77, 0.05, 0.7), kickMat);
+        toeKick.position.set(0, 0.025, 0);
+        deskGroup.add(toeKick);
+
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.03, 0.02), accentMat);
+        strip.position.set(0, 0.68, 0.395);
+        deskGroup.add(strip);
+
+        const topSlab = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.06, 0.86), topMat);
+        topSlab.position.set(0, 0.81, 0);
+        deskGroup.add(topSlab);
+
+        const rugMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.92, metalness: 0.02 });
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.014, 1.45), rugMat);
+        rug.position.set(0, 0.007, 0.08);
+        deskGroup.add(rug);
+
+        const rugBorderMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.9, metalness: 0.04 });
+        const rugBorder = new THREE.Mesh(new THREE.BoxGeometry(2.61, 0.008, 1.51), rugBorderMat);
+        rugBorder.position.set(0, 0.004, 0.08);
+        deskGroup.add(rugBorder);
+
+        scene.add(deskGroup);
+      }
+
+      /**
+       * Builds a minimalist hanging pendant lamp above the cashier desk or a rack.
+       */
+      function buildDeskPendantLamp(posX, posY, posZ, lightIntensity) {
+        if (!deskGroup) return;
+
+        const x = typeof posX === 'number' ? posX : 0;
+        const y = typeof posY === 'number' ? posY : 0.72;
+        const z = typeof posZ === 'number' ? posZ : -0.04;
+        const intensity = typeof lightIntensity === 'number' ? lightIntensity : 2.2;
+
+        const lampGroup = new THREE.Group();
+        lampGroup.position.set(x, y, z);
+
+        const cordMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 });
+        const shadeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.72, side: THREE.DoubleSide });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.9 });
+        const bulbOnMat = new THREE.MeshBasicMaterial({ color: 0xffedd5 });
+        const bulbOffMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+        if (!lampBulbMat) {
+          lampBulbMat = bulbOnMat;
+        }
+
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.025, 20), shadeMat);
+        canopy.position.set(0, 2.52, 0);
+        lampGroup.add(canopy);
+
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.68, 10), cordMat);
+        cord.position.set(0, 2.18, 0);
+        lampGroup.add(cord);
+
+        const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.08, 16), rimMat);
+        socket.position.set(0, 1.82, 0);
+        lampGroup.add(socket);
+
+        const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.2, 28, 1, true), shadeMat);
+        shade.position.set(0, 1.71, 0);
+        lampGroup.add(shade);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.008, 10, 28), rimMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(0, 1.61, 0);
+        lampGroup.add(rim);
+
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), bulbOffMat);
+        bulb.position.set(0, 1.67, 0);
+        lampGroup.add(bulb);
+
+        const pointLight = new THREE.PointLight(0xffd699, 0, 4.8, 1.6);
+        pointLight.position.set(0, 1.56, 0.05);
+        lampGroup.add(pointLight);
+
+        const sideAnchor = new THREE.Object3D();
+        sideAnchor.position.set(-0.34, 1.71, 0);
+        lampGroup.add(sideAnchor);
+
+        if (x === 0) {
+          deskLampLight = pointLight;
+          lampBulbs.desk = { mesh: bulb, onMat: bulbOnMat, offMat: bulbOffMat };
+          lampAnchors.desk = sideAnchor;
+        } else {
+          const rackIndex = rackLampLights.length;
+          rackLampLights.push({ light: pointLight, baseIntensity: intensity, key: 'rack-' + rackIndex });
+          lampBulbs['rack-' + rackIndex] = { mesh: bulb, onMat: bulbOnMat, offMat: bulbOffMat };
+          lampAnchors['rack-' + rackIndex] = sideAnchor;
+        }
+
+        deskGroup.add(lampGroup);
+      }
+
+      /**
+       * Builds a compact white wire-mesh rack beside the cashier desk.
+       */
+      function buildStainlessRack(posX, posY, posZ, rotY) {
+        if (!deskGroup) return;
+
+        const rackGroup = new THREE.Group();
+
+        const postMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, metalness: 0.12 });
+        const shelfMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.36, metalness: 0.08 });
+        const railMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.1 });
+        const meshMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.38, metalness: 0.45 });
+
+        const width = 0.92;
+        const depth = 0.42;
+        const height = 1.48;
+        const postRadius = 0.018;
+
+        const postOffsets = [
+          [-width / 2 + 0.03, -depth / 2 + 0.03],
+          [width / 2 - 0.03, -depth / 2 + 0.03],
+          [-width / 2 + 0.03, depth / 2 - 0.03],
+          [width / 2 - 0.03, depth / 2 - 0.03]
+        ];
+
+        postOffsets.forEach(([px, pz]) => {
+          const post = new THREE.Mesh(
+            new THREE.CylinderGeometry(postRadius, postRadius, height, 12),
+            postMat
+          );
+          post.position.set(px, height / 2, pz);
+          rackGroup.add(post);
+        });
+
+        const shelfHeights = [0.16, 0.56, 0.98, 1.40];
+        shelfHeights.forEach((sy) => {
+          const shelf = new THREE.Mesh(
+            new THREE.BoxGeometry(width, 0.03, depth),
+            shelfMat
+          );
+          shelf.position.set(0, sy, 0);
+          rackGroup.add(shelf);
+
+          const lip = new THREE.Mesh(
+            new THREE.BoxGeometry(width - 0.02, 0.025, 0.012),
+            railMat
+          );
+          lip.position.set(0, sy + 0.022, depth / 2 - 0.008);
+          rackGroup.add(lip);
+        });
+
+        const wireRadius = 0.0035;
+        const backZ = -depth / 2 + 0.03;
+        const sideXLeft = -width / 2 + 0.03;
+        const sideXRight = width / 2 - 0.03;
+
+        const backCols = 23;
+        for (let i = 0; i < backCols; i++) {
+          const t = i / (backCols - 1);
+          const x = THREE.MathUtils.lerp(sideXLeft, sideXRight, t);
+          const bar = new THREE.Mesh(
+            new THREE.CylinderGeometry(wireRadius, wireRadius, height - 0.08, 6),
+            meshMat
+          );
+          bar.position.set(x, height / 2, backZ);
+          rackGroup.add(bar);
+        }
+
+        const backRows = 25;
+        for (let r = 0; r < backRows; r++) {
+          const t = r / (backRows - 1);
+          const y = THREE.MathUtils.lerp(0.18, 1.42, t);
+          const bar = new THREE.Mesh(
+            new THREE.CylinderGeometry(wireRadius, wireRadius, width - 0.06, 6),
+            meshMat
+          );
+          bar.rotation.z = Math.PI / 2;
+          bar.position.set(0, y, backZ);
+          rackGroup.add(bar);
+        }
+
+        const sideCols = 11;
+        const sideRows = 25;
+        [sideXLeft, sideXRight].forEach((sx) => {
+          for (let i = 0; i < sideCols; i++) {
+            const t = i / (sideCols - 1);
+            const z = THREE.MathUtils.lerp(-depth / 2 + 0.03, depth / 2 - 0.03, t);
+            const bar = new THREE.Mesh(
+              new THREE.CylinderGeometry(wireRadius, wireRadius, height - 0.08, 6),
+              meshMat
+            );
+            bar.position.set(sx, height / 2, z);
+            rackGroup.add(bar);
+          }
+          for (let r = 0; r < sideRows; r++) {
+            const t = r / (sideRows - 1);
+            const y = THREE.MathUtils.lerp(0.18, 1.42, t);
+            const bar = new THREE.Mesh(
+              new THREE.CylinderGeometry(wireRadius, wireRadius, depth - 0.06, 6),
+              meshMat
+            );
+            bar.rotation.x = Math.PI / 2;
+            bar.position.set(sx, y, 0);
+            rackGroup.add(bar);
+          }
+        });
+
+        rackGroup.position.set(posX, posY, posZ);
+        rackGroup.rotation.y = rotY;
+        deskGroup.add(rackGroup);
+        rackGroups.push(rackGroup);
+      }
+
+      /**
+       * Builds a smaller, minimalist 3D POS monitor.
+       */
+      function buildSmallMonitor() {
+        monitorGroup = new THREE.Group();
+
+        const bezelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.22 });
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45, metalness: 0.35 });
+
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.025, 20), metalMat);
+        base.position.set(0, 0.0125, 0);
+        monitorGroup.add(base);
+
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.13, 0.035), metalMat);
+        neck.position.set(0, 0.08, -0.015);
+        neck.rotation.x = -0.12;
+        monitorGroup.add(neck);
+
+        const housingGroup = new THREE.Group();
+        housingGroup.position.set(0, 0.23, 0.01);
+        housingGroup.rotation.x = -0.1;
+
+        const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.035), bezelMat);
+        housingGroup.add(bezel);
+
+        const screenCanvas = document.createElement('canvas');
+        screenCanvas.width = 256;
+        screenCanvas.height = 160;
+        const ctx = screenCanvas.getContext('2d');
+        drawAbstractScreen(ctx, screenCanvas.width, screenCanvas.height);
+
+        screenTex = new THREE.CanvasTexture(screenCanvas);
+        screenTex.minFilter = THREE.LinearFilter;
+        screenTex.magFilter = THREE.LinearFilter;
+
+        screenMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.41, 0.25),
+          new THREE.MeshBasicMaterial({ map: screenTex })
+        );
+        screenMesh.position.set(0, 0.005, 0.019);
+        housingGroup.add(screenMesh);
+
+        ledMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.025, 0.008, 0.008),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+        );
+        ledMesh.position.set(0, -0.135, 0.019);
+        housingGroup.add(ledMesh);
+
+        monitorGroup.add(housingGroup);
+
+        monitorGroup.position.set(-0.72, 0.84, -0.22);
+        monitorGroup.rotation.y = 0.42;
+        deskGroup.add(monitorGroup);
+      }
+
+      /**
+       * Redraws the 3D monitor texture to reflect Owner login status.
+       */
+      function redrawMonitorScreen() {
+        if (!screenTex || !screenTex.image) return;
+        const ctx = screenTex.image.getContext('2d');
+        if (!ctx) return;
+        drawAbstractScreen(ctx, screenTex.image.width, screenTex.image.height);
+        screenTex.needsUpdate = true;
+      }
+
+      /**
+       * Builds a real-time analog wall clock positioned cleanly above the cashier desk.
+       */
+      function buildRealTimeWallClock() {
+        if (!deskGroup) return;
+
+        clockGroup = new THREE.Group();
+        clockGroup.position.set(0.62, 2.08, -0.34);
+
+        const radius = 0.28;
+        const frameMat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          roughness: 0.35,
+          metalness: 0.72
+        });
+        const rimMat = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          roughness: 0.25,
+          metalness: 0.88
+        });
+
+        const casing = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius + 0.028, radius + 0.028, 0.06, 36),
+          frameMat
+        );
+        casing.rotation.x = Math.PI / 2;
+        clockGroup.add(casing);
+
+        const bezelRing = new THREE.Mesh(
+          new THREE.TorusGeometry(radius + 0.018, 0.012, 12, 36),
+          rimMat
+        );
+        bezelRing.position.z = 0.032;
+        clockGroup.add(bezelRing);
+
+        const dialCanvas = document.createElement('canvas');
+        dialCanvas.width = 512;
+        dialCanvas.height = 512;
+        const ctx = dialCanvas.getContext('2d');
+        drawClockDial(ctx, dialCanvas.width, dialCanvas.height);
+
+        clockFaceTex = new THREE.CanvasTexture(dialCanvas);
+        clockFaceTex.minFilter = THREE.LinearFilter;
+        clockFaceTex.magFilter = THREE.LinearFilter;
+
+        const dialMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(radius, 36),
+          new THREE.MeshBasicMaterial({ map: clockFaceTex })
+        );
+        dialMesh.position.z = 0.032;
+        clockGroup.add(dialMesh);
+
+        const hourMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+        clockHourHand = new THREE.Group();
+        clockHourHand.position.z = 0.04;
+        const hourBar = new THREE.Mesh(new THREE.BoxGeometry(0.022, radius * 0.52, 0.008), hourMat);
+        hourBar.position.y = radius * 0.2;
+        clockHourHand.add(hourBar);
+        clockGroup.add(clockHourHand);
+
+        const minuteMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        clockMinuteHand = new THREE.Group();
+        clockMinuteHand.position.z = 0.046;
+        const minuteBar = new THREE.Mesh(new THREE.BoxGeometry(0.015, radius * 0.76, 0.008), minuteMat);
+        minuteBar.position.y = radius * 0.31;
+        clockMinuteHand.add(minuteBar);
+        clockGroup.add(clockMinuteHand);
+
+        const secondMat = new THREE.MeshBasicMaterial({ color: 0xb91c1c });
+        clockSecondHand = new THREE.Group();
+        clockSecondHand.position.z = 0.052;
+        const secondBar = new THREE.Mesh(new THREE.BoxGeometry(0.007, radius * 0.88, 0.006), secondMat);
+        secondBar.position.y = radius * 0.32;
+        clockSecondHand.add(secondBar);
+        clockGroup.add(clockSecondHand);
+
+        const centerCap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.018, 0.018, 0.018, 16),
+          secondMat
+        );
+        centerCap.rotation.x = Math.PI / 2;
+        centerCap.position.z = 0.056;
+        clockGroup.add(centerCap);
+
+        deskGroup.add(clockGroup);
+        updateClockHands();
+      }
+
+      /**
+       * Draws a clean minimalist analog dial with 12 hour ticks and 60 minute ticks.
+       */
+      function drawClockDial(ctx, w, h) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = w * 0.47;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(cx, cy, w / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < 60; i++) {
+          const angle = (i / 60) * Math.PI * 2;
+          const isHour = i % 5 === 0;
+          const outer = r;
+          const inner = isHour ? r * 0.82 : r * 0.91;
+
+          ctx.strokeStyle = isHour ? '#0f172a' : '#94a3b8';
+          ctx.lineWidth = isHour ? 8 : 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+          ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 42px Inter, system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let num = 1; num <= 12; num++) {
+          const angle = (num / 12) * Math.PI * 2 - Math.PI / 2;
+          const textRadius = r * 0.65;
+          const tx = cx + Math.cos(angle) * textRadius;
+          const ty = cy + Math.sin(angle) * textRadius;
+          ctx.fillText(String(num), tx, ty);
+        }
+      }
+
+      /**
+       * Updates the 3D clock hands using the device's real-time local clock.
+       */
+      function updateClockHands() {
+        if (!clockHourHand || !clockMinuteHand || !clockSecondHand) return;
+
+        const now = new Date();
+        const ms = now.getMilliseconds();
+        const seconds = now.getSeconds() + ms / 1000;
+        const minutes = now.getMinutes() + seconds / 60;
+        const hours = (now.getHours() % 12) + minutes / 60;
+
+        clockSecondHand.rotation.z = -(seconds / 60) * Math.PI * 2;
+        clockMinuteHand.rotation.z = -(minutes / 60) * Math.PI * 2;
+        clockHourHand.rotation.z = -(hours / 12) * Math.PI * 2;
+      }
+
+      /**
+       * Draws minimal abstract blocks on the monitor screen texture, plus an Owner badge when logged in.
+       */
+      function drawAbstractScreen(ctx, w, h) {
+        ctx.fillStyle = '#292524';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.38)';
+        ctx.fillRect(20, 24, 128, 32);
+        ctx.fillRect(20, 68, 128, 64);
+        ctx.fillStyle = ownerSession ? 'rgba(52, 211, 153, 0.88)' : 'rgba(134, 239, 172, 0.78)';
+        ctx.fillRect(164, 24, 72, 108);
+
+        if (ownerSession && ownerSession.login) {
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 14px Inter, system-ui, sans-serif';
+          ctx.fillText('OWNER', 28, 45);
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = '600 13px Inter, system-ui, sans-serif';
+          ctx.fillText('@' + ownerSession.login, 28, 96);
+        }
+      }
+
+      /**
+       * Adjusts camera distance based on aspect ratio so the desk, lamp & monitor fit cleanly.
+       */
+      function fitCameraToViewport() {
+        if (!renderer || !camera) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const aspect = w / Math.max(h, 1);
+
+        camera.aspect = aspect;
+
+        if (aspect < 0.75) {
+          baseCamPos.set(0, 1.82, 8.2);
+        } else if (aspect < 1.15) {
+          baseCamPos.set(0, 1.76, 6.85);
+        } else {
+          baseCamPos.set(0, 1.74, 6.05);
+        }
+
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      /**
+       * Binds resize, Owner GitHub Login modal, lamp toggle switches, X-axis drag, and parallax events.
+       */
+      function bindEvents() {
+        window.addEventListener('resize', fitCameraToViewport);
+
+        // Owner Modal bindings
+        const ownerBtn = document.getElementById('ownerLoginBtn');
+        const ownerModal = document.getElementById('ownerModal');
+        const closeOwnerModal = document.getElementById('closeOwnerModal');
+        const cancelOwnerBtn = document.getElementById('cancelOwnerBtn');
+        const ownerLoginForm = document.getElementById('ownerLoginForm');
+        const ownerLogoutBtn = document.getElementById('ownerLogoutBtn');
+        const submitOwnerBtn = document.getElementById('submitOwnerBtn');
+
+        const openModal = () => {
+          setOwnerStatus('', '');
+          if (ownerModal) ownerModal.classList.add('open');
+        };
+        const closeModal = () => {
+          if (ownerModal) ownerModal.classList.remove('open');
+        };
+
+        if (ownerBtn) {
+          ownerBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          ownerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openModal();
+          });
+        }
+        if (closeOwnerModal) closeOwnerModal.addEventListener('click', closeModal);
+        if (cancelOwnerBtn) cancelOwnerBtn.addEventListener('click', closeModal);
+        if (ownerModal) {
+          ownerModal.addEventListener('pointerdown', (e) => e.stopPropagation());
+          ownerModal.addEventListener('click', (e) => {
+            if (e.target === ownerModal) closeModal();
+          });
+        }
+
+        if (ownerLoginForm) {
+          ownerLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const tokenInput = document.getElementById('ghTokenInput');
+            const expectedInput = document.getElementById('expectedOwnerInput');
+            const rememberCheckbox = document.getElementById('rememberTokenCheckbox');
+
+            const token = tokenInput ? tokenInput.value.trim() : '';
+            const expectedOwner = expectedInput ? expectedInput.value.trim() : '';
+
+            if (!token) {
+              setOwnerStatus('error', 'Token GitHub wajib diisi.');
+              return;
+            }
+
+            submitOwnerBtn.disabled = true;
+            submitOwnerBtn.textContent = 'Verifying...';
+            setOwnerStatus('', '');
+
+            try {
+              const sessionData = await verifyGitHubToken(token, expectedOwner);
+              ownerSession = sessionData;
+
+              if (rememberCheckbox && rememberCheckbox.checked) {
+                window.sessionStorage.setItem(OWNER_SESSION_KEY, JSON.stringify(sessionData));
+              } else {
+                window.sessionStorage.removeItem(OWNER_SESSION_KEY);
+              }
+
+              if (tokenInput) tokenInput.value = '';
+              updateOwnerUI();
+              setOwnerStatus('success', 'Login berhasil sebagai @' + sessionData.login + '.');
+              setTimeout(closeModal, 650);
+            } catch (err) {
+              setOwnerStatus('error', err && err.message ? err.message : 'Verifikasi token gagal.');
+            } finally {
+              submitOwnerBtn.disabled = false;
+              submitOwnerBtn.textContent = 'Verify & Login';
+            }
+          });
+        }
+
+        if (ownerLogoutBtn) {
+          ownerLogoutBtn.addEventListener('click', () => {
+            ownerSession = null;
+            window.sessionStorage.removeItem(OWNER_SESSION_KEY);
+            const tokenInput = document.getElementById('ghTokenInput');
+            if (tokenInput) tokenInput.value = '';
+            updateOwnerUI();
+            setOwnerStatus('success', 'Sesi owner telah dikeluarkan.');
+          });
+        }
+
+        // Rack 1 PNG Transparent Product Upload & Add bindings
+        const prodPngInput = document.getElementById('prodPngInput');
+        const pngPreviewStatus = document.getElementById('pngPreviewStatus');
+        const addRack1ProductBtn = document.getElementById('addRack1ProductBtn');
+
+        if (prodPngInput) {
+          prodPngInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) {
+              pendingPngDataUrl = '';
+              if (pngPreviewStatus) pngPreviewStatus.textContent = 'Belum dipilih';
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const rawDataUrl = String(reader.result || '');
+              const img = new Image();
+              img.onload = () => {
+                // Resize to max 256px to keep WebGL & localStorage fast and lightweight
+                const maxDim = 256;
+                const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                const cw = Math.max(1, Math.round(img.width * scale));
+                const ch = Math.max(1, Math.round(img.height * scale));
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = cw;
+                offCanvas.height = ch;
+                const offCtx = offCanvas.getContext('2d');
+                offCtx.clearRect(0, 0, cw, ch);
+                offCtx.drawImage(img, 0, 0, cw, ch);
+                pendingPngDataUrl = offCanvas.toDataURL('image/png');
+                pendingPngAspect = cw / ch;
+                if (pngPreviewStatus) {
+                  pngPreviewStatus.textContent = 'Siap (' + cw + 'x' + ch + ')';
+                  pngPreviewStatus.style.color = '#10b981';
+                }
+              };
+              img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (addRack1ProductBtn) {
+          addRack1ProductBtn.addEventListener('click', () => {
+            if (!ownerSession) {
+              setOwnerStatus('error', 'Login sebagai Owner terlebih dahulu.');
+              return;
+            }
+            if (!pendingPngDataUrl) {
+              setOwnerStatus('error', 'Pilih file gambar PNG transparan terlebih dahulu.');
+              return;
+            }
+
+            const nameInput = document.getElementById('prodNameInput');
+            const shelfSelect = document.getElementById('prodShelfSelect');
+            const colSelect = document.getElementById('prodColSelect');
+            const depthInput = document.getElementById('prodDepthCountInput');
+
+            const name = nameInput && nameInput.value.trim()
+              ? nameInput.value.trim()
+              : 'Produk #' + (rack1Products.length + 1);
+            const shelfIndex = shelfSelect ? parseInt(shelfSelect.value, 10) : 2;
+            const colIndex = colSelect ? parseInt(colSelect.value, 10) : 0;
+            const depthCount = depthInput
+              ? Math.min(10, Math.max(1, parseInt(depthInput.value, 10) || 10))
+              : 10;
+
+            // Replace if same shelf & column already occupied
+            const existingIdx = rack1Products.findIndex(
+              (p) => p.shelfIndex === shelfIndex && p.colIndex === colIndex
+            );
+            const entry = {
+              id: Date.now(),
+              name: name,
+              dataUrl: pendingPngDataUrl,
+              aspect: pendingPngAspect,
+              shelfIndex: shelfIndex,
+              colIndex: colIndex,
+              depthCount: depthCount
+            };
+
+            if (existingIdx >= 0) {
+              rack1Products[existingIdx] = entry;
+            } else {
+              rack1Products.push(entry);
+            }
+
+            saveRack1Products();
+            renderRack1ProductListUI();
+            rebuildRack1ProductMeshes();
+
+            if (nameInput) nameInput.value = '';
+            if (prodPngInput) prodPngInput.value = '';
+            pendingPngDataUrl = '';
+            if (pngPreviewStatus) {
+              pngPreviewStatus.textContent = 'Belum dipilih';
+              pngPreviewStatus.style.color = '#64748b';
+            }
+            setOwnerStatus('success', 'Produk "' + name + '" ditambahkan berjejer ' + depthCount + ' ke belakang di Rak 1.');
+          });
+        }
+
+        const nightBtn = document.getElementById('nightToggle');
+        if (nightBtn) {
+          const stopToggleDrag = (e) => {
+            e.stopPropagation();
+            isDraggingX = false;
+          };
+          nightBtn.addEventListener('pointerdown', stopToggleDrag);
+          nightBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            isDraggingX = false;
+            isNightMode = !isNightMode;
+            document.body.classList.toggle('night-mode', isNightMode);
+            nightBtn.setAttribute('aria-pressed', String(isNightMode));
+            applyLightingMode();
+          });
+        }
+
+        const toggleButtons = document.querySelectorAll('.lamp-toggle');
+        toggleButtons.forEach((btn) => {
+          const key = btn.getAttribute('data-lamp');
+          if (key) {
+            lampButtons[key] = btn;
+          }
+          btn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+          });
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!key || !(key in lampStates)) return;
+
+            lampStates[key] = !lampStates[key];
+            const isOn = lampStates[key];
+            btn.setAttribute('aria-pressed', String(isOn));
+
+            const bulbEntry = lampBulbs[key];
+            if (bulbEntry && bulbEntry.mesh) {
+              bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
+            }
+          });
+        });
+
+        const updateParallax = (clientX, clientY) => {
+          const nx = (clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+          const ny = (clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+          targetParallaxX = nx * 0.05;
+          targetParallaxY = -ny * 0.03;
+        };
+
+        window.addEventListener('pointerdown', (e) => {
+          isDraggingX = true;
+          lastPointerX = e.clientX;
+        }, { passive: true });
+
+        window.addEventListener('pointermove', (e) => {
+          updateParallax(e.clientX, e.clientY);
+          if (!isDraggingX) return;
+
+          const deltaX = e.clientX - lastPointerX;
+          lastPointerX = e.clientX;
+
+          const sensitivity = 0.0095;
+          targetGroupX = THREE.MathUtils.clamp(
+            targetGroupX + deltaX * sensitivity,
+            minGroupX,
+            maxGroupX
+          );
+        }, { passive: true });
+
+        const stopDrag = () => {
+          isDraggingX = false;
+        };
+
+        window.addEventListener('pointerup', stopDrag, { passive: true });
+        window.addEventListener('pointercancel', stopDrag, { passive: true });
+
+        window.addEventListener('dblclick', () => {
+          targetGroupX = 0;
+        });
+      }
+
+      /**
+       * Projects each lamp's side anchor to screen coordinates so its toggle sits beside the lamp.
+       */
+      function updateLampTogglePositions() {
+        if (!camera) return;
+        camera.updateMatrixWorld();
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        Object.keys(lampAnchors).forEach((key) => {
+          const anchor = lampAnchors[key];
+          const btn = lampButtons[key];
+          if (!anchor || !btn) return;
+
+          anchor.getWorldPosition(projVec);
+          projVec.project(camera);
+
+          const visible = projVec.z < 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
+          if (!visible) {
+            btn.style.opacity = '0';
+            btn.style.pointerEvents = 'none';
+            return;
+          }
+
+          const sx = (projVec.x * 0.5 + 0.5) * w;
+          const sy = (-projVec.y * 0.5 + 0.5) * h;
+
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+          btn.style.transform = 'translate3d(' + sx.toFixed(1) + 'px, ' + sy.toFixed(1) + 'px, 0) translate(-100%, -50%)';
+        });
+      }
+
+      /**
+       * Lightweight animation loop with locked camera framing, real-time clock, and subtle LED/lamp pulse.
+       */
+      function animate(time) {
+        animationFrameId = requestAnimationFrame(animate);
+
+        currentGroupX += (targetGroupX - currentGroupX) * 0.14;
+        if (deskGroup) {
+          deskGroup.position.x = currentGroupX;
+        }
+
+        updateClockHands();
+
+        const t = time || 0;
+        const pulse = 0.75 + 0.25 * Math.sin(t * 0.004);
+
+        if (ledMesh && ledMesh.material) {
+          if (ownerSession) {
+            ledMesh.material.color.setRGB(0.06 * pulse, 0.82 * pulse, 0.52 * pulse);
+          } else {
+            ledMesh.material.color.setRGB(0.96 * pulse, 0.62 * pulse, 0.04 * pulse);
+          }
+        }
+
+        if (deskLampLight) {
+          deskLampLight.intensity = lampStates.desk
+            ? 2.1 + 0.12 * Math.sin(t * 0.0025)
+            : 0;
+        }
+
+        for (let i = 0; i < rackLampLights.length; i++) {
+          const item = rackLampLights[i];
+          const isOn = lampStates[item.key] !== false;
+          item.light.intensity = isOn
+            ? item.baseIntensity + 0.08 * Math.sin(t * 0.0025 + i * 0.9)
+            : 0;
+        }
+
+        currentParallaxX += (targetParallaxX - currentParallaxX) * 0.06;
+        currentParallaxY += (targetParallaxY - currentParallaxY) * 0.06;
+
+        camera.position.set(
+          baseCamPos.x + currentParallaxX,
+          baseCamPos.y + currentParallaxY,
+          baseCamPos.z
+        );
+        camera.lookAt(baseLookAt);
+
+        renderer.render(scene, camera);
+        updateLampTogglePositions();
+      }
+
+      window.addEventListener('load', () => {
+        init();
+        animate(0);
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+        }
+        if (screenTex) {
+          screenTex.dispose();
+        }
+        if (clockFaceTex) {
+          clockFaceTex.dispose();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
