@@ -936,7 +936,7 @@
 
         <label class="check-row">
           <input id="rememberTokenCheckbox" type="checkbox" checked />
-          <span>Simpan sesi di browser ini (sessionStorage)</span>
+          <span>Simpan sesi di browser ini agar tidak reset saat refresh</span>
         </label>
 
         <div class="modal-actions">
@@ -1140,10 +1140,11 @@
         }
       }
 
-      // Owner GitHub session & Rack 1–3 product state
+      // Storage keys untuk mencegah reset ulang saat refresh halaman
       const OWNER_SESSION_KEY = 'pos_owner_github_session_v1';
       const RACKS_PRODUCTS_KEY = 'pos_racks_png_products_v1';
       const LEGACY_RACK1_KEY = 'pos_rack1_png_products_v2';
+      const SCENE_STATE_KEY = 'pos_scene_persistent_state_v1';
       let ownerSession = null;
       let activeRackIndex = 0;
       let rackGroups = [];
@@ -1152,6 +1153,99 @@
       let pendingPngDataUrl = '';
       let pendingPngAspect = 1;
       const loadedProductTextures = {};
+
+      // Simpan & pulihkan state tampilan (Malam/Siang, Lampu, Posisi Gate, Posisi Geser Rak, Tab Aktif)
+      function saveSceneState() {
+        try {
+          const state = {
+            isNightMode: Boolean(isNightMode),
+            lampStates: {
+              desk: Boolean(lampStates.desk),
+              'rack-0': Boolean(lampStates['rack-0']),
+              'rack-1': Boolean(lampStates['rack-1']),
+              'rack-2': Boolean(lampStates['rack-2'])
+            },
+            gateTargetRatio: Number(gateTargetRatio.toFixed(4)),
+            targetGroupX: Number(targetGroupX.toFixed(4)),
+            activeRackIndex: Number(activeRackIndex) || 0,
+            monitorScrollX: Number(monitorScrollX.toFixed(2))
+          };
+          window.localStorage.setItem(SCENE_STATE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Gagal menyimpan state halaman:', err);
+        }
+      }
+
+      function restoreSceneState() {
+        try {
+          const raw = window.localStorage.getItem(SCENE_STATE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object') return;
+
+          if (typeof saved.isNightMode === 'boolean') {
+            isNightMode = saved.isNightMode;
+          }
+
+          if (saved.lampStates && typeof saved.lampStates === 'object') {
+            ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
+              if (typeof saved.lampStates[key] === 'boolean') {
+                lampStates[key] = saved.lampStates[key];
+              }
+            });
+          }
+
+          if (typeof saved.gateTargetRatio === 'number' && !Number.isNaN(saved.gateTargetRatio)) {
+            const clampedGate = THREE.MathUtils.clamp(saved.gateTargetRatio, 0, 1);
+            gateTargetRatio = clampedGate;
+            gateCurrentRatio = clampedGate;
+            gateVelocity = 0;
+          }
+
+          if (typeof saved.targetGroupX === 'number' && !Number.isNaN(saved.targetGroupX)) {
+            const clampedX = THREE.MathUtils.clamp(saved.targetGroupX, minGroupX, maxGroupX);
+            targetGroupX = clampedX;
+            currentGroupX = clampedX;
+          }
+
+          if (typeof saved.activeRackIndex === 'number' && saved.activeRackIndex >= 0 && saved.activeRackIndex <= 2) {
+            activeRackIndex = saved.activeRackIndex;
+          }
+
+          if (typeof saved.monitorScrollX === 'number' && saved.monitorScrollX >= 0) {
+            monitorScrollX = saved.monitorScrollX;
+          }
+        } catch (err) {
+          console.warn('Gagal memulihkan state halaman:', err);
+        }
+      }
+
+      function applyRestoredVisualState() {
+        document.body.classList.toggle('night-mode', isNightMode);
+        const nightBtn = document.getElementById('nightToggle');
+        if (nightBtn) {
+          nightBtn.setAttribute('aria-pressed', String(isNightMode));
+        }
+
+        ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
+          const isOn = Boolean(lampStates[key]);
+          const btn = document.querySelector('.lamp-toggle[data-lamp="' + key + '"]');
+          if (btn) {
+            btn.setAttribute('aria-pressed', String(isOn));
+          }
+          const bulbEntry = lampBulbs[key];
+          if (bulbEntry && bulbEntry.mesh) {
+            bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
+          }
+        });
+
+        if (deskGroup) deskGroup.position.x = currentGroupX;
+        if (streetGroup) streetGroup.position.x = currentGroupX;
+
+        updateFoldingGateGeometry(gateCurrentRatio);
+        syncGateControlsUI(gateTargetRatio);
+        updateHangingTagStatus(true);
+      }
 
       const DEFAULT_MONITOR_PRODUCTS = [
         {
@@ -1242,6 +1336,9 @@
           const canvas = document.getElementById('scene');
           if (!canvas || !stageEl || typeof THREE === 'undefined') return;
 
+          // Pulihkan state sebelum membangun scene agar posisi & tema langsung sesuai
+          restoreSceneState();
+
           renderer = new THREE.WebGLRenderer({
             canvas: canvas,
             antialias: true,
@@ -1253,7 +1350,7 @@
           renderer.toneMappingExposure = 1.08;
 
           scene = new THREE.Scene();
-          scene.background = new THREE.Color(0x1e293b);
+          scene.background = new THREE.Color(isNightMode ? 0x172236 : 0xffffff);
 
           camera = new THREE.PerspectiveCamera(40, TARGET_ASPECT, 0.1, 30);
           camera.position.copy(baseCamPos);
@@ -1273,13 +1370,12 @@
           buildRealTimeWallClock();
           buildFoldingGate();
 
+          applyRestoredVisualState();
           applyLightingMode();
           fitCameraToViewport();
           bindEvents();
           restoreOwnerSession();
           restoreRacksProducts();
-          syncGateControlsUI(gateTargetRatio);
-          updateHangingTagStatus(true);
         } catch (err) {
           console.error('3D initialization error:', err);
         }
@@ -1498,7 +1594,7 @@
         tagCanvas.width = 512;
         tagCanvas.height = 320;
         const tagCtx = tagCanvas.getContext('2d');
-        drawHangingTagTexture(tagCtx, tagCanvas.width, tagCanvas.height, true);
+        drawHangingTagTexture(tagCtx, tagCanvas.width, tagCanvas.height, isStoreClosedByGate());
         hangingTagTex = new THREE.CanvasTexture(tagCanvas);
         configureSharpTexture(hangingTagTex);
 
@@ -1583,6 +1679,7 @@
         gateTargetRatio = THREE.MathUtils.clamp(ratio, 0, 1);
         syncGateControlsUI(gateTargetRatio);
         updateHangingTagStatus(false);
+        saveSceneState();
         if (isStoreClosedByGate()) {
           clearProductFocus();
         }
@@ -1624,6 +1721,7 @@
         focusedProductMesh = null;
         isZoomedToMonitor = true;
         targetGroupX = 0;
+        saveSceneState();
         const bar = document.getElementById('productFocusBar');
         const nameEl = document.getElementById('focusedProductName');
         if (nameEl) {
@@ -2056,7 +2154,8 @@
 
       function restoreOwnerSession() {
         try {
-          const raw = window.sessionStorage.getItem(OWNER_SESSION_KEY);
+          // Baca dari localStorage terlebih dahulu agar tidak hilang saat refresh/tab baru, fallback ke sessionStorage
+          const raw = window.localStorage.getItem(OWNER_SESSION_KEY) || window.sessionStorage.getItem(OWNER_SESSION_KEY);
           if (!raw) {
             updateOwnerUI();
             return;
@@ -2948,6 +3047,7 @@
             if (gateOpenBtn) gateOpenBtn.classList.toggle('active', val <= 0.05);
             if (gateCloseBtn) gateCloseBtn.classList.toggle('active', val >= 0.95);
             updateHangingTagStatus(false);
+            saveSceneState();
             if (isStoreClosedByGate()) {
               clearProductFocus();
             }
@@ -3012,6 +3112,7 @@
             const rIdx = parseInt(tab.getAttribute('data-rack') || '0', 10);
             if (rIdx >= 0 && rIdx <= 2) {
               activeRackIndex = rIdx;
+              saveSceneState();
               setOwnerStatus('', '');
               syncRackTabsUI();
               renderRackProductListUI();
@@ -3043,8 +3144,10 @@
               ownerSession = sessionData;
 
               if (rememberCheckbox && rememberCheckbox.checked) {
+                window.localStorage.setItem(OWNER_SESSION_KEY, JSON.stringify(sessionData));
                 window.sessionStorage.setItem(OWNER_SESSION_KEY, JSON.stringify(sessionData));
               } else {
+                window.localStorage.removeItem(OWNER_SESSION_KEY);
                 window.sessionStorage.removeItem(OWNER_SESSION_KEY);
               }
 
@@ -3065,6 +3168,7 @@
         if (ownerLogoutBtn) {
           ownerLogoutBtn.addEventListener('click', () => {
             ownerSession = null;
+            window.localStorage.removeItem(OWNER_SESSION_KEY);
             window.sessionStorage.removeItem(OWNER_SESSION_KEY);
             const tokenInput = document.getElementById('ghTokenInput');
             if (tokenInput) tokenInput.value = '';
@@ -3198,6 +3302,7 @@
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
             applyLightingMode();
+            saveSceneState();
           });
         }
 
@@ -3222,6 +3327,7 @@
             if (bulbEntry && bulbEntry.mesh) {
               bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
             }
+            saveSceneState();
           });
         });
 
@@ -3339,6 +3445,7 @@
             monitorMaxScrollX
           );
           redrawMonitorScreen();
+          saveSceneState();
         }, { passive: true });
 
         const stopDrag = (e) => {
@@ -3351,6 +3458,10 @@
             if (dist < 7 && e.target === renderer.domElement) {
               handleSceneTap(e.clientX, e.clientY);
             }
+          }
+
+          if (wasGateDrag || wasMonitorDrag || wasSceneDrag) {
+            saveSceneState();
           }
 
           isDraggingX = false;
@@ -3366,11 +3477,13 @@
           isDraggingX = false;
           isDraggingMonitorScreen = false;
           isDraggingGateHandle = false;
+          saveSceneState();
         }, { passive: true });
 
         window.addEventListener('dblclick', () => {
           clearProductFocus();
           targetGroupX = 0;
+          saveSceneState();
         });
 
         window.addEventListener('keydown', (e) => {
@@ -3530,6 +3643,7 @@
       });
 
       window.addEventListener('beforeunload', () => {
+        saveSceneState();
         if (animationFrameId !== null) {
           cancelAnimationFrame(animationFrameId);
         }
