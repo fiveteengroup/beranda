@@ -192,17 +192,18 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       z-index: 60;
-      touch-action: auto;
+      touch-action: pan-y;
       user-select: text;
       -webkit-user-select: text;
+      overflow-y: auto;
     }
     .modal-backdrop.open {
       display: flex;
@@ -210,15 +211,18 @@
     .modal-card {
       width: 100%;
       max-width: 420px;
-      border-radius: 18px;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 20px;
       background: #ffffff;
       color: #0f172a;
       border: 1px solid rgba(15, 23, 42, 0.12);
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
-      padding: 22px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     body.night-mode .modal-card {
       background: #0f172a;
@@ -229,21 +233,34 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      position: sticky;
+      top: -18px;
+      margin: -18px -18px 0 -18px;
+      padding: 14px 18px 10px 18px;
+      background: inherit;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      z-index: 2;
     }
     .modal-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
     .modal-close {
       border: none;
-      background: transparent;
+      background: rgba(148, 163, 184, 0.16);
       color: inherit;
+      width: 32px;
+      height: 32px;
       font-size: 20px;
       line-height: 1;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
     .modal-desc {
       font-size: 12px;
@@ -256,7 +273,7 @@
     .field-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .field-label {
       font-size: 12px;
@@ -264,12 +281,13 @@
     }
     .field-input {
       width: 100%;
+      min-height: 42px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #0f172a;
-      font-size: 13px;
+      font-size: 14px;
       outline: none;
     }
     body.night-mode .field-input {
@@ -283,9 +301,17 @@
     .check-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      min-height: 32px;
       font-size: 12px;
       color: #475569;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #f59e0b;
+      flex-shrink: 0;
     }
     body.night-mode .check-row {
       color: #cbd5e1;
@@ -294,18 +320,23 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
     .btn-secondary,
     .btn-primary,
     .btn-danger {
+      min-height: 40px;
       padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 12px;
+      border-radius: 11px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-secondary {
       background: transparent;
@@ -349,7 +380,7 @@
       display: none;
       align-items: center;
       gap: 12px;
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -358,10 +389,11 @@
       display: flex;
     }
     .owner-profile img {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       object-fit: cover;
+      flex-shrink: 0;
     }
     .owner-meta {
       display: flex;
@@ -372,6 +404,9 @@
     .owner-name {
       font-size: 14px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .owner-handle {
       font-size: 12px;
@@ -382,7 +417,7 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      padding-top: 10px;
+      padding-top: 12px;
       border-top: 1px solid rgba(148, 163, 184, 0.25);
     }
     .owner-products-section.active {
@@ -394,21 +429,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
     .file-upload-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 9px 10px;
+      border-radius: 11px;
       border: 1px dashed #94a3b8;
       background: rgba(148, 163, 184, 0.08);
       font-size: 12px;
+      min-width: 0;
     }
     .file-upload-box input[type="file"] {
-      font-size: 11px;
-      max-width: 195px;
+      font-size: 12px;
+      min-width: 0;
+      flex: 1;
     }
     .product-grid-row {
       display: grid;
@@ -416,7 +454,7 @@
       gap: 8px;
     }
     .product-list {
-      max-height: 150px;
+      max-height: 165px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -427,10 +465,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 8px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
       background: rgba(148, 163, 184, 0.12);
-      font-size: 11px;
+      font-size: 12px;
     }
     .product-item-info {
       display: flex;
@@ -439,10 +477,10 @@
       min-width: 0;
     }
     .product-thumb {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
-      border-radius: 4px;
+      border-radius: 6px;
       background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 8px 8px;
       flex-shrink: 0;
     }
@@ -453,15 +491,117 @@
       text-overflow: ellipsis;
     }
     .product-item-meta {
-      font-size: 10px;
+      font-size: 11px;
       color: #64748b;
     }
     .btn-mini-del {
       border: none;
       background: #fee2e2;
       color: #991b1b;
-      border-radius: 6px;
-      padding: 4px 7px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    /* Responsive adjustments for mobile phones */
+    @media (max-width: 480px) {
+      .top-controls {
+        top: 12px;
+        right: 12px;
+        gap: 6px;
+      }
+      .owner-btn,
+      .night-toggle {
+        padding: 7px 10px;
+      }
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-card {
+        max-width: 100%;
+        max-height: 88dvh;
+        border-radius: 22px 22px 0 0;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      .modal-header {
+        top: -16px;
+        margin: -16px -16px 0 -16px;
+        padding: 14px 16px 10px 16px;
+      }
+      /* Prevent iOS Safari automatic page zoom when focusing input fields */
+      .field-input {
+        font-size: 16px;
+      }
+      .product-grid-row {
+        grid-template-columns: 1fr;
+      }
+      .file-upload-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .file-upload-box input[type="file"] {
+        width: 100%;
+      }
+      .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .modal-actions .btn-primary {
+        grid-column: span 2;
+      }
+      .modal-actions:not(:has(#ownerLogoutBtn[style*="inline"])) .btn-primary {
+        grid-column: auto;
+      }
+      #addRack1ProductBtn {
+        width: 100%;
+      }
+    }
+    /* Floating product focus bar when zoomed in on a product */
+    .product-focus-bar {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .product-focus-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    body.night-mode .product-focus-bar {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.22);
+    }
+    .focus-close-btn {
+      border: none;
+      background: #f59e0b;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 4px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -470,6 +610,12 @@
 </head>
 <body class="night-mode">
   <canvas id="scene"></canvas>
+
+  <!-- Floating bar shown when zoomed into a clicked rack product -->
+  <div id="productFocusBar" class="product-focus-bar" role="status">
+    <span id="focusedProductName">Produk</span>
+    <button type="button" id="resetZoomBtn" class="focus-close-btn">Kembali</button>
+  </div>
 
   <div class="top-controls">
     <button type="button" id="ownerLoginBtn" class="owner-btn" aria-haspopup="dialog" aria-label="Owner Settings" title="Owner Settings">
@@ -513,7 +659,7 @@
         </div>
       </div>
 
-      <p class="modal-desc">
+      <p id="ownerLoginDesc" class="modal-desc">
         Masukkan GitHub Personal Access Token (PAT) untuk memverifikasi akun owner via <code>api.github.com/user</code>. Opsional: isi username owner yang diizinkan.
       </p>
 
@@ -542,24 +688,23 @@
         </div>
 
         <label class="check-row">
-          <input id="rememberTokenCheckbox" type="checkbox" />
+          <input id="rememberTokenCheckbox" type="checkbox" checked />
           <span>Simpan sesi di browser ini (sessionStorage)</span>
         </label>
 
-        <div id="ownerStatusBox" class="status-box" role="status"></div>
-
         <div class="modal-actions">
-          <button type="button" id="ownerLogoutBtn" class="btn-danger" style="display:none;">Logout</button>
-          <button type="button" id="cancelOwnerBtn" class="btn-secondary">Cancel</button>
+          <button type="button" id="cancelOwnerBtn" class="btn-secondary">Tutup</button>
           <button type="submit" id="submitOwnerBtn" class="btn-primary">Verify &amp; Login</button>
         </div>
       </form>
+
+      <div id="ownerStatusBox" class="status-box" role="status"></div>
 
       <!-- Owner Rack 1 Transparent PNG Product Manager (visible after Owner Login) -->
       <div id="ownerProductsSection" class="owner-products-section">
         <div class="section-subtitle">
           <span>Produk Rak 1 (Berjejer 10 ke Belakang)</span>
-          <span id="rack1CountBadge" style="font-size:11px;color:#10b981;">0 slot</span>
+          <span id="rack1CountBadge" style="font-size:11px;color:#10b981;">0 baris</span>
         </div>
 
         <div class="field-group">
@@ -607,6 +752,11 @@
         </div>
 
         <div id="rack1ProductList" class="product-list"></div>
+
+        <div class="modal-actions" style="margin-top:6px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);">
+          <button type="button" id="ownerLogoutBtn" class="btn-danger" style="display:none;">Logout Owner</button>
+          <button type="button" id="doneOwnerBtn" class="btn-secondary">Selesai</button>
+        </div>
       </div>
     </div>
   </div>
@@ -681,6 +831,17 @@
       const baseCamPos = new THREE.Vector3(0, 1.48, 4.45);
       const baseLookAt = new THREE.Vector3(0, 0.92, 0);
 
+      // Interactive product click & smooth camera zoom state
+      const raycaster = new THREE.Raycaster();
+      const pointerNdc = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+      let focusedProductMesh = null;
+      const currentCamPos = new THREE.Vector3(0, 1.48, 4.45);
+      const currentLookAt = new THREE.Vector3(0, 0.92, 0);
+      const desiredCamPos = new THREE.Vector3(0, 1.48, 4.45);
+      const desiredLookAt = new THREE.Vector3(0, 0.92, 0);
+      const tempWorldPos = new THREE.Vector3();
+
       /**
        * Initializes the WebGL renderer, scene, lighting, and 3D geometry.
        */
@@ -742,6 +903,9 @@
         const profileHandle = document.getElementById('profileHandle');
         const logoutBtn = document.getElementById('ownerLogoutBtn');
         const productsSection = document.getElementById('ownerProductsSection');
+        const loginForm = document.getElementById('ownerLoginForm');
+        const loginDesc = document.getElementById('ownerLoginDesc');
+        const modalTitle = document.getElementById('ownerModalTitle');
 
         if (ownerSession && ownerSession.login) {
           btn.classList.add('logged-in');
@@ -753,6 +917,9 @@
             avatar.src = ownerSession.avatar_url;
             profileAvatar.src = ownerSession.avatar_url;
           }
+          if (modalTitle) modalTitle.textContent = 'Owner Panel';
+          if (loginForm) loginForm.style.display = 'none';
+          if (loginDesc) loginDesc.style.display = 'none';
           profileCard.classList.add('active');
           profileName.textContent = ownerSession.name || ownerSession.login;
           profileHandle.textContent = '@' + ownerSession.login;
@@ -765,6 +932,9 @@
           label.textContent = 'Owner Login';
           label.style.display = 'none';
           avatar.removeAttribute('src');
+          if (modalTitle) modalTitle.textContent = 'Owner Login (GitHub Token)';
+          if (loginForm) loginForm.style.display = 'flex';
+          if (loginDesc) loginDesc.style.display = 'block';
           profileCard.classList.remove('active');
           logoutBtn.style.display = 'none';
           if (productsSection) productsSection.classList.remove('active');
@@ -939,9 +1109,70 @@
 
             const mesh = new THREE.Mesh(geom, mat);
             mesh.position.set(posX, shelfY + itemHeight / 2, posZ);
+            mesh.userData = {
+              isProduct: true,
+              productName: item.name || 'Produk',
+              shelfIndex: item.shelfIndex,
+              colIndex: item.colIndex,
+              depthIndex: d
+            };
             rack1ProductMeshes.add(mesh);
           }
         });
+      }
+
+      /**
+       * Focuses the camera smoothly onto a clicked product mesh on the rack.
+       */
+      function focusOnProduct(mesh) {
+        if (!mesh) return;
+        focusedProductMesh = mesh;
+
+        const bar = document.getElementById('productFocusBar');
+        const nameEl = document.getElementById('focusedProductName');
+        if (nameEl) {
+          const info = mesh.userData || {};
+          nameEl.textContent = (info.productName || 'Produk') + ' • Tingkat ' + ((info.shelfIndex || 0) + 1);
+        }
+        if (bar) {
+          bar.classList.add('visible');
+        }
+      }
+
+      /**
+       * Resets the camera zoom back to the default store framing.
+       */
+      function clearProductFocus() {
+        focusedProductMesh = null;
+        const bar = document.getElementById('productFocusBar');
+        if (bar) {
+          bar.classList.remove('visible');
+        }
+      }
+
+      /**
+       * Performs a raycast from screen coordinates to check if a rack product was clicked.
+       */
+      function handleSceneTap(clientX, clientY) {
+        if (!camera || !rack1ProductMeshes || rack1ProductMeshes.children.length === 0) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNdc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(rack1ProductMeshes.children, false);
+
+        if (hits && hits.length > 0) {
+          const hitMesh = hits[0].object;
+          if (focusedProductMesh === hitMesh) {
+            clearProductFocus();
+          } else {
+            focusOnProduct(hitMesh);
+          }
+        } else if (focusedProductMesh) {
+          clearProductFocus();
+        }
       }
 
       /**
@@ -1588,13 +1819,18 @@
         // Owner Modal bindings
         const ownerBtn = document.getElementById('ownerLoginBtn');
         const ownerModal = document.getElementById('ownerModal');
+        const modalCard = ownerModal ? ownerModal.querySelector('.modal-card') : null;
         const closeOwnerModal = document.getElementById('closeOwnerModal');
         const cancelOwnerBtn = document.getElementById('cancelOwnerBtn');
+        const doneOwnerBtn = document.getElementById('doneOwnerBtn');
         const ownerLoginForm = document.getElementById('ownerLoginForm');
         const ownerLogoutBtn = document.getElementById('ownerLogoutBtn');
         const submitOwnerBtn = document.getElementById('submitOwnerBtn');
+        let lastModalOpenAt = 0;
+        let backdropPointerDownOnOverlay = false;
 
         const openModal = () => {
+          lastModalOpenAt = Date.now();
           setOwnerStatus('', '');
           if (ownerModal) ownerModal.classList.add('open');
         };
@@ -1606,15 +1842,30 @@
           ownerBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
           ownerBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            e.preventDefault();
             openModal();
           });
         }
         if (closeOwnerModal) closeOwnerModal.addEventListener('click', closeModal);
         if (cancelOwnerBtn) cancelOwnerBtn.addEventListener('click', closeModal);
+        if (doneOwnerBtn) doneOwnerBtn.addEventListener('click', closeModal);
+        if (modalCard) {
+          modalCard.addEventListener('pointerdown', (e) => e.stopPropagation());
+          modalCard.addEventListener('click', (e) => e.stopPropagation());
+        }
         if (ownerModal) {
-          ownerModal.addEventListener('pointerdown', (e) => e.stopPropagation());
+          ownerModal.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            backdropPointerDownOnOverlay = (e.target === ownerModal);
+          });
           ownerModal.addEventListener('click', (e) => {
-            if (e.target === ownerModal) closeModal();
+            e.stopPropagation();
+            // Prevent accidental close right after opening or when drag started inside the card
+            if (Date.now() - lastModalOpenAt < 350) return;
+            if (e.target === ownerModal && backdropPointerDownOnOverlay) {
+              closeModal();
+            }
+            backdropPointerDownOnOverlay = false;
           });
         }
 
@@ -1649,8 +1900,7 @@
 
               if (tokenInput) tokenInput.value = '';
               updateOwnerUI();
-              setOwnerStatus('success', 'Login berhasil sebagai @' + sessionData.login + '.');
-              setTimeout(closeModal, 650);
+              setOwnerStatus('success', 'Login berhasil sebagai @' + sessionData.login + '. Silakan atur produk Rak 1 di bawah.');
             } catch (err) {
               setOwnerStatus('error', err && err.message ? err.message : 'Verifikasi token gagal.');
             } finally {
@@ -1825,10 +2075,23 @@
         window.addEventListener('pointerdown', (e) => {
           isDraggingX = true;
           lastPointerX = e.clientX;
+          pointerDownPos.x = e.clientX;
+          pointerDownPos.y = e.clientY;
         }, { passive: true });
 
         window.addEventListener('pointermove', (e) => {
           updateParallax(e.clientX, e.clientY);
+
+          // Change cursor to pointer when hovering over a product
+          if (!isDraggingX && camera && rack1ProductMeshes && rack1ProductMeshes.children.length > 0) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointerNdc.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+            pointerNdc.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+            raycaster.setFromCamera(pointerNdc, camera);
+            const hits = raycaster.intersectObjects(rack1ProductMeshes.children, false);
+            renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+          }
+
           if (!isDraggingX) return;
 
           const deltaX = e.clientX - lastPointerX;
@@ -1842,16 +2105,41 @@
           );
         }, { passive: true });
 
-        const stopDrag = () => {
+        const stopDrag = (e) => {
+          if (isDraggingX && e && typeof e.clientX === 'number') {
+            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            // Treat short tap/click (< 6px drag) on canvas as product selection
+            if (dist < 6 && e.target === renderer.domElement) {
+              handleSceneTap(e.clientX, e.clientY);
+            }
+          }
           isDraggingX = false;
         };
 
         window.addEventListener('pointerup', stopDrag, { passive: true });
-        window.addEventListener('pointercancel', stopDrag, { passive: true });
+        window.addEventListener('pointercancel', () => {
+          isDraggingX = false;
+        }, { passive: true });
 
         window.addEventListener('dblclick', () => {
+          clearProductFocus();
           targetGroupX = 0;
         });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && focusedProductMesh) {
+            clearProductFocus();
+          }
+        });
+
+        const resetZoomBtn = document.getElementById('resetZoomBtn');
+        if (resetZoomBtn) {
+          resetZoomBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          resetZoomBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearProductFocus();
+          });
+        }
       }
 
       /**
@@ -1929,12 +2217,28 @@
         currentParallaxX += (targetParallaxX - currentParallaxX) * 0.06;
         currentParallaxY += (targetParallaxY - currentParallaxY) * 0.06;
 
-        camera.position.set(
-          baseCamPos.x + currentParallaxX,
-          baseCamPos.y + currentParallaxY,
-          baseCamPos.z
-        );
-        camera.lookAt(baseLookAt);
+        if (focusedProductMesh && focusedProductMesh.parent) {
+          focusedProductMesh.getWorldPosition(tempWorldPos);
+          desiredLookAt.copy(tempWorldPos);
+          desiredCamPos.set(
+            tempWorldPos.x + currentParallaxX * 0.45,
+            tempWorldPos.y + 0.04 + currentParallaxY * 0.45,
+            tempWorldPos.z + 0.88
+          );
+        } else {
+          desiredLookAt.copy(baseLookAt);
+          desiredCamPos.set(
+            baseCamPos.x + currentParallaxX,
+            baseCamPos.y + currentParallaxY,
+            baseCamPos.z
+          );
+        }
+
+        currentCamPos.lerp(desiredCamPos, 0.1);
+        currentLookAt.lerp(desiredLookAt, 0.12);
+
+        camera.position.copy(currentCamPos);
+        camera.lookAt(currentLookAt);
 
         renderer.render(scene, camera);
         updateLampTogglePositions();
