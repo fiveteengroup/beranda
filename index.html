@@ -745,26 +745,18 @@
         padding: 7px 10px;
       }
       .modal-backdrop {
-        align-items: flex-end;
-        padding: 0;
+        align-items: center;
+        padding: 14px;
       }
       .modal-card {
         max-width: 100%;
-        max-height: 91dvh;
-        border-radius: 24px 24px 0 0;
+        max-height: calc(100dvh - 28px);
+        border-radius: 24px;
         padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
-        border-left: none;
-        border-right: none;
-        border-bottom: none;
+        border: 1px solid rgba(15, 23, 42, 0.12);
       }
       .modal-card::before {
-        content: "";
-        display: block;
-        width: 40px;
-        height: 4px;
-        border-radius: 999px;
-        background: rgba(148, 163, 184, 0.45);
-        margin: -6px auto 8px auto;
+        display: none;
       }
       .modal-header {
         top: -16px;
@@ -906,10 +898,6 @@
         <span class="owner-pill-verified">Verified</span>
       </div>
 
-      <p id="ownerLoginDesc" class="modal-desc">
-        Masukkan GitHub Personal Access Token (PAT) untuk memverifikasi akun owner via <code>api.github.com/user</code>. Opsional: isi username owner yang diizinkan.
-      </p>
-
       <form id="ownerLoginForm" style="display:flex;flex-direction:column;gap:12px;">
         <div class="field-group">
           <label for="ghTokenInput" class="field-label">GitHub Token</label>
@@ -920,17 +908,6 @@
             placeholder="ghp_xxxxxxxxxxxx atau github_pat_xxxx"
             autocomplete="off"
             required
-          />
-        </div>
-
-        <div class="field-group">
-          <label for="expectedOwnerInput" class="field-label">Expected Owner Username (Optional)</label>
-          <input
-            id="expectedOwnerInput"
-            type="text"
-            class="field-input"
-            placeholder="contoh: octocat"
-            autocomplete="off"
           />
         </div>
 
@@ -1049,6 +1026,8 @@
       let clockGroup, clockHourHand, clockMinuteHand, clockSecondHand, clockFaceTex;
       let floorMesh, tileFloorMesh, sidewalkMesh, curbMesh, roadMesh, roadDashedLines = [], roadEdgeLines = [], hemiLight, keyLight, fillLight;
       let isNightMode = true;
+      let autoClockTheme = true;
+      let lastAutoClockNightState = null;
       let deskLampLight, lampBulbMat;
       let rackLampLights = [];
       let lampAnchors = {};
@@ -1159,6 +1138,7 @@
         try {
           const state = {
             isNightMode: Boolean(isNightMode),
+            autoClockTheme: Boolean(autoClockTheme),
             lampStates: {
               desk: Boolean(lampStates.desk),
               'rack-0': Boolean(lampStates['rack-0']),
@@ -1173,6 +1153,92 @@
           window.localStorage.setItem(SCENE_STATE_KEY, JSON.stringify(state));
         } catch (err) {
           console.warn('Gagal menyimpan state halaman:', err);
+        }
+      }
+
+      function isClockNightTime(dateObj) {
+        const d = dateObj || new Date();
+        const hour = d.getHours();
+        // Pagi - Sore (06:00 - 17:59) = Mode Siang, Malam - Subuh (18:00 - 05:59) = Mode Malam
+        return hour >= 18 || hour < 6;
+      }
+
+      function syncThemeWithWallClock(force) {
+        const now = new Date();
+        const clockNight = isClockNightTime(now);
+        const periodChanged = lastAutoClockNightState !== null && lastAutoClockNightState !== clockNight;
+        lastAutoClockNightState = clockNight;
+
+        if (force || autoClockTheme || periodChanged) {
+          if (periodChanged) {
+            autoClockTheme = true;
+          }
+          if (isNightMode !== clockNight || force) {
+            isNightMode = clockNight;
+            document.body.classList.toggle('night-mode', isNightMode);
+            const nightBtn = document.getElementById('nightToggle');
+            if (nightBtn) {
+              nightBtn.setAttribute('aria-pressed', String(isNightMode));
+            }
+            applyLightingMode();
+            saveSceneState();
+          }
+        }
+      }
+
+      function restoreSceneState() {
+        try {
+          const raw = window.localStorage.getItem(SCENE_STATE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && typeof saved === 'object') {
+              if (typeof saved.autoClockTheme === 'boolean') {
+                autoClockTheme = saved.autoClockTheme;
+              }
+
+              if (typeof saved.isNightMode === 'boolean') {
+                isNightMode = saved.isNightMode;
+              }
+
+              if (saved.lampStates && typeof saved.lampStates === 'object') {
+                ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
+                  if (typeof saved.lampStates[key] === 'boolean') {
+                    lampStates[key] = saved.lampStates[key];
+                  }
+                });
+              }
+
+              if (typeof saved.gateTargetRatio === 'number' && !Number.isNaN(saved.gateTargetRatio)) {
+                const clampedGate = THREE.MathUtils.clamp(saved.gateTargetRatio, 0, 1);
+                gateTargetRatio = clampedGate;
+                gateCurrentRatio = clampedGate;
+                gateVelocity = 0;
+              }
+
+              if (typeof saved.targetGroupX === 'number' && !Number.isNaN(saved.targetGroupX)) {
+                const clampedX = THREE.MathUtils.clamp(saved.targetGroupX, minGroupX, maxGroupX);
+                targetGroupX = clampedX;
+                currentGroupX = clampedX;
+              }
+
+              if (typeof saved.activeRackIndex === 'number' && saved.activeRackIndex >= 0 && saved.activeRackIndex <= 2) {
+                activeRackIndex = saved.activeRackIndex;
+              }
+
+              if (typeof saved.monitorScrollX === 'number' && saved.monitorScrollX >= 0) {
+                monitorScrollX = saved.monitorScrollX;
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Gagal memulihkan state halaman:', err);
+        }
+
+        // Sinkronkan mode siang/malam dengan waktu jam dinding saat ini
+        const clockNight = isClockNightTime(new Date());
+        lastAutoClockNightState = clockNight;
+        if (autoClockTheme) {
+          isNightMode = clockNight;
         }
       }
 
@@ -2163,10 +2229,6 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.login) {
             ownerSession = parsed;
-            if (parsed.expectedOwner) {
-              const expInput = document.getElementById('expectedOwnerInput');
-              if (expInput) expInput.value = parsed.expectedOwner;
-            }
           }
         } catch (err) {
           console.warn('Failed to restore owner session:', err);
@@ -2174,7 +2236,7 @@
         updateOwnerUI();
       }
 
-      async function verifyGitHubToken(token, expectedOwner) {
+      async function verifyGitHubToken(token) {
         const res = await fetch('https://api.github.com/user', {
           method: 'GET',
           headers: {
@@ -2198,17 +2260,11 @@
           throw new Error('Respons GitHub tidak memuat data akun.');
         }
 
-        const normalizedExpected = (expectedOwner || '').trim().toLowerCase();
-        if (normalizedExpected && user.login.toLowerCase() !== normalizedExpected) {
-          throw new Error('Akun @' + user.login + ' bukan owner yang diharapkan (@' + normalizedExpected + ').');
-        }
-
         return {
           login: user.login,
           name: user.name || user.login,
           avatar_url: user.avatar_url || '',
-          verifiedAt: new Date().toISOString(),
-          expectedOwner: normalizedExpected
+          verifiedAt: new Date().toISOString()
         };
       }
 
@@ -2856,9 +2912,10 @@
         if (!deskGroup) return;
 
         clockGroup = new THREE.Group();
-        clockGroup.position.set(0.62, 2.08, -0.34);
+        // Posisikan di dalam area toko (Y: 1.56, Z: -0.34) agar tertutup rapat oleh folding gate (tinggi 2.18, Z: 0.62) saat tutup
+        clockGroup.position.set(0.68, 1.56, -0.34);
 
-        const radius = 0.28;
+        const radius = 0.25;
         const frameMat = new THREE.MeshStandardMaterial({
           color: 0x1e293b,
           roughness: 0.35,
@@ -2987,6 +3044,8 @@
         clockSecondHand.rotation.z = -(seconds / 60) * Math.PI * 2;
         clockMinuteHand.rotation.z = -(minutes / 60) * Math.PI * 2;
         clockHourHand.rotation.z = -(hours / 12) * Math.PI * 2;
+
+        syncThemeWithWallClock(false);
       }
 
       function fitCameraToViewport() {
@@ -3124,11 +3183,9 @@
           ownerLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const tokenInput = document.getElementById('ghTokenInput');
-            const expectedInput = document.getElementById('expectedOwnerInput');
             const rememberCheckbox = document.getElementById('rememberTokenCheckbox');
 
             const token = tokenInput ? tokenInput.value.trim() : '';
-            const expectedOwner = expectedInput ? expectedInput.value.trim() : '';
 
             if (!token) {
               setOwnerStatus('error', 'Token GitHub wajib diisi.');
@@ -3140,7 +3197,7 @@
             setOwnerStatus('', '');
 
             try {
-              const sessionData = await verifyGitHubToken(token, expectedOwner);
+              const sessionData = await verifyGitHubToken(token);
               ownerSession = sessionData;
 
               if (rememberCheckbox && rememberCheckbox.checked) {
@@ -3299,6 +3356,7 @@
             isDraggingMonitorScreen = false;
             isDraggingGateHandle = false;
             isNightMode = !isNightMode;
+            autoClockTheme = (isNightMode === isClockNightTime(new Date()));
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
             applyLightingMode();
