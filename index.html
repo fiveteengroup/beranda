@@ -922,6 +922,9 @@
       color: #ef4444;
       border-color: rgba(239, 68, 68, 0.35);
     }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
     .status-box {
       padding: 10px 12px;
       border-radius: 12px;
@@ -1382,6 +1385,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: relative;
+      z-index: 4;
+      padding-top: 6px;
     }
     @media (max-width: 480px) {
       #stage916 {
@@ -2748,6 +2754,8 @@
 
       let isDraggingX = false;
       let lastPointerX = 0;
+      let velocityGroupX = 0;
+      let lastMoveTimeMs = 0;
       let targetGroupX = 0;
       let currentGroupX = 0;
       const minGroupX = -3.75;
@@ -3580,6 +3588,7 @@
           profileName.textContent = ownerSession.name || ownerSession.login;
           profileHandle.textContent = '@' + ownerSession.login;
           logoutBtn.style.display = 'inline-flex';
+          logoutBtn.disabled = false;
           if (productsSection) productsSection.classList.add('active');
           if (gateDock) gateDock.classList.add('visible');
           if (logoDock) logoDock.classList.add('visible');
@@ -5120,7 +5129,6 @@
           removeDayBtn.addEventListener('click', () => {
             if (!ownerSession) return;
             saveOwnerLogoSlot('day', '', true);
-            if (dayUrlInput) dayUrlInput.value = '';
             setOwnerStatus('success', 'Logo Siang dihapus.');
           });
         }
@@ -5128,7 +5136,6 @@
           removeNightBtn.addEventListener('click', () => {
             if (!ownerSession) return;
             saveOwnerLogoSlot('night', '', true);
-            if (nightUrlInput) nightUrlInput.value = '';
             setOwnerStatus('success', 'Logo Malam dihapus.');
           });
         }
@@ -5137,34 +5144,28 @@
             if (!ownerSession) return;
             saveOwnerLogoSlot('day', '', false);
             saveOwnerLogoSlot('night', '', true);
-            if (dayUrlInput) dayUrlInput.value = '';
-            if (nightUrlInput) nightUrlInput.value = '';
-            setOwnerStatus('success', 'Logo Siang & Malam telah dihapus.');
+            setOwnerStatus('success', 'Semua logo toko dihapus.');
           });
         }
 
-        document.querySelectorAll('.owner-subtab').forEach((subtab) => {
-          subtab.addEventListener('click', () => {
-            const targetKey = subtab.getAttribute('data-owner-tab');
-            document.querySelectorAll('.owner-subtab').forEach((btn) => {
-              const active = btn === subtab;
-              btn.classList.toggle('active', active);
-              btn.setAttribute('aria-selected', String(active));
+        document.querySelectorAll('.owner-subtab').forEach((subTab) => {
+          subTab.addEventListener('click', () => {
+            const target = subTab.getAttribute('data-owner-tab');
+            document.querySelectorAll('.owner-subtab').forEach((t) => {
+              const active = t === subTab;
+              t.classList.toggle('active', active);
+              t.setAttribute('aria-selected', String(active));
             });
-            const paneMap = {
-              products: document.getElementById('ownerTabProducts'),
-              branding: document.getElementById('ownerTabBranding'),
-              github: document.getElementById('ownerTabGithub')
-            };
-            Object.keys(paneMap).forEach((k) => {
-              if (paneMap[k]) paneMap[k].classList.toggle('active', k === targetKey);
-            });
+            document.querySelectorAll('.owner-tab-pane').forEach((pane) => pane.classList.remove('active'));
+            const paneId = target === 'branding' ? 'ownerTabBranding' : (target === 'github' ? 'ownerTabGithub' : 'ownerTabProducts');
+            const activePane = document.getElementById(paneId);
+            if (activePane) activePane.classList.add('active');
           });
         });
 
         document.querySelectorAll('.rack-tab').forEach((tab) => {
           tab.addEventListener('click', () => {
-            activeRackIndex = parseInt(tab.getAttribute('data-rack') || '0', 10) || 0;
+            activeRackIndex = parseInt(tab.getAttribute('data-rack') || '0', 10);
             editingProductId = null;
             saveSceneState();
             syncRackTabsUI();
@@ -5173,101 +5174,99 @@
         });
 
         const addRackProductBtn = document.getElementById('addRackProductBtn');
+        const prodImgUrlInput = document.getElementById('prodImgUrlInput');
+        const prodNameInput = document.getElementById('prodNameInput');
+        const prodArticleInput = document.getElementById('prodArticleInput');
+        const prodShelfSelect = document.getElementById('prodShelfSelect');
+        const prodColSelect = document.getElementById('prodColSelect');
+        const prodDepthCountInput = document.getElementById('prodDepthCountInput');
+
         if (addRackProductBtn) {
           addRackProductBtn.addEventListener('click', () => {
             if (!ownerSession) {
-              setOwnerStatus('error', 'Hanya owner terverifikasi yang dapat menambah produk.');
+              setOwnerStatus('error', 'Hanya Owner yang bisa menambah produk ke Rak 1–3.');
               return;
             }
-            const imgUrlInput = document.getElementById('prodImgUrlInput');
-            const nameInput = document.getElementById('prodNameInput');
-            const articleInput = document.getElementById('prodArticleInput');
-            const shelfSelect = document.getElementById('prodShelfSelect');
-            const colSelect = document.getElementById('prodColSelect');
-            const depthInput = document.getElementById('prodDepthCountInput');
-
-            const rawUrl = imgUrlInput ? imgUrlInput.value : '';
-            const imageUrl = normalizeDirectImageUrl(rawUrl);
-            if (!imageUrl || !isValidImageUrl(imageUrl)) {
-              setOwnerStatus('error', 'Masukkan URL gambar sampul yang valid (https://lh3.googleusercontent.com/d/...).');
+            const rawUrl = prodImgUrlInput ? prodImgUrlInput.value : '';
+            const imgUrl = normalizeDirectImageUrl(rawUrl);
+            if (!imgUrl || !isValidImageUrl(imgUrl) || imgUrl.endsWith('/d/')) {
+              setOwnerStatus('error', 'Masukkan URL gambar sampul yang valid (contoh: https://lh3.googleusercontent.com/d/FILE_ID).');
               return;
             }
+            const shelfIndex = THREE.MathUtils.clamp(parseInt(prodShelfSelect ? prodShelfSelect.value : '2', 10) || 0, 0, 3);
+            const colIndex = THREE.MathUtils.clamp(parseInt(prodColSelect ? prodColSelect.value : '0', 10) || 0, 0, 3);
+            const depthCount = THREE.MathUtils.clamp(parseInt(prodDepthCountInput ? prodDepthCountInput.value : '10', 10) || 10, 1, 10);
+            const customName = prodNameInput ? prodNameInput.value.trim() : '';
+            const articleText = prodArticleInput ? prodArticleInput.value.trim() : '';
 
-            const name = (nameInput && nameInput.value.trim()) || 'Produk Rak ' + (activeRackIndex + 1);
-            const article = articleInput ? articleInput.value.trim() : '';
-            const shelfIndex = shelfSelect ? parseInt(shelfSelect.value, 10) : 2;
-            const colIndex = colSelect ? parseInt(colSelect.value, 10) : 0;
-            const depthCount = depthInput ? THREE.MathUtils.clamp(parseInt(depthInput.value, 10) || 10, 1, 10) : 10;
-
-            const newItem = {
-              id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-              name: name,
-              article: article,
-              imageUrl: imageUrl,
-              dataUrl: imageUrl,
-              aspect: 0.75,
-              shelfIndex: shelfIndex,
-              colIndex: colIndex,
-              depthCount: depthCount
+            const finalizeAddProduct = (aspectRatio) => {
+              const name = customName || 'Produk Rak ' + (activeRackIndex + 1) + ' T' + (shelfIndex + 1) + ' K' + (colIndex + 1);
+              const list = racksProducts[activeRackIndex] || [];
+              const existingIdx = list.findIndex((p) => (p.shelfIndex || 0) === shelfIndex && (p.colIndex || 0) === colIndex);
+              const newItem = {
+                id: existingIdx >= 0 ? list[existingIdx].id : Date.now() + Math.floor(Math.random() * 1000),
+                name: name,
+                article: articleText,
+                imageUrl: imgUrl,
+                dataUrl: imgUrl,
+                aspect: aspectRatio || 0.78,
+                shelfIndex: shelfIndex,
+                colIndex: colIndex,
+                depthCount: depthCount
+              };
+              if (existingIdx >= 0) list[existingIdx] = newItem;
+              else list.unshift(newItem);
+              racksProducts[activeRackIndex] = list;
+              saveRacksProducts();
+              syncRackTabsUI();
+              renderRackProductListUI();
+              rebuildRackProductMeshes(activeRackIndex);
+              redrawMonitorScreen();
+              scheduleRealtimePublish(true);
+              if (prodNameInput) prodNameInput.value = '';
+              if (prodArticleInput) prodArticleInput.value = '';
+              setOwnerStatus('success', (existingIdx >= 0 ? 'Produk diganti: ' : 'Produk ditambahkan: ') + name + ' (Rak ' + (activeRackIndex + 1) + ', ' + depthCount + ' ke belakang).');
             };
 
             const probeImg = new Image();
             probeImg.crossOrigin = 'anonymous';
             probeImg.onload = () => {
-              if (probeImg.naturalWidth > 0 && probeImg.naturalHeight > 0) {
-                newItem.aspect = probeImg.naturalWidth / probeImg.naturalHeight;
-                saveRacksProducts();
-                rebuildRackProductMeshes(activeRackIndex);
-                redrawMonitorScreen();
-              }
+              const ratio = probeImg.naturalHeight > 0 ? probeImg.naturalWidth / probeImg.naturalHeight : 0.78;
+              finalizeAddProduct(ratio);
             };
-            probeImg.src = imageUrl;
-
-            if (!Array.isArray(racksProducts[activeRackIndex])) racksProducts[activeRackIndex] = [];
-            racksProducts[activeRackIndex].unshift(newItem);
-            saveRacksProducts();
-
-            if (nameInput) nameInput.value = '';
-            if (articleInput) articleInput.value = '';
-            syncRackTabsUI();
-            renderRackProductListUI();
-            rebuildRackProductMeshes(activeRackIndex);
-            redrawMonitorScreen();
-            scheduleRealtimePublish(true);
-            setOwnerStatus('success', '"' + name + '" ditambahkan ke Rak ' + (activeRackIndex + 1) + ' (' + depthCount + ' pcs).');
+            probeImg.onerror = () => finalizeAddProduct(0.78);
+            probeImg.src = imgUrl;
           });
         }
 
-        const saveGhSyncConfigBtn = document.getElementById('saveGhSyncConfigBtn');
         const pullGithubProjectsBtn = document.getElementById('pullGithubProjectsBtn');
         const pushGithubProjectsBtn = document.getElementById('pushGithubProjectsBtn');
+        const saveGhSyncConfigBtn = document.getElementById('saveGhSyncConfigBtn');
 
+        if (pullGithubProjectsBtn) pullGithubProjectsBtn.addEventListener('click', pullProjectsFromGitHub);
+        if (pushGithubProjectsBtn) pushGithubProjectsBtn.addEventListener('click', () => pushProjectsToGitHub(false));
         if (saveGhSyncConfigBtn) {
           saveGhSyncConfigBtn.addEventListener('click', () => {
             const cfg = readGhSyncForm();
             ghSyncConfig = {
               repo: cfg.repo,
-              branch: cfg.branch,
-              path: cfg.path,
-              token: cfg.customToken || ghSyncConfig.token,
+              branch: cfg.branch || 'main',
+              path: cfg.path || 'projects.json',
+              token: cfg.customToken,
               autoPush: cfg.autoPush
             };
             safeStorage.set(GH_SYNC_CONFIG_KEY, JSON.stringify(ghSyncConfig));
             setGhSyncStatus('success', 'Konfigurasi GitHub Sync tersimpan.');
+            lastRemoteSyncHash = '';
+            fetchRemoteProjectsJson(true, true);
           });
-        }
-        if (pullGithubProjectsBtn) {
-          pullGithubProjectsBtn.addEventListener('click', () => pullProjectsFromGitHub());
-        }
-        if (pushGithubProjectsBtn) {
-          pushGithubProjectsBtn.addEventListener('click', () => pushProjectsToGitHub(false));
         }
 
         if (ownerLoginForm) {
           ownerLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const tokenInput = document.getElementById('ghTokenInput');
-            const rememberCb = document.getElementById('rememberTokenCheckbox');
+            const rememberCheckbox = document.getElementById('rememberTokenCheckbox');
             const token = tokenInput ? tokenInput.value.trim() : '';
             if (!token) {
               setOwnerStatus('error', 'Silakan masukkan GitHub Personal Access Token.');
@@ -5281,21 +5280,18 @@
               ownerSession = profile;
               ownerAuthToken = token;
               const payload = JSON.stringify(profile);
-              if (rememberCb && rememberCb.checked) {
-                safeStorage.set(OWNER_SESSION_KEY, payload);
-                window.sessionStorage.removeItem(OWNER_SESSION_KEY);
-              } else {
-                window.sessionStorage.setItem(OWNER_SESSION_KEY, payload);
-                safeStorage.removeItem(OWNER_SESSION_KEY);
+              safeStorage.remove(OWNER_SESSION_KEY);
+              try { window.sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
+              if (rememberCheckbox && rememberCheckbox.checked) safeStorage.set(OWNER_SESSION_KEY, payload);
+              else {
+                try { window.sessionStorage.setItem(OWNER_SESSION_KEY, payload); } catch (_) {}
               }
               if (tokenInput) tokenInput.value = '';
               updateOwnerUI();
-              setOwnerStatus('success', 'Berhasil login sebagai @' + profile.login + '.');
+              setOwnerStatus('success', 'Login berhasil sebagai @' + profile.login + '.');
+              fetchRemoteProjectsJson(true, false);
             } catch (err) {
-              ownerSession = null;
-              ownerAuthToken = '';
-              updateOwnerUI();
-              setOwnerStatus('error', err && err.message ? err.message : 'Verifikasi gagal.');
+              setOwnerStatus('error', err && err.message ? err.message : 'Verifikasi token gagal.');
             } finally {
               submitOwnerBtn.disabled = false;
               submitOwnerBtn.textContent = 'Verify & Login';
@@ -5304,27 +5300,36 @@
         }
 
         if (ownerLogoutBtn) {
-          ownerLogoutBtn.addEventListener('click', () => {
+          ownerLogoutBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (autoPushDebounceTimer) {
+              clearTimeout(autoPushDebounceTimer);
+              autoPushDebounceTimer = null;
+            }
             ownerSession = null;
             ownerAuthToken = '';
-            safeStorage.removeItem(OWNER_SESSION_KEY);
-            window.sessionStorage.removeItem(OWNER_SESSION_KEY);
+            editingProductId = null;
+            safeStorage.remove(OWNER_SESSION_KEY);
+            try { window.sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
             updateOwnerUI();
-            setOwnerStatus('success', 'Sesi owner telah keluar.');
+            setOwnerStatus('success', 'Anda telah logout dari sesi Owner.');
           });
         }
 
         document.querySelectorAll('.lamp-toggle').forEach((btn) => {
-          const lampKey = btn.getAttribute('data-lamp');
-          if (lampKey) lampButtons[lampKey] = btn;
+          const key = btn.getAttribute('data-lamp');
+          if (key) lampButtons[key] = btn;
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (!lampKey) return;
-            lampStates[lampKey] = !lampStates[lampKey];
-            applyLampVisualState(lampKey);
+            if (!key) return;
+            lampStates[key] = !lampStates[key];
+            applyLampVisualState(key);
             saveSceneState();
-            markLocalMutation();
-            scheduleRealtimePublish(false);
+            if (ownerSession) {
+              markLocalMutation();
+              scheduleRealtimePublish(false);
+            }
           });
         });
 
@@ -5345,45 +5350,63 @@
         }
 
         const resetZoomBtn = document.getElementById('resetZoomBtn');
-        if (resetZoomBtn) resetZoomBtn.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
+        if (resetZoomBtn) {
+          resetZoomBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearProductFocus();
+          });
+        }
 
         const focusedPopupClose = document.getElementById('focusedPopupClose');
-        if (focusedPopupClose) focusedPopupClose.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
+        if (focusedPopupClose) {
+          focusedPopupClose.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearProductFocus();
+          });
+        }
 
         const focusedProductViewBtn = document.getElementById('focusedProductViewBtn');
         if (focusedProductViewBtn) {
           focusedProductViewBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const rIdx = focusedProductMesh && focusedProductMesh.userData && typeof focusedProductMesh.userData.rackIndex === 'number'
-              ? focusedProductMesh.userData.rackIndex
-              : 0;
-            openProductLetterbox(focusedProductItem, rIdx);
+            if (!focusedProductItem && !focusedProductMesh) return;
+            const meta = (focusedProductMesh && focusedProductMesh.userData) || {};
+            const rIdx = typeof meta.rackIndex === 'number' ? meta.rackIndex : activeRackIndex;
+            const item = focusedProductItem || meta.productItem || {
+              name: meta.name || 'Produk Rak ' + (rIdx + 1),
+              imageUrl: meta.imageUrl || '',
+              article: meta.article || '',
+              shelfIndex: meta.shelfIndex || 0,
+              colIndex: meta.colIndex || 0,
+              depthCount: meta.depthCount || 10
+            };
+            openProductLetterbox(item, rIdx);
           });
         }
 
-        const letterboxModal = document.getElementById('productLetterboxModal');
         const letterboxCloseTopBtn = document.getElementById('letterboxCloseTopBtn');
         const letterboxBackBtn = document.getElementById('letterboxBackBtn');
-        if (letterboxCloseTopBtn) letterboxCloseTopBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProductLetterbox(); });
-        if (letterboxBackBtn) letterboxBackBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProductLetterbox(); });
+        const letterboxModal = document.getElementById('productLetterboxModal');
+        if (letterboxCloseTopBtn) letterboxCloseTopBtn.addEventListener('click', closeProductLetterbox);
+        if (letterboxBackBtn) letterboxBackBtn.addEventListener('click', closeProductLetterbox);
         if (letterboxModal) {
           letterboxModal.addEventListener('click', (e) => {
             if (e.target === letterboxModal) closeProductLetterbox();
           });
         }
 
-        const canvas = renderer.domElement;
-        canvas.addEventListener('pointerdown', (e) => {
+        const dom = renderer.domElement;
+        dom.addEventListener('pointerdown', (e) => {
           pointerDownPos = { x: e.clientX, y: e.clientY };
 
           if (isZoomedToMonitor && !isStoreClosedByGate()) {
             const monHit = raycastMonitorScreen(e.clientX, e.clientY);
-            if (monHit && monHit.uv && monitorMaxScrollX > 0) {
+            if (monHit && monHit.uv) {
               isDraggingMonitorScreen = true;
               monitorDragStartU = monHit.uv.x;
               monitorDragStartScrollX = monitorScrollX;
               monitorDragMoved = false;
-              canvas.style.cursor = 'grabbing';
+              dom.style.cursor = 'grabbing';
               return;
             }
           }
@@ -5392,116 +5415,145 @@
             isDraggingGateHandle = true;
             gateDragStartClientX = e.clientX;
             gateDragStartRatio = gateTargetRatio;
-            canvas.style.cursor = 'ew-resize';
+            gateVelocity = 0;
+            dom.style.cursor = 'ew-resize';
             return;
           }
 
           isDraggingX = true;
           lastPointerX = e.clientX;
-          canvas.style.cursor = 'grabbing';
+          lastMoveTimeMs = performance.now();
+          velocityGroupX = 0;
+          dom.style.cursor = 'grabbing';
         });
 
         window.addEventListener('pointermove', (e) => {
+          const rect = stageEl ? stageEl.getBoundingClientRect() : dom.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+          targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
+          targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
+
           if (isDraggingMonitorScreen) {
             const monHit = raycastMonitorScreen(e.clientX, e.clientY);
             if (monHit && monHit.uv) {
               const deltaU = monHit.uv.x - monitorDragStartU;
-              if (Math.abs(deltaU * 600) > 6) monitorDragMoved = true;
-              const deltaPx = -deltaU * 1400;
-              monitorScrollX = THREE.MathUtils.clamp(monitorDragStartScrollX + deltaPx, 0, monitorMaxScrollX);
+              if (Math.abs(deltaU * 1280) > 8) monitorDragMoved = true;
+              monitorScrollX = THREE.MathUtils.clamp(monitorDragStartScrollX - deltaU * 1280, 0, monitorMaxScrollX);
               redrawMonitorScreen();
             }
             return;
           }
 
           if (isDraggingGateHandle) {
-            const rect = stageEl.getBoundingClientRect();
-            const spanPx = Math.max(rect.width * 0.55, 180);
             const deltaX = e.clientX - gateDragStartClientX;
-            const nextRatio = THREE.MathUtils.clamp(gateDragStartRatio + deltaX / spanPx, 0, 1);
-            gateTargetRatio = nextRatio;
+            const deltaRatio = deltaX / Math.max(rect.width * 0.45, 120);
+            gateTargetRatio = THREE.MathUtils.clamp(gateDragStartRatio + deltaRatio, 0, 1);
             gateVelocity = 0;
-            syncGateControlsUI(nextRatio);
+            syncGateControlsUI(gateTargetRatio);
             updateHangingTagStatus(false);
-            saveSceneState();
             if (isStoreClosedByGate()) clearProductFocus();
             return;
           }
 
-          if (isDraggingX) {
-            const dx = e.clientX - lastPointerX;
-            lastPointerX = e.clientX;
-            targetGroupX = THREE.MathUtils.clamp(targetGroupX + dx * 0.0082, minGroupX, maxGroupX);
-          }
-
-          const rect = stageEl.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-          const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
-          targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
-          targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
-
-          if (!isDraggingX && !isDraggingGateHandle && !isDraggingMonitorScreen && !isStoreClosedByGate() && camera) {
+          if (!isDraggingX) {
             const nowMs = performance.now();
-            if (nowMs - lastHoverCheckTime >= 60) {
-              lastHoverCheckTime = nowMs;
-              const targets = getAllProductMeshes();
-              let hoveringClickable = false;
-              if (targets.length > 0) {
-                pointerNdc.x = nx;
-                pointerNdc.y = -ny;
-                raycaster.setFromCamera(pointerNdc, camera);
-                const hits = raycaster.intersectObjects(targets, false);
-                if (hits && hits.length > 0) hoveringClickable = true;
-              }
-              if (!hoveringClickable && raycastMonitorScreen(e.clientX, e.clientY)) hoveringClickable = true;
-              canvas.style.cursor = hoveringClickable ? 'pointer' : 'grab';
+            if (nowMs - lastHoverCheckTime < 75) return;
+            lastHoverCheckTime = nowMs;
+            if (isStoreClosedByGate()) {
+              dom.style.cursor = 'default';
+              return;
             }
+            const targets = getAllProductMeshes();
+            if (screenMesh) targets.push(screenMesh);
+            if (ownerSession && gateHandleMeshes.length > 0) targets.push(...gateHandleMeshes);
+            if (targets.length > 0) {
+              pointerNdc.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+              pointerNdc.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+              raycaster.setFromCamera(pointerNdc, camera);
+              const hits = raycaster.intersectObjects(targets, false);
+              dom.style.cursor = hits && hits.length > 0 ? 'pointer' : 'grab';
+            }
+            return;
           }
+
+          const dx = e.clientX - lastPointerX;
+          const nowMs = performance.now();
+          const dtMs = Math.max(nowMs - lastMoveTimeMs, 8);
+          lastPointerX = e.clientX;
+          lastMoveTimeMs = nowMs;
+
+          const sensitivity = 0.0095;
+          const deltaX = dx * sensitivity;
+          const instantVel = deltaX / (dtMs / 16.667);
+          velocityGroupX = THREE.MathUtils.lerp(velocityGroupX, instantVel, 0.55);
+
+          let nextX = targetGroupX + deltaX;
+          if (nextX < minGroupX) {
+            nextX = minGroupX + (nextX - minGroupX) * 0.25;
+            velocityGroupX *= 0.4;
+          } else if (nextX > maxGroupX) {
+            nextX = maxGroupX + (nextX - maxGroupX) * 0.25;
+            velocityGroupX *= 0.4;
+          }
+          targetGroupX = nextX;
         });
 
-        window.addEventListener('pointerup', (e) => {
+        const endDrag = (e) => {
           const wasMonitorDrag = isDraggingMonitorScreen;
-          const movedDuringMonitorDrag = monitorDragMoved;
           const wasGateDrag = isDraggingGateHandle;
-          isDraggingMonitorScreen = false;
-          monitorDragMoved = false;
-          isDraggingGateHandle = false;
-          isDraggingX = false;
-          canvas.style.cursor = 'grab';
-
-          if (wasGateDrag) {
+          if (isDraggingMonitorScreen) {
+            isDraggingMonitorScreen = false;
+            dom.style.cursor = 'grab';
+          }
+          if (isDraggingGateHandle) {
+            isDraggingGateHandle = false;
+            saveSceneState();
             markLocalMutation();
             scheduleRealtimePublish(false);
+            dom.style.cursor = 'grab';
           }
-
-          const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-          if (dist < 7 && (!wasMonitorDrag || !movedDuringMonitorDrag)) {
-            handleSceneTap(e.clientX, e.clientY);
+          if (isDraggingX) {
+            isDraggingX = false;
+            targetGroupX = THREE.MathUtils.clamp(targetGroupX + velocityGroupX * 3.2, minGroupX, maxGroupX);
+            saveSceneState();
+            dom.style.cursor = 'grab';
           }
-        });
+          if (e && typeof e.clientX === 'number') {
+            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            if (dist < 6 && (!wasMonitorDrag || !monitorDragMoved) && !wasGateDrag) {
+              handleSceneTap(e.clientX, e.clientY);
+            }
+          }
+          monitorDragMoved = false;
+        };
 
-        canvas.addEventListener('wheel', (e) => {
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        dom.addEventListener('wheel', (e) => {
           e.preventDefault();
-          if (isZoomedToMonitor && monitorMaxScrollX > 0 && !isStoreClosedByGate()) {
+          if (isZoomedToMonitor && !isStoreClosedByGate()) {
             const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-            monitorScrollX = THREE.MathUtils.clamp(monitorScrollX + delta * 0.85, 0, monitorMaxScrollX);
+            monitorScrollX = THREE.MathUtils.clamp(monitorScrollX + delta * 0.9, 0, monitorMaxScrollX);
             redrawMonitorScreen();
             return;
           }
           const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-          targetGroupX = THREE.MathUtils.clamp(targetGroupX - delta * 0.0024, minGroupX, maxGroupX);
+          const clampedDelta = THREE.MathUtils.clamp(delta, -140, 140);
+          targetGroupX = THREE.MathUtils.clamp(targetGroupX - clampedDelta * 0.0035, minGroupX, maxGroupX);
+          velocityGroupX = 0;
+          saveSceneState();
         }, { passive: false });
       }
 
       function updateLampSwitchPositions() {
         if (!camera || !stageEl) return;
-        const rect = stageEl.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
-        const closed = isStoreClosedByGate();
-        let sig = closed ? '1|' : '0|';
-
+        const width = stageEl.clientWidth || 1;
+        const height = stageEl.clientHeight || 1;
         const keys = ['desk', 'rack-0', 'rack-1', 'rack-2'];
+        let sig = '';
+
         for (let i = 0; i < keys.length; i++) {
           const key = keys[i];
           const btn = lampButtons[key];
@@ -5511,13 +5563,14 @@
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
 
-          const visible = !closed && projVec.z >= -1 && projVec.z <= 1;
-          const x = (projVec.x * 0.5 + 0.5) * w;
-          const y = (-projVec.y * 0.5 + 0.5) * h;
-          const inBounds = visible && x >= -40 && x <= w + 40 && y >= -40 && y <= h + 40;
-          const rx = Math.round(x * 10) / 10;
-          const ry = Math.round(y * 10) / 10;
-          sig += key + ':' + (inBounds ? 1 : 0) + ':' + rx + ':' + ry + ';';
+          const visible = projVec.z >= -1 && projVec.z <= 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
+          if (!visible) {
+            sig += key + ':0;';
+            continue;
+          }
+          const x = (projVec.x * 0.5 + 0.5) * width;
+          const y = (-projVec.y * 0.5 + 0.5) * height;
+          sig += key + ':1:' + Math.round(x) + ':' + Math.round(y) + ';';
         }
 
         if (sig === lastLampProjSignature) return;
@@ -5532,19 +5585,18 @@
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
 
-          const visible = !closed && projVec.z >= -1 && projVec.z <= 1;
-          const x = (projVec.x * 0.5 + 0.5) * w;
-          const y = (-projVec.y * 0.5 + 0.5) * h;
-          const inBounds = visible && x >= -40 && x <= w + 40 && y >= -40 && y <= h + 40;
-
-          if (inBounds) {
-            btn.style.opacity = '1';
-            btn.style.pointerEvents = 'auto';
-            btn.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-125%)';
-          } else {
+          const visible = projVec.z >= -1 && projVec.z <= 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
+          if (!visible) {
             btn.style.opacity = '0';
             btn.style.pointerEvents = 'none';
+            continue;
           }
+
+          const x = (projVec.x * 0.5 + 0.5) * width;
+          const y = (-projVec.y * 0.5 + 0.5) * height;
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+          btn.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-125%)';
         }
       }
 
@@ -5554,82 +5606,100 @@
           if (nowMs - lastRenderTimeMs < TARGET_FRAME_MS) return;
           lastRenderTimeMs = nowMs;
         }
-        if (!renderer || !scene || !camera) return;
+        try {
+          const frameDt = typeof nowMs === 'number' && lastRenderTimeMs
+            ? THREE.MathUtils.clamp((nowMs - lastRenderTimeMs) / 16.667, 0.5, 2.0)
+            : 1.0;
 
-        const stiffness = 120;
-        const damping = 18;
-        const dt = 1 / 60;
-        const force = (gateTargetRatio - gateCurrentRatio) * stiffness - gateVelocity * damping;
-        gateVelocity += force * dt;
-        gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity * dt, 0, 1);
-        updateFoldingGateGeometry(gateCurrentRatio);
-        updateHangingTagStatus(false);
+          if (deskGroup) {
+            if (isDraggingX) {
+              currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, 1 - Math.pow(1 - 0.34, frameDt));
+            } else {
+              if (Math.abs(velocityGroupX) > 0.0004) {
+                targetGroupX += velocityGroupX * frameDt;
+                velocityGroupX *= Math.pow(0.91, frameDt);
+                if (targetGroupX < minGroupX) {
+                  targetGroupX = THREE.MathUtils.lerp(targetGroupX, minGroupX, 0.25);
+                  velocityGroupX *= 0.5;
+                } else if (targetGroupX > maxGroupX) {
+                  targetGroupX = THREE.MathUtils.lerp(targetGroupX, maxGroupX, 0.25);
+                  velocityGroupX *= 0.5;
+                }
+              } else {
+                velocityGroupX = 0;
+                targetGroupX = THREE.MathUtils.clamp(targetGroupX, minGroupX, maxGroupX);
+              }
+              const smoothFactor = 1 - Math.pow(1 - 0.14, frameDt);
+              currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, smoothFactor);
+            }
+            deskGroup.position.x = currentGroupX;
+            if (streetGroup) streetGroup.position.x = currentGroupX;
+          }
 
-        if (isStoreClosedByGate() && (focusedProductMesh || isZoomedToMonitor)) {
-          clearProductFocus();
+          if (gateRootGroup && !isDraggingGateHandle) {
+            const diff = gateTargetRatio - gateCurrentRatio;
+            if (Math.abs(diff) > 0.0005 || Math.abs(gateVelocity) > 0.0005) {
+              const stiffness = 130;
+              const damping = 18;
+              const dt = 1 / 60;
+              const accel = diff * stiffness - gateVelocity * damping;
+              gateVelocity += accel * dt;
+              gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity * dt, 0, 1);
+              updateFoldingGateGeometry(gateCurrentRatio);
+              syncGateControlsUI(gateCurrentRatio);
+              updateHangingTagStatus(false);
+            }
+          }
+
+          if (camera) {
+            currentParallaxX = THREE.MathUtils.lerp(currentParallaxX, targetParallaxX, 0.08);
+            currentParallaxY = THREE.MathUtils.lerp(currentParallaxY, targetParallaxY, 0.08);
+
+            if (isZoomedToMonitor && screenMesh) {
+              screenMesh.getWorldPosition(tempWorldPos);
+              screenMesh.getWorldQuaternion(tempWorldQuat);
+              tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
+              // Jarak zoom monitor disesuaikan agar seluruh layar & tombol terlihat proporsional
+              desiredLookAt.copy(tempWorldPos);
+              desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 1.38);
+              desiredCamPos.y += 0.03;
+            } else if (focusedProductMesh) {
+              focusedProductMesh.getWorldPosition(tempWorldPos);
+              focusedProductMesh.getWorldQuaternion(tempWorldQuat);
+              tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
+              desiredLookAt.copy(tempWorldPos);
+              desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.92);
+              desiredCamPos.y += 0.04;
+            } else {
+              desiredLookAt.set(
+                baseLookAt.x + currentParallaxX * 0.14,
+                baseLookAt.y - currentParallaxY * 0.06,
+                baseLookAt.z
+              );
+              desiredCamPos.set(
+                baseCamPos.x + currentParallaxX * 0.28,
+                baseCamPos.y - currentParallaxY * 0.12,
+                baseCamPos.z
+              );
+            }
+
+            currentCamPos.lerp(desiredCamPos, 0.11);
+            currentLookAt.lerp(desiredLookAt, 0.11);
+            camera.position.copy(currentCamPos);
+            camera.lookAt(currentLookAt);
+          }
+
+          updateClockHands();
+          if (renderer && scene && camera) renderer.render(scene, camera);
+          updateLampSwitchPositions();
+        } catch (err) {
+          console.error('Render loop error:', err);
         }
-
-        if (focusedProductMesh && focusedProductMesh.parent && !isStoreClosedByGate()) {
-          focusedProductMesh.getWorldPosition(tempWorldPos);
-          focusedProductMesh.getWorldQuaternion(tempWorldQuat);
-          tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
-          desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.72);
-          desiredCamPos.y += 0.04;
-        } else if (isZoomedToMonitor && screenMesh && !isStoreClosedByGate()) {
-          screenMesh.getWorldPosition(tempWorldPos);
-          screenMesh.getWorldQuaternion(tempWorldQuat);
-          tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
-          desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.66);
-          desiredCamPos.y += 0.015;
-        } else {
-          currentGroupX += (targetGroupX - currentGroupX) * 0.12;
-          if (deskGroup) deskGroup.position.x = currentGroupX;
-          if (streetGroup) streetGroup.position.x = currentGroupX;
-
-          currentParallaxX += (targetParallaxX - currentParallaxX) * 0.08;
-          currentParallaxY += (targetParallaxY - currentParallaxY) * 0.08;
-
-          desiredCamPos.set(
-            baseCamPos.x + currentParallaxX * 0.22,
-            baseCamPos.y - currentParallaxY * 0.08,
-            baseCamPos.z
-          );
-          desiredLookAt.set(
-            baseLookAt.x + currentParallaxX * 0.12,
-            baseLookAt.y - currentParallaxY * 0.05,
-            baseLookAt.z
-          );
-        }
-
-        currentCamPos.lerp(desiredCamPos, 0.12);
-        currentLookAt.lerp(desiredLookAt, 0.12);
-        camera.position.copy(currentCamPos);
-        camera.lookAt(currentLookAt);
-
-        updateClockHands();
-        renderer.render(scene, camera);
-        updateLampSwitchPositions();
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          init();
-          animationFrameId = requestAnimationFrame(animate);
-        });
-      } else {
+      window.addEventListener('DOMContentLoaded', () => {
         init();
         animationFrameId = requestAnimationFrame(animate);
-      }
-
-      window.addEventListener('beforeunload', () => {
-        if (animationFrameId) cancelAnimationFrame(animationFrameId);
-        if (realtimePollTimer) clearInterval(realtimePollTimer);
-        if (autoPushDebounceTimer) clearTimeout(autoPushDebounceTimer);
-        if (broadcastSyncChannel) {
-          try { broadcastSyncChannel.close(); } catch (_) {}
-        }
       });
     })();
   </script>
