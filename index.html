@@ -201,25 +201,105 @@
       border-color: rgba(248, 250, 252, 0.22);
     }
 
-    /* Folding Gate Control inside Owner Panel */
+    /* Bottom-left Space-Saving Folding Gate Navigation Icon + Collapsible Control Dock */
     .gate-dock {
+      position: absolute;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 14px;
+      transform: none;
+      display: none;
+      align-items: center;
+      gap: 0;
+      padding: 4px;
+      max-width: calc(100% - 28px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      z-index: 30;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, gap 0.22s ease, padding 0.22s ease;
+    }
+    .gate-dock.visible {
+      display: inline-flex;
+    }
+    .gate-dock.expanded {
+      gap: 7px;
+      padding: 6px 8px;
+    }
+    body.night-mode .gate-dock {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.22);
+    }
+    .gate-nav-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(245, 158, 11, 0.14);
+      color: #d97706;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease, border-color 0.18s ease;
+    }
+    body.night-mode .gate-nav-btn {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .gate-nav-btn:active {
+      transform: scale(0.95);
+    }
+    .gate-dock.expanded .gate-nav-btn {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+    .gate-nav-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+    .gate-nav-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    }
+    .gate-dock.is-open .gate-nav-dot {
+      background: #10b981;
+    }
+    .gate-controls-drawer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 12px;
-      border-radius: 16px;
-      background: rgba(148, 163, 184, 0.1);
-      color: inherit;
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      gap: 6px;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: max-width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+    }
+    .gate-dock.expanded .gate-controls-drawer {
+      max-width: 340px;
+      opacity: 1;
+      pointer-events: auto;
     }
     .gate-btn {
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(148, 163, 184, 0.14);
       color: inherit;
-      padding: 7px 11px;
-      border-radius: 11px;
-      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -234,24 +314,24 @@
       border-color: #f59e0b;
     }
     .gate-slider-wrap {
-      flex: 1;
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 72px;
+      align-items: center;
+      gap: 6px;
+      min-width: 96px;
     }
     .gate-slider-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      opacity: 0.82;
+      opacity: 0.9;
+      white-space: nowrap;
+      min-width: 32px;
+      text-align: right;
     }
     input[type="range"].gate-slider {
-      width: 100%;
+      width: 68px;
       accent-color: #f59e0b;
       cursor: pointer;
-      height: 18px;
+      height: 16px;
     }
 
     /* Owner Login & Panel Modal */
@@ -740,6 +820,23 @@
         right: 12px;
         gap: 6px;
       }
+      .gate-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        max-width: calc(100% - 24px);
+      }
+      .gate-dock.expanded .gate-controls-drawer {
+        max-width: 316px;
+      }
+      .gate-dock.expanded .gate-controls-drawer {
+        max-width: 286px;
+      }
+      .gate-slider-wrap {
+        min-width: 78px;
+      }
+      input[type="range"].gate-slider {
+        width: 50px;
+      }
       .owner-btn,
       .night-toggle {
         padding: 7px 10px;
@@ -781,7 +878,7 @@
     /* Floating focus bar when zoomed into a product or monitor */
     .product-focus-bar {
       position: absolute;
-      bottom: 72px;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       display: inline-flex;
@@ -861,6 +958,25 @@
       </button>
     </div>
 
+    <!-- Space-saving Folding Gate navigation button + collapsible control drawer -->
+    <div id="gateDock" class="gate-dock" role="group" aria-label="Kontrol Folding Gate Belah Dua">
+      <button type="button" id="gateNavToggle" class="gate-nav-btn" aria-expanded="false" aria-controls="gateControlsDrawer" aria-label="Navigasi Kontrol Folding Gate" title="Kontrol Folding Gate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="gate-nav-dot" aria-hidden="true"></span>
+      </button>
+      <div id="gateControlsDrawer" class="gate-controls-drawer">
+        <button type="button" id="gateOpenBtn" class="gate-btn">Buka</button>
+        <div class="gate-slider-wrap">
+          <input id="gateSlider" class="gate-slider" type="range" min="0" max="100" value="100" aria-label="Posisi Geser Folding Gate" />
+          <span id="gatePercentLabel" class="gate-slider-label">100%</span>
+        </div>
+        <button type="button" id="gateCloseBtn" class="gate-btn active">Tutup</button>
+      </div>
+    </div>
+
     <!-- Textless 1-lamp = 1-toggle switches positioned beside each lamp -->
     <button type="button" class="lamp-toggle" data-lamp="desk" aria-label="Kasir" aria-pressed="false">
       <span class="toggle-pill"><span class="toggle-knob"></span></span>
@@ -926,19 +1042,6 @@
 
       <!-- Owner Rack 1–3 Transparent PNG Product Manager -->
       <div id="ownerProductsSection" class="owner-products-section">
-        <!-- Folding Gate Belah Dua Control (Owner Only) -->
-        <div id="gateDock" class="gate-dock" role="group" aria-label="Kontrol Folding Gate Belah Dua">
-          <button type="button" id="gateOpenBtn" class="gate-btn">Buka</button>
-          <div class="gate-slider-wrap">
-            <div class="gate-slider-label">
-              <span>Folding Gate (2 Arah)</span>
-              <span id="gatePercentLabel">100%</span>
-            </div>
-            <input id="gateSlider" class="gate-slider" type="range" min="0" max="100" value="100" aria-label="Posisi Geser Folding Gate" />
-          </div>
-          <button type="button" id="gateCloseBtn" class="gate-btn active">Tutup</button>
-        </div>
-
         <div class="rack-tabs" role="tablist" aria-label="Pilih Rak">
           <button type="button" class="rack-tab active" data-rack="0" role="tab" aria-selected="true">
             <span>Rak 1</span>
@@ -1056,6 +1159,7 @@
       let gateCurrentRatio = 1.0; // 0 = terbuka penuh, 1 = tertutup rapat di tengah
       let gateTargetRatio = 1.0;
       let gateVelocity = 0.0;
+      let gateControlsExpanded = false;
       let gateHandleMeshes = [];
       let isDraggingGateHandle = false;
       let gateDragStartClientX = 0;
@@ -1159,7 +1263,6 @@
       function isClockNightTime(dateObj) {
         const d = dateObj || new Date();
         const hour = d.getHours();
-        // Pagi - Sore (06:00 - 17:59) = Mode Siang, Malam - Subuh (18:00 - 05:59) = Mode Malam
         return hour >= 18 || hour < 6;
       }
 
@@ -1195,11 +1298,9 @@
               if (typeof saved.autoClockTheme === 'boolean') {
                 autoClockTheme = saved.autoClockTheme;
               }
-
               if (typeof saved.isNightMode === 'boolean') {
                 isNightMode = saved.isNightMode;
               }
-
               if (saved.lampStates && typeof saved.lampStates === 'object') {
                 ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
                   if (typeof saved.lampStates[key] === 'boolean') {
@@ -1207,24 +1308,20 @@
                   }
                 });
               }
-
               if (typeof saved.gateTargetRatio === 'number' && !Number.isNaN(saved.gateTargetRatio)) {
                 const clampedGate = THREE.MathUtils.clamp(saved.gateTargetRatio, 0, 1);
                 gateTargetRatio = clampedGate;
                 gateCurrentRatio = clampedGate;
                 gateVelocity = 0;
               }
-
               if (typeof saved.targetGroupX === 'number' && !Number.isNaN(saved.targetGroupX)) {
                 const clampedX = THREE.MathUtils.clamp(saved.targetGroupX, minGroupX, maxGroupX);
                 targetGroupX = clampedX;
                 currentGroupX = clampedX;
               }
-
               if (typeof saved.activeRackIndex === 'number' && saved.activeRackIndex >= 0 && saved.activeRackIndex <= 2) {
                 activeRackIndex = saved.activeRackIndex;
               }
-
               if (typeof saved.monitorScrollX === 'number' && saved.monitorScrollX >= 0) {
                 monitorScrollX = saved.monitorScrollX;
               }
@@ -1234,55 +1331,10 @@
           console.warn('Gagal memulihkan state halaman:', err);
         }
 
-        // Sinkronkan mode siang/malam dengan waktu jam dinding saat ini
         const clockNight = isClockNightTime(new Date());
         lastAutoClockNightState = clockNight;
         if (autoClockTheme) {
           isNightMode = clockNight;
-        }
-      }
-
-      function restoreSceneState() {
-        try {
-          const raw = window.localStorage.getItem(SCENE_STATE_KEY);
-          if (!raw) return;
-          const saved = JSON.parse(raw);
-          if (!saved || typeof saved !== 'object') return;
-
-          if (typeof saved.isNightMode === 'boolean') {
-            isNightMode = saved.isNightMode;
-          }
-
-          if (saved.lampStates && typeof saved.lampStates === 'object') {
-            ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
-              if (typeof saved.lampStates[key] === 'boolean') {
-                lampStates[key] = saved.lampStates[key];
-              }
-            });
-          }
-
-          if (typeof saved.gateTargetRatio === 'number' && !Number.isNaN(saved.gateTargetRatio)) {
-            const clampedGate = THREE.MathUtils.clamp(saved.gateTargetRatio, 0, 1);
-            gateTargetRatio = clampedGate;
-            gateCurrentRatio = clampedGate;
-            gateVelocity = 0;
-          }
-
-          if (typeof saved.targetGroupX === 'number' && !Number.isNaN(saved.targetGroupX)) {
-            const clampedX = THREE.MathUtils.clamp(saved.targetGroupX, minGroupX, maxGroupX);
-            targetGroupX = clampedX;
-            currentGroupX = clampedX;
-          }
-
-          if (typeof saved.activeRackIndex === 'number' && saved.activeRackIndex >= 0 && saved.activeRackIndex <= 2) {
-            activeRackIndex = saved.activeRackIndex;
-          }
-
-          if (typeof saved.monitorScrollX === 'number' && saved.monitorScrollX >= 0) {
-            monitorScrollX = saved.monitorScrollX;
-          }
-        } catch (err) {
-          console.warn('Gagal memulihkan state halaman:', err);
         }
       }
 
@@ -1402,7 +1454,6 @@
           const canvas = document.getElementById('scene');
           if (!canvas || !stageEl || typeof THREE === 'undefined') return;
 
-          // Pulihkan state sebelum membangun scene agar posisi & tema langsung sesuai
           restoreSceneState();
 
           renderer = new THREE.WebGLRenderer({
@@ -1524,7 +1575,6 @@
         wallMesh.position.set(0, wallHeight / 2 + 0.03, 0);
         panelGroup.add(wallMesh);
 
-        // Plint bawah & lis atas tembok abu-abu
         const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 0.02, 0.12, 0.17), plinthMat);
         plinth.position.set(0, 0.06, 0);
         panelGroup.add(plinth);
@@ -1595,7 +1645,6 @@
         bottomRail.position.set(railCenterX, 0.013, 0);
         gateRootGroup.add(bottomRail);
 
-        // Tembok abu-abu di pinggiran kiri & kanan folding gate
         const leftWall = buildEdgeGrayWallPanel(
           GATE_LEFT_ANCHOR_X - sideWallWidth / 2 - 0.04,
           sideWallWidth,
@@ -1613,7 +1662,6 @@
         gateRootGroup.add(leftWall);
         gateRootGroup.add(rightWall);
 
-        // Tiang pinggir luar tembok
         const leftOuterPost = new THREE.Mesh(
           new THREE.BoxGeometry(0.08, GATE_HEIGHT + 0.06, 0.16),
           railMat
@@ -1647,7 +1695,6 @@
         gateRootGroup.add(leftLeaf.group);
         gateRootGroup.add(rightLeaf.group);
 
-        // Kertas gantung (BUKA / TUTUP) di bawah gagang daun kiri
         hangingTagGroup = new THREE.Group();
         hangingTagGroup.position.set(0, 0.82, 0.12);
 
@@ -1728,13 +1775,27 @@
         }
       }
 
+      function setGateControlsExpanded(expanded) {
+        gateControlsExpanded = Boolean(expanded);
+        const dock = document.getElementById('gateDock');
+        const navBtn = document.getElementById('gateNavToggle');
+        if (dock) {
+          dock.classList.toggle('expanded', gateControlsExpanded);
+        }
+        if (navBtn) {
+          navBtn.setAttribute('aria-expanded', String(gateControlsExpanded));
+        }
+      }
+
       function syncGateControlsUI(ratio) {
         const pct = Math.round(THREE.MathUtils.clamp(ratio, 0, 1) * 100);
+        const dock = document.getElementById('gateDock');
         const slider = document.getElementById('gateSlider');
         const label = document.getElementById('gatePercentLabel');
         const openBtn = document.getElementById('gateOpenBtn');
         const closeBtn = document.getElementById('gateCloseBtn');
 
+        if (dock) dock.classList.toggle('is-open', pct < 72);
         if (slider) slider.value = String(pct);
         if (label) label.textContent = pct + '%';
         if (openBtn) openBtn.classList.toggle('active', pct <= 5);
@@ -1827,6 +1888,7 @@
         const loginForm = document.getElementById('ownerLoginForm');
         const loginDesc = document.getElementById('ownerLoginDesc');
         const modalTitle = document.getElementById('ownerModalTitle');
+        const gateDock = document.getElementById('gateDock');
 
         if (ownerSession && ownerSession.login) {
           btn.classList.add('logged-in');
@@ -1847,6 +1909,7 @@
           profileHandle.textContent = '@' + ownerSession.login;
           logoutBtn.style.display = 'inline-flex';
           if (productsSection) productsSection.classList.add('active');
+          if (gateDock) gateDock.classList.add('visible');
         } else {
           btn.classList.remove('logged-in');
           btn.setAttribute('aria-label', 'Owner Settings');
@@ -1861,6 +1924,8 @@
           profileCard.classList.remove('active');
           logoutBtn.style.display = 'none';
           if (productsSection) productsSection.classList.remove('active');
+          setGateControlsExpanded(false);
+          if (gateDock) gateDock.classList.remove('visible');
         }
 
         redrawMonitorScreen();
@@ -2220,7 +2285,6 @@
 
       function restoreOwnerSession() {
         try {
-          // Baca dari localStorage terlebih dahulu agar tidak hilang saat refresh/tab baru, fallback ke sessionStorage
           const raw = window.localStorage.getItem(OWNER_SESSION_KEY) || window.sessionStorage.getItem(OWNER_SESSION_KEY);
           if (!raw) {
             updateOwnerUI();
@@ -2423,21 +2487,11 @@
 
         if (isNightMode) {
           scene.background.setHex(0x172236);
-          if (floorMesh && floorMesh.material) {
-            floorMesh.material.color.setHex(0x28364d);
-          }
-          if (tileFloorMesh && tileFloorMesh.material) {
-            tileFloorMesh.material.color.setHex(0xcbd5e1);
-          }
-          if (sidewalkMesh && sidewalkMesh.material) {
-            sidewalkMesh.material.color.setHex(0x64748b);
-          }
-          if (curbMesh && curbMesh.material) {
-            curbMesh.material.color.setHex(0x475569);
-          }
-          if (roadMesh && roadMesh.material) {
-            roadMesh.material.color.setHex(0x090d16);
-          }
+          if (floorMesh && floorMesh.material) floorMesh.material.color.setHex(0x28364d);
+          if (tileFloorMesh && tileFloorMesh.material) tileFloorMesh.material.color.setHex(0xcbd5e1);
+          if (sidewalkMesh && sidewalkMesh.material) sidewalkMesh.material.color.setHex(0x64748b);
+          if (curbMesh && curbMesh.material) curbMesh.material.color.setHex(0x475569);
+          if (roadMesh && roadMesh.material) roadMesh.material.color.setHex(0x090d16);
           roadDashedLines.forEach((dash) => {
             if (dash && dash.material) dash.material.color.setHex(0xeab308);
           });
@@ -2445,9 +2499,7 @@
             if (edge && edge.material) edge.material.color.setHex(0xe2e8f0);
           });
           gateWallPanels.forEach((wall) => {
-            if (wall && wall.material) {
-              wall.material.color.setHex(0x475569);
-            }
+            if (wall && wall.material) wall.material.color.setHex(0x475569);
           });
           if (hemiLight) {
             hemiLight.color.setHex(0x5b6f8d);
@@ -2464,21 +2516,11 @@
           }
         } else {
           scene.background.setHex(0xffffff);
-          if (floorMesh && floorMesh.material) {
-            floorMesh.material.color.setHex(0xffffff);
-          }
-          if (tileFloorMesh && tileFloorMesh.material) {
-            tileFloorMesh.material.color.setHex(0xffffff);
-          }
-          if (sidewalkMesh && sidewalkMesh.material) {
-            sidewalkMesh.material.color.setHex(0xe2e8f0);
-          }
-          if (curbMesh && curbMesh.material) {
-            curbMesh.material.color.setHex(0x94a3b8);
-          }
-          if (roadMesh && roadMesh.material) {
-            roadMesh.material.color.setHex(0x111827);
-          }
+          if (floorMesh && floorMesh.material) floorMesh.material.color.setHex(0xffffff);
+          if (tileFloorMesh && tileFloorMesh.material) tileFloorMesh.material.color.setHex(0xffffff);
+          if (sidewalkMesh && sidewalkMesh.material) sidewalkMesh.material.color.setHex(0xe2e8f0);
+          if (curbMesh && curbMesh.material) curbMesh.material.color.setHex(0x94a3b8);
+          if (roadMesh && roadMesh.material) roadMesh.material.color.setHex(0x111827);
           roadDashedLines.forEach((dash) => {
             if (dash && dash.material) dash.material.color.setHex(0xfacc15);
           });
@@ -2486,9 +2528,7 @@
             if (edge && edge.material) edge.material.color.setHex(0xf8fafc);
           });
           gateWallPanels.forEach((wall) => {
-            if (wall && wall.material) {
-              wall.material.color.setHex(0x94a3b8);
-            }
+            if (wall && wall.material) wall.material.color.setHex(0x94a3b8);
           });
           if (hemiLight) {
             hemiLight.color.setHex(0xffedd5);
@@ -2912,7 +2952,6 @@
         if (!deskGroup) return;
 
         clockGroup = new THREE.Group();
-        // Posisikan di dalam area toko (Y: 1.56, Z: -0.34) agar tertutup rapat oleh folding gate (tinggi 2.18, Z: 0.62) saat tutup
         clockGroup.position.set(0.68, 1.56, -0.34);
 
         const radius = 0.25;
@@ -3065,18 +3104,32 @@
       function bindEvents() {
         window.addEventListener('resize', fitCameraToViewport);
 
+        const gateDock = document.getElementById('gateDock');
+        const gateNavToggle = document.getElementById('gateNavToggle');
         const gateOpenBtn = document.getElementById('gateOpenBtn');
         const gateCloseBtn = document.getElementById('gateCloseBtn');
         const gateSlider = document.getElementById('gateSlider');
 
         const ensureOwnerForGate = () => {
           if (!ownerSession) {
-            setOwnerStatus('error', 'Hanya Owner yang dapat membuka atau menutup Folding Gate.');
+            openModal();
+            setOwnerStatus('error', 'Login sebagai Owner untuk mengontrol Folding Gate.');
             return false;
           }
           return true;
         };
 
+        if (gateDock) {
+          gateDock.addEventListener('pointerdown', (e) => e.stopPropagation());
+          gateDock.addEventListener('click', (e) => e.stopPropagation());
+        }
+        if (gateNavToggle) {
+          gateNavToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!ensureOwnerForGate()) return;
+            setGateControlsExpanded(!gateControlsExpanded);
+          });
+        }
         if (gateOpenBtn) {
           gateOpenBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -3101,10 +3154,7 @@
             const val = parseFloat(e.target.value) / 100;
             gateTargetRatio = val;
             gateVelocity = 0;
-            const label = document.getElementById('gatePercentLabel');
-            if (label) label.textContent = Math.round(val * 100) + '%';
-            if (gateOpenBtn) gateOpenBtn.classList.toggle('active', val <= 0.05);
-            if (gateCloseBtn) gateCloseBtn.classList.toggle('active', val >= 0.95);
+            syncGateControlsUI(val);
             updateHangingTagStatus(false);
             saveSceneState();
             if (isStoreClosedByGate()) {
@@ -3403,6 +3453,10 @@
           pointerDownPos.y = e.clientY;
           monitorDragMoved = false;
 
+          if (gateControlsExpanded && gateDock && !gateDock.contains(e.target)) {
+            setGateControlsExpanded(false);
+          }
+
           if (e.target === renderer.domElement && !isZoomedToMonitor && raycastGateHandle(e.clientX, e.clientY)) {
             if (!ownerSession) {
               isDraggingX = true;
@@ -3548,6 +3602,8 @@
           if (e.key === 'Escape') {
             if (ownerModal && ownerModal.classList.contains('open')) {
               closeModal();
+            } else if (gateControlsExpanded) {
+              setGateControlsExpanded(false);
             } else if (focusedProductMesh || isZoomedToMonitor) {
               clearProductFocus();
             }
