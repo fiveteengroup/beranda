@@ -15,22 +15,22 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-28T08:12:07.770Z"
+    "updatedAt": "2026-12-28T08:13:07.990Z"
   },
   "products": [
     {
-      "id": "rack_1_1798445524917",
-      "title": "IndoBeat Jungle Dutch",
+      "id": "rack_1_1798445562442",
+      "title": "IndoBeat HipDut",
       "category": "RAK 1",
       "size": "10 pcs",
       "article": "arisplrfifteen -",
       "rackIndex": 0,
       "shelfIndex": 3,
-      "colIndex": 1,
+      "colIndex": 2,
       "depthCount": 10,
       "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1q4tWEEQP7sKDcUJDEOHWq4V9BTsvzStN",
-      "downloadUrl": "https://drive.google.com/drive/search?q=IndoBeat%20Jungle%20Dutch",
+      "coverArt": "https://lh3.googleusercontent.com/d/1_-oaCbLkeGC_IAwfGjFpLPg82UVLkwnM",
+      "downloadUrl": "https://drive.google.com/drive/search?q=IndoBeat%20HipDut",
       "isRackProduct": true
     },
     {
