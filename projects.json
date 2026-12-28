@@ -15,11 +15,11 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-28T08:54:39.167Z"
+    "updatedAt": "2026-12-28T08:59:39.848Z"
   },
   "products": [
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798446711989",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798446711989",
       "title": "Indobeat HipDut",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -34,7 +34,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798445719029",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_1798445719029",
       "title": "Indobeat Jungle Dutch",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -49,7 +49,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_1798438764028",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_1798438764028",
       "title": "Indobeat Breakbeat",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -64,7 +64,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_1798447913962",
+      "id": "rack_1_rack_1_1798447913962",
       "title": "Indobeat ENAFF",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -79,7 +79,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_1798448041290",
+      "id": "rack_1_rack_1_1798448041290",
       "title": "Indobeat Lambada",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -91,6 +91,36 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1kHMmPjodYtsod6ILNNPpsvtjLhxvruHd",
       "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Lambada",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798448320362",
+      "title": "Indobeat PLAT KT",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "arisplrfifteen -",
+      "rackIndex": 0,
+      "shelfIndex": 2,
+      "colIndex": 1,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1vCpHWqKDfm_gAnvo_Pp5Sq1bM0dcL2Ly",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798448350125",
+      "title": "Indobeat BBHC",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "arisplrfifteen -",
+      "rackIndex": 0,
+      "shelfIndex": 2,
+      "colIndex": 2,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1qWoOij0QMVrLNbPKtqfRSXKxQN6p1pjK",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20BBHC",
       "isRackProduct": true
     }
   ]
