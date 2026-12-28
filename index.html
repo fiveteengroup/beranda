@@ -1577,6 +1577,16 @@
       white-space: nowrap;
       text-decoration: none;
     }
+    .focus-popup-btn.primary-view {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #0f172a;
+    }
+    body.night-mode .focus-popup-btn.primary-view {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
     .focus-popup-close {
       width: 26px;
       height: 26px;
@@ -1601,6 +1611,159 @@
       color: #fbbf24;
       border-color: rgba(251, 191, 36, 0.35);
     }
+
+    /* Letterbox Pop-up Modal for Product Detail + Article Description */
+    .letterbox-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      touch-action: pan-y;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: opacity 0.24s ease;
+    }
+    .letterbox-backdrop.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .letterbox-bar {
+      height: 52px;
+      flex-shrink: 0;
+      background: #020617;
+      border-top: 1px solid rgba(251, 191, 36, 0.22);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      color: #f8fafc;
+      transform: scaleY(0.2);
+      transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.3, 1);
+    }
+    .letterbox-backdrop.open .letterbox-bar {
+      transform: scaleY(1);
+    }
+    .letterbox-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fbbf24;
+    }
+    .letterbox-close-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .letterbox-close-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .letterbox-frame {
+      flex: 1;
+      max-height: calc(100% - 104px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+      padding: 18px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .letterbox-hero {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .letterbox-hero img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .letterbox-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .letterbox-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .letterbox-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #f8fafc;
+      letter-spacing: -0.015em;
+    }
+    .letterbox-article {
+      font-size: 13px;
+      line-height: 1.68;
+      color: #cbd5e1;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      white-space: pre-line;
+    }
+    .letterbox-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .letterbox-ext-link {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
   </style>
 </head>
 <body class="night-mode">
@@ -1618,8 +1781,36 @@
         <span id="focusedProductSub" class="focus-popup-sub">Etalase 3D</span>
       </div>
       <div class="focus-popup-actions">
+        <button type="button" id="focusedProductViewBtn" class="focus-popup-btn primary-view">Lihat</button>
         <a id="focusedProductLink" class="focus-popup-btn" href="https://drive.google.com" target="_blank" rel="noopener noreferrer">Buka</a>
         <button type="button" id="focusedPopupClose" class="focus-popup-close" aria-label="Tutup Pop-up">&times;</button>
+      </div>
+    </div>
+
+    <!-- Letterbox Pop-up for Detailed Product Image, Title & Article Description -->
+    <div id="productLetterboxModal" class="letterbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="letterboxTitle">
+      <div class="letterbox-bar">
+        <span class="letterbox-tag">Letterbox • Detail Produk</span>
+        <button type="button" id="letterboxCloseTopBtn" class="letterbox-close-btn">&times; Tutup</button>
+      </div>
+      <div class="letterbox-frame">
+        <div class="letterbox-hero">
+          <img id="letterboxImage" alt="Gambar Detail Produk" />
+        </div>
+        <div class="letterbox-meta-row">
+          <span id="letterboxRackBadge" class="letterbox-badge">Rak 1 • T3 • K1</span>
+          <span id="letterboxStockBadge" class="letterbox-badge" style="background:rgba(16,185,129,0.16);color:#34d399;border-color:rgba(16,185,129,0.35);">10 pcs</span>
+        </div>
+        <h3 id="letterboxTitle" class="letterbox-title">Judul Produk</h3>
+        <div id="letterboxArticle" class="letterbox-article">Deskripsi artikel produk.</div>
+        <div class="letterbox-actions">
+          <a id="letterboxDriveLink" class="letterbox-ext-link" href="https://drive.google.com" target="_blank" rel="noopener noreferrer">Buka Dokumen / Drive</a>
+          <button type="button" id="letterboxBackBtn" class="btn-secondary">Kembali</button>
+        </div>
+      </div>
+      <div class="letterbox-bar">
+        <span id="letterboxFooterCaption" class="letterbox-tag" style="color:#94a3b8;letter-spacing:0.08em;">Fiveteen Group Catalog</span>
+        <span class="letterbox-tag" style="color:#34d399;">9:16 Stage</span>
       </div>
     </div>
 
@@ -1840,6 +2031,17 @@
                 <label for="prodDepthCountInput" class="field-label">Ke Belakang (1–10)</label>
                 <input id="prodDepthCountInput" type="number" min="1" max="10" value="10" class="field-input" />
               </div>
+            </div>
+
+            <div class="field-group">
+              <label for="prodArticleInput" class="field-label">Deskripsi Artikel (Opsional)</label>
+              <textarea
+                id="prodArticleInput"
+                class="field-input"
+                rows="2"
+                style="min-height:60px;resize:vertical;"
+                placeholder="Ringkasan artikel, spesifikasi, atau catatan produk..."
+              ></textarea>
             </div>
 
             <div class="product-grid-3">
@@ -2500,6 +2702,7 @@
       const pointerNdc = new THREE.Vector2();
       let pointerDownPos = { x: 0, y: 0 };
       let focusedProductMesh = null;
+      let focusedProductItem = null;
       let isZoomedToMonitor = false;
       const currentCamPos = new THREE.Vector3(0, 1.78, 7.25);
       const currentLookAt = new THREE.Vector3(0, 0.94, 0);
@@ -2624,19 +2827,89 @@
         return list;
       }
 
+      function buildDefaultProductArticle(item, rackIndex) {
+        const name = (item && item.name) || 'Produk Rak ' + (rackIndex + 1);
+        const shelfLabel = 'T' + (((item && item.shelfIndex) || 0) + 1);
+        const colLabel = 'K' + (((item && item.colIndex) || 0) + 1);
+        const pcs = (item && item.depthCount) || 10;
+        return (
+          name + ' merupakan item kurasi pada Rak ' + (rackIndex + 1) + ' (' + shelfLabel + ' • ' + colLabel + ') dengan kapasitas display ' + pcs + ' unit.\n\n' +
+          'Dirancang untuk katalog visual Fiveteen Group, tampilan ini memadukan presentasi sampul beresolusi tinggi dengan akses cepat ke berkas referensi dan dokumentasi produk.'
+        );
+      }
+
+      function openProductLetterbox(item, rackIndex) {
+        const modal = document.getElementById('productLetterboxModal');
+        if (!modal) return;
+        const rIdx = typeof rackIndex === 'number' ? rackIndex : ((item && typeof item.rackIndex === 'number') ? item.rackIndex : 0);
+        const title = (item && item.name) || 'Produk Rak ' + (rIdx + 1);
+        const imgUrl = normalizeDirectImageUrl((item && (item.imageUrl || item.dataUrl)) || '');
+        const shelfLabel = 'T' + (((item && item.shelfIndex) || 0) + 1);
+        const colLabel = 'K' + (((item && item.colIndex) || 0) + 1);
+        const pcs = (item && item.depthCount) || 10;
+        const articleText = (item && item.article && String(item.article).trim())
+          ? String(item.article).trim()
+          : buildDefaultProductArticle(item, rIdx);
+
+        const imgEl = document.getElementById('letterboxImage');
+        const rackBadge = document.getElementById('letterboxRackBadge');
+        const stockBadge = document.getElementById('letterboxStockBadge');
+        const titleEl = document.getElementById('letterboxTitle');
+        const articleEl = document.getElementById('letterboxArticle');
+        const driveLink = document.getElementById('letterboxDriveLink');
+        const footerCap = document.getElementById('letterboxFooterCaption');
+
+        if (imgEl) {
+          if (imgUrl) {
+            imgEl.src = imgUrl;
+            imgEl.style.display = 'block';
+          } else {
+            imgEl.removeAttribute('src');
+            imgEl.style.display = 'none';
+          }
+        }
+        if (rackBadge) rackBadge.textContent = 'Rak ' + (rIdx + 1) + ' • ' + shelfLabel + ' • ' + colLabel;
+        if (stockBadge) stockBadge.textContent = pcs + ' pcs';
+        if (titleEl) titleEl.textContent = title;
+        if (articleEl) articleEl.textContent = articleText;
+        if (driveLink) driveLink.href = 'https://drive.google.com/drive/search?q=' + encodeURIComponent(title);
+        if (footerCap) footerCap.textContent = 'Rak ' + (rIdx + 1) + ' • ' + title;
+
+        modal.classList.add('open');
+      }
+
+      function closeProductLetterbox() {
+        const modal = document.getElementById('productLetterboxModal');
+        if (modal) modal.classList.remove('open');
+      }
+
       function focusOnProduct(mesh) {
         if (!mesh || isStoreClosedByGate()) return;
         isZoomedToMonitor = false;
         focusedProductMesh = mesh;
         const meta = mesh.userData || {};
-        const label = meta.name || 'Produk Rak';
-        const rackLabel = typeof meta.rackIndex === 'number' ? 'Rak ' + (meta.rackIndex + 1) : 'Etalase 3D';
+        const rackIdx = typeof meta.rackIndex === 'number' ? meta.rackIndex : 0;
+        const itemRef = meta.productItem || (racksProducts[rackIdx] && racksProducts[rackIdx].find((p) => p.id === meta.productId)) || {
+          id: meta.productId,
+          name: meta.name || 'Produk Rak ' + (rackIdx + 1),
+          imageUrl: meta.imageUrl || '',
+          shelfIndex: meta.shelfIndex || 0,
+          colIndex: meta.colIndex || 0,
+          depthCount: meta.depthCount || 10,
+          article: meta.article || ''
+        };
+        focusedProductItem = itemRef;
+
+        const label = itemRef.name || meta.name || 'Produk Rak';
+        const rackLabel = 'Rak ' + (rackIdx + 1);
         const bar = document.getElementById('productFocusBar');
         const nameEl = document.getElementById('focusedProductName');
         const subEl = document.getElementById('focusedProductSub');
+        const viewBtn = document.getElementById('focusedProductViewBtn');
         const linkEl = document.getElementById('focusedProductLink');
         if (nameEl) nameEl.textContent = label;
-        if (subEl) subEl.textContent = rackLabel + ' • Detail Produk';
+        if (subEl) subEl.textContent = rackLabel + ' • Zoom Aktif';
+        if (viewBtn) viewBtn.style.display = 'inline-flex';
         if (linkEl) {
           linkEl.href = 'https://drive.google.com/drive/search?q=' + encodeURIComponent(label);
           linkEl.textContent = 'Drive';
@@ -2805,6 +3078,14 @@
             urlEdit.value = normalizeDirectImageUrl(item.imageUrl || item.dataUrl || '');
             urlEdit.placeholder = 'https://lh3.googleusercontent.com/d/FILE_ID';
 
+            const articleEdit = document.createElement('textarea');
+            articleEdit.className = 'field-input';
+            articleEdit.rows = 3;
+            articleEdit.style.minHeight = '70px';
+            articleEdit.style.resize = 'vertical';
+            articleEdit.value = item.article || '';
+            articleEdit.placeholder = 'Deskripsi artikel produk...';
+
             const saveRow = document.createElement('div');
             saveRow.className = 'modal-actions';
             const saveEditBtn = document.createElement('button');
@@ -2821,6 +3102,7 @@
               const nextShelf = THREE.MathUtils.clamp(parseInt(shelfEdit.value, 10) || 0, 0, 3);
               const nextCol = THREE.MathUtils.clamp(parseInt(colEdit.value, 10) || 0, 0, 3);
               const nextDepth = THREE.MathUtils.clamp(parseInt(depthEdit.value, 10) || 10, 1, 10);
+              const nextArticle = articleEdit.value.trim();
 
               const currentItems = racksProducts[activeRackIndex] || [];
               currentItems[idx] = {
@@ -2828,6 +3110,7 @@
                 name: nextName,
                 imageUrl: nextUrl,
                 dataUrl: nextUrl,
+                article: nextArticle,
                 shelfIndex: nextShelf,
                 colIndex: nextCol,
                 depthCount: nextDepth
@@ -2847,6 +3130,7 @@
             drawer.appendChild(nameEdit);
             drawer.appendChild(gridRow);
             drawer.appendChild(urlEdit);
+            drawer.appendChild(articleEdit);
             drawer.appendChild(saveRow);
             listEl.appendChild(drawer);
           }
@@ -2914,7 +3198,14 @@
             plane.userData = {
               isProductMesh: true,
               rackIndex: rackIndex,
-              name: item.name || 'Produk Rak ' + (rackIndex + 1)
+              productId: item.id,
+              productItem: item,
+              name: item.name || 'Produk Rak ' + (rackIndex + 1),
+              imageUrl: imgSrc,
+              article: item.article || '',
+              shelfIndex: sIdx,
+              colIndex: cIdx,
+              depthCount: depthCount
             };
             prodGroup.add(plane);
           }
@@ -3146,15 +3437,18 @@
       function zoomToMonitor() {
         if (isStoreClosedByGate()) return;
         focusedProductMesh = null;
+        focusedProductItem = null;
         isZoomedToMonitor = true;
         targetGroupX = 0;
         saveSceneState();
         const bar = document.getElementById('productFocusBar');
         const nameEl = document.getElementById('focusedProductName');
         const subEl = document.getElementById('focusedProductSub');
+        const viewBtn = document.getElementById('focusedProductViewBtn');
         const linkEl = document.getElementById('focusedProductLink');
         if (nameEl) nameEl.textContent = 'Monitor Tentang Website';
         if (subEl) subEl.textContent = 'Klik tautan atau geser layar';
+        if (viewBtn) viewBtn.style.display = 'none';
         if (linkEl) {
           linkEl.href = (ghSyncConfig && ghSyncConfig.repo) ? 'https://github.com/' + ghSyncConfig.repo : 'https://github.com';
           linkEl.textContent = 'GitHub';
@@ -3166,8 +3460,10 @@
 
       function clearProductFocus() {
         focusedProductMesh = null;
+        focusedProductItem = null;
         isZoomedToMonitor = false;
         isDraggingMonitorScreen = false;
+        closeProductLetterbox();
         const bar = document.getElementById('productFocusBar');
         if (bar) bar.classList.remove('visible');
         setTopBackButtonVisible(false);
@@ -3333,6 +3629,7 @@
               title: item.name || 'Produk Rak ' + (r + 1),
               category: 'RAK ' + (r + 1),
               size: (item.depthCount || 10) + ' pcs',
+              article: item.article || '',
               rackIndex: r,
               shelfIndex: item.shelfIndex || 0,
               colIndex: item.colIndex || 0,
@@ -3436,6 +3733,7 @@
           nextRacks[rIdx].push({
             id: entry.id || Date.now() + idx,
             name: entry.title || entry.name || 'Produk #' + (idx + 1),
+            article: entry.article || entry.description || '',
             imageUrl: url,
             dataUrl: url,
             aspect: typeof entry.aspect === 'number' && entry.aspect > 0 ? entry.aspect : 0.75,
@@ -4779,6 +5077,7 @@
             }
 
             const nameInput = document.getElementById('prodNameInput');
+            const articleInput = document.getElementById('prodArticleInput');
             const shelfSelect = document.getElementById('prodShelfSelect');
             const colSelect = document.getElementById('prodColSelect');
             const depthInput = document.getElementById('prodDepthCountInput');
@@ -4786,6 +5085,7 @@
             const targetRack = activeRackIndex;
             const rackItems = racksProducts[targetRack] || [];
             const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'Produk #' + (rackItems.length + 1);
+            const article = articleInput ? articleInput.value.trim() : '';
             const shelfIndex = shelfSelect ? parseInt(shelfSelect.value, 10) : 2;
             const colIndex = colSelect ? parseInt(colSelect.value, 10) : 0;
             const depthCount = depthInput ? Math.min(10, Math.max(1, parseInt(depthInput.value, 10) || 10)) : 10;
@@ -4794,6 +5094,7 @@
             const entry = {
               id: Date.now(),
               name: name,
+              article: article,
               imageUrl: imgUrl,
               dataUrl: imgUrl,
               aspect: 0.78,
@@ -4814,6 +5115,7 @@
             scheduleRealtimePublish();
 
             if (nameInput) nameInput.value = '';
+            if (articleInput) articleInput.value = '';
             if (prodImgUrlInput) prodImgUrlInput.value = '';
             setOwnerStatus('success', '"' + name + '" disimpan ke Rak ' + (targetRack + 1) + ' & disinkronkan.');
           });
@@ -4830,12 +5132,9 @@
           nightBtn.addEventListener('pointerdown', stopToggleDrag);
           nightBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            e.preventDefault();
-            isDraggingX = false;
-            isDraggingMonitorScreen = false;
-            isDraggingGateHandle = false;
             isNightMode = !isNightMode;
-            autoClockTheme = (isNightMode === isClockNightTime(new Date()));
+            autoClockTheme = false;
+            lastAutoClockNightState = isClockNightTime(new Date());
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
             applyLightingMode();
@@ -4844,188 +5143,180 @@
           });
         }
 
-        document.querySelectorAll('.lamp-toggle').forEach((btn) => {
+        const resetZoomBtn = document.getElementById('resetZoomBtn');
+        if (resetZoomBtn) resetZoomBtn.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
+
+        const focusedProductViewBtn = document.getElementById('focusedProductViewBtn');
+        if (focusedProductViewBtn) {
+          focusedProductViewBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const rIdx = focusedProductMesh && focusedProductMesh.userData
+              ? focusedProductMesh.userData.rackIndex
+              : activeRackIndex;
+            openProductLetterbox(focusedProductItem, rIdx);
+          });
+        }
+
+        const focusedPopupClose = document.getElementById('focusedPopupClose');
+        if (focusedPopupClose) focusedPopupClose.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
+
+        const letterboxModal = document.getElementById('productLetterboxModal');
+        const letterboxCloseTopBtn = document.getElementById('letterboxCloseTopBtn');
+        const letterboxBackBtn = document.getElementById('letterboxBackBtn');
+        if (letterboxCloseTopBtn) letterboxCloseTopBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProductLetterbox(); });
+        if (letterboxBackBtn) letterboxBackBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProductLetterbox(); });
+        if (letterboxModal) {
+          letterboxModal.addEventListener('pointerdown', (e) => e.stopPropagation());
+          letterboxModal.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (e.target === letterboxModal) closeProductLetterbox();
+          });
+        }
+
+        const lampToggles = document.querySelectorAll('.lamp-toggle');
+        lampToggles.forEach((btn) => {
           const key = btn.getAttribute('data-lamp');
-          if (key) lampButtons[key] = btn;
-          btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          lampButtons[key] = btn;
+          btn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            isDraggingX = false;
+            isDraggingMonitorScreen = false;
+            isDraggingGateHandle = false;
+          });
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (!key || !(key in lampStates)) return;
-            lampStates[key] = !lampStates[key];
-            const isOn = lampStates[key];
-            btn.setAttribute('aria-pressed', String(isOn));
+            const nextState = !lampStates[key];
+            lampStates[key] = nextState;
+            btn.setAttribute('aria-pressed', String(nextState));
             const bulbEntry = lampBulbs[key];
-            if (bulbEntry && bulbEntry.mesh) bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
-            if (lampBeams[key]) lampBeams[key].visible = isOn;
-            if (lampGlowSprites[key]) lampGlowSprites[key].visible = isOn;
+            if (bulbEntry && bulbEntry.mesh) bulbEntry.mesh.material = nextState ? bulbEntry.onMat : bulbEntry.offMat;
+            if (lampBeams[key]) lampBeams[key].visible = nextState;
+            if (lampGlowSprites[key]) lampGlowSprites[key].visible = nextState;
             saveSceneState();
-            scheduleRealtimePublish();
           });
         });
 
-        const updateParallax = (clientX, clientY) => {
-          const rect = stageEl ? stageEl.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-          const nx = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-          const ny = ((clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
-          targetParallaxX = nx * 0.05;
-          targetParallaxY = -ny * 0.03;
-        };
-
-        window.addEventListener('pointerdown', (e) => {
-          lastPointerX = e.clientX;
-          pointerDownPos.x = e.clientX;
-          pointerDownPos.y = e.clientY;
+        const canvas = renderer.domElement;
+        canvas.addEventListener('pointerdown', (e) => {
+          pointerDownPos = { x: e.clientX, y: e.clientY };
           monitorDragMoved = false;
+          if (gateControlsExpanded) setGateControlsExpanded(false);
+          if (logoControlsExpanded) setLogoControlsExpanded(false);
 
-          if (gateControlsExpanded && gateDock && !gateDock.contains(e.target)) setGateControlsExpanded(false);
-          if (logoControlsExpanded && logoDock && !logoDock.contains(e.target)) setLogoControlsExpanded(false);
-
-          if (e.target === renderer.domElement && !isZoomedToMonitor && raycastGateHandle(e.clientX, e.clientY)) {
-            if (!ownerSession) { isDraggingX = true; return; }
-            isDraggingGateHandle = true;
-            gateDragStartClientX = e.clientX;
-            gateDragStartRatio = gateTargetRatio;
-            gateVelocity = 0;
-            renderer.domElement.style.cursor = 'ew-resize';
-            return;
-          }
-
-          if (!isStoreClosedByGate() && isZoomedToMonitor && e.target === renderer.domElement) {
-            const hit = raycastMonitorScreen(e.clientX, e.clientY);
-            if (hit && hit.uv) {
+          if (isZoomedToMonitor) {
+            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (monHit && monHit.uv) {
               isDraggingMonitorScreen = true;
-              monitorDragStartU = hit.uv.x;
+              monitorDragStartU = monHit.uv.x;
               monitorDragStartScrollX = monitorScrollX;
+              canvas.style.cursor = 'grabbing';
               return;
             }
           }
 
-          isDraggingX = true;
-        }, { passive: true });
-
-        window.addEventListener('pointermove', (e) => {
-          updateParallax(e.clientX, e.clientY);
-
-          if (isDraggingGateHandle) {
-            const dx = e.clientX - gateDragStartClientX;
-            const stageW = stageEl ? stageEl.getBoundingClientRect().width : 420;
-            setGateTarget(gateDragStartRatio + dx / Math.max(stageW * 0.45, 140));
+          if (ownerSession && raycastGateHandle(e.clientX, e.clientY)) {
+            isDraggingGateHandle = true;
+            gateDragStartClientX = e.clientX;
+            gateDragStartRatio = gateTargetRatio;
+            canvas.style.cursor = 'ew-resize';
             return;
           }
 
-          if (isDraggingMonitorScreen && !isStoreClosedByGate()) {
-            const hit = raycastMonitorScreen(e.clientX, e.clientY);
-            if (hit && hit.uv) {
-              const deltaU = hit.uv.x - monitorDragStartU;
-              if (Math.abs(e.clientX - pointerDownPos.x) > 5) monitorDragMoved = true;
-              monitorScrollX = THREE.MathUtils.clamp(monitorDragStartScrollX - deltaU * 1450, 0, monitorMaxScrollX);
+          isDraggingX = true;
+          lastPointerX = e.clientX;
+          canvas.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          const rect = stageEl.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          const ny = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+          targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
+          targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
+
+          if (isDraggingMonitorScreen) {
+            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (monHit && monHit.uv) {
+              const deltaU = monHit.uv.x - monitorDragStartU;
+              if (Math.abs(deltaU * 600) > 6) monitorDragMoved = true;
+              monitorScrollX = THREE.MathUtils.clamp(monitorDragStartScrollX - deltaU * 1400, 0, monitorMaxScrollX);
               redrawMonitorScreen();
             }
             return;
           }
 
-          if (!isDraggingX && camera && renderer && renderer.domElement) {
+          if (isDraggingGateHandle) {
+            const dx = e.clientX - gateDragStartClientX;
+            const deltaRatio = dx / Math.max(rect.width * 0.42, 120);
+            gateTargetRatio = THREE.MathUtils.clamp(gateDragStartRatio + deltaRatio, 0, 1);
+            gateVelocity = 0;
+            syncGateControlsUI(gateTargetRatio);
+            updateHangingTagStatus(false);
+            if (isStoreClosedByGate()) clearProductFocus();
+            return;
+          }
+
+          if (!isDraggingX) {
             const nowMs = performance.now();
-            if (nowMs - lastHoverCheckTime < 75) return;
-            lastHoverCheckTime = nowMs;
-            if (isStoreClosedByGate()) {
-              renderer.domElement.style.cursor = (ownerSession && raycastGateHandle(e.clientX, e.clientY)) ? 'ew-resize' : 'grab';
-              return;
+            if (nowMs - lastHoverCheckTime >= 80 && !isStoreClosedByGate()) {
+              lastHoverCheckTime = nowMs;
+              const targets = getAllProductMeshes();
+              let hovering = false;
+              if (targets.length > 0) {
+                const cRect = canvas.getBoundingClientRect();
+                pointerNdc.x = ((e.clientX - cRect.left) / Math.max(cRect.width, 1)) * 2 - 1;
+                pointerNdc.y = -((e.clientY - cRect.top) / Math.max(cRect.height, 1)) * 2 + 1;
+                raycaster.setFromCamera(pointerNdc, camera);
+                const hits = raycaster.intersectObjects(targets, false);
+                hovering = hits && hits.length > 0;
+              }
+              canvas.style.cursor = hovering ? 'pointer' : 'grab';
             }
-            if (!isZoomedToMonitor && ownerSession && raycastGateHandle(e.clientX, e.clientY)) {
-              renderer.domElement.style.cursor = 'ew-resize';
-              return;
-            }
-            if (raycastMonitorScreen(e.clientX, e.clientY)) {
-              renderer.domElement.style.cursor = 'pointer';
-              return;
-            }
-            const targets = getAllProductMeshes();
-            if (targets.length > 0) {
-              const rect = renderer.domElement.getBoundingClientRect();
-              pointerNdc.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-              pointerNdc.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-              raycaster.setFromCamera(pointerNdc, camera);
-              const hits = raycaster.intersectObjects(targets, false);
-              renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
-            }
+            return;
           }
 
-          if (!isDraggingX) return;
-          const deltaX = e.clientX - lastPointerX;
+          const dx = e.clientX - lastPointerX;
           lastPointerX = e.clientX;
-          targetGroupX = THREE.MathUtils.clamp(targetGroupX + deltaX * 0.0095, minGroupX, maxGroupX);
-        }, { passive: true });
+          const sensitivity = 0.0062;
+          targetGroupX = THREE.MathUtils.clamp(targetGroupX + dx * sensitivity, minGroupX, maxGroupX);
+          if (Math.abs(e.clientX - pointerDownPos.x) > 8 && (focusedProductMesh || isZoomedToMonitor)) {
+            clearProductFocus();
+          }
+        });
 
-        window.addEventListener('wheel', (e) => {
-          if (!isZoomedToMonitor || isStoreClosedByGate()) return;
-          monitorScrollX = THREE.MathUtils.clamp(monitorScrollX + (e.deltaY || e.deltaX) * 0.65, 0, monitorMaxScrollX);
-          redrawMonitorScreen();
-          saveSceneState();
-        }, { passive: true });
-
-        const stopDrag = (e) => {
-          const wasGateDrag = isDraggingGateHandle;
+        const endDrag = (e) => {
           const wasMonitorDrag = isDraggingMonitorScreen;
-          const wasSceneDrag = isDraggingX;
-
-          if (!wasGateDrag && (wasSceneDrag || wasMonitorDrag) && e && typeof e.clientX === 'number') {
-            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-            if (dist < 7 && renderer && e.target === renderer.domElement) handleSceneTap(e.clientX, e.clientY);
-          }
-          if (wasGateDrag || wasMonitorDrag || wasSceneDrag) {
-            saveSceneState();
-            if (wasGateDrag) scheduleRealtimePublish();
-          }
-
+          const wasGateDrag = isDraggingGateHandle;
+          const wasDragging = isDraggingX;
           isDraggingX = false;
           isDraggingMonitorScreen = false;
           isDraggingGateHandle = false;
-          if (renderer && renderer.domElement) renderer.domElement.style.cursor = 'grab';
+          canvas.style.cursor = 'grab';
+
+          if (wasGateDrag) {
+            saveSceneState();
+            scheduleRealtimePublish();
+          }
+          if (wasMonitorDrag) saveSceneState();
+          if (wasDragging) saveSceneState();
+
+          if ((wasDragging || wasMonitorDrag) && e && typeof e.clientX === 'number') {
+            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            if (dist < 7 && !monitorDragMoved) handleSceneTap(e.clientX, e.clientY);
+          }
         };
 
-        window.addEventListener('pointerup', stopDrag, { passive: true });
-        window.addEventListener('pointercancel', () => {
-          isDraggingX = false;
-          isDraggingMonitorScreen = false;
-          isDraggingGateHandle = false;
-          saveSceneState();
-        }, { passive: true });
-
-        window.addEventListener('dblclick', () => {
-          clearProductFocus();
-          targetGroupX = 0;
-          saveSceneState();
-        });
-
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-            if (ownerModal && ownerModal.classList.contains('open')) closeModal();
-            else if (gateControlsExpanded) setGateControlsExpanded(false);
-            else if (logoControlsExpanded) setLogoControlsExpanded(false);
-            else if (focusedProductMesh || isZoomedToMonitor) clearProductFocus();
-          }
-        });
-
-        const resetZoomBtn = document.getElementById('resetZoomBtn');
-        if (resetZoomBtn) {
-          resetZoomBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-          resetZoomBtn.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
-        }
-        const focusedPopupClose = document.getElementById('focusedPopupClose');
-        if (focusedPopupClose) {
-          focusedPopupClose.addEventListener('pointerdown', (e) => e.stopPropagation());
-          focusedPopupClose.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
-        }
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
       }
 
-      function updateLampTogglePositions() {
+      function updateLampSwitchPositions() {
         if (!camera || !stageEl) return;
-        camera.updateMatrixWorld();
         const rect = stageEl.getBoundingClientRect();
         const w = rect.width;
         const h = rect.height;
-        const sigParts = [isZoomedToMonitor ? 1 : 0, Math.round(currentGroupX * 100)];
+        const closedByGate = isStoreClosedByGate();
+        let sig = closedByGate ? '1|' : '0|';
 
         Object.keys(lampAnchors).forEach((key) => {
           const anchor = lampAnchors[key];
@@ -5033,155 +5324,99 @@
           if (!anchor || !btn) return;
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
-          const visible = !isZoomedToMonitor && projVec.z < 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
-          if (!visible) {
-            sigParts.push(key + ':0');
-            return;
-          }
-          const sx = Math.round((projVec.x * 0.5 + 0.5) * w);
-          const sy = Math.round((-projVec.y * 0.5 + 0.5) * h);
-          sigParts.push(key + ':1:' + sx + ':' + sy);
-        });
-
-        const nextSig = sigParts.join('|');
-        if (nextSig === lastLampProjSignature) return;
-        lastLampProjSignature = nextSig;
-
-        Object.keys(lampAnchors).forEach((key) => {
-          const anchor = lampAnchors[key];
-          const btn = lampButtons[key];
-          if (!anchor || !btn) return;
-          anchor.getWorldPosition(projVec);
-          projVec.project(camera);
-          const visible = !isZoomedToMonitor && projVec.z < 1 && projVec.x >= -1.08 && projVec.x <= 1.08;
-          if (!visible) {
-            btn.style.opacity = '0';
-            btn.style.pointerEvents = 'none';
-            return;
-          }
+          const visible = !closedByGate && projVec.z < 1 && projVec.x > -1.08 && projVec.x < 1.08;
           const sx = (projVec.x * 0.5 + 0.5) * w;
           const sy = (-projVec.y * 0.5 + 0.5) * h;
-          btn.style.opacity = '1';
-          btn.style.pointerEvents = 'auto';
-          btn.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) translate(-50%,-125%)';
+          const rx = Math.round(sx);
+          const ry = Math.round(sy);
+          sig += key + ':' + (visible ? 1 : 0) + ',' + rx + ',' + ry + ';';
+          if (sig === lastLampProjSignature) return;
+          btn.style.opacity = visible ? '1' : '0';
+          btn.style.pointerEvents = visible ? 'auto' : 'none';
+          btn.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-125%)';
         });
+        lastLampProjSignature = sig;
       }
 
-      function animate(time) {
+      function animate(nowMs) {
         animationFrameId = requestAnimationFrame(animate);
+        if (TARGET_FRAME_MS > 0 && nowMs - lastRenderTimeMs < TARGET_FRAME_MS) return;
+        lastRenderTimeMs = nowMs;
 
-        if (TARGET_FRAME_MS > 0 && time && (time - lastRenderTimeMs) < TARGET_FRAME_MS) {
-          return;
+        const gateDiff = gateTargetRatio - gateCurrentRatio;
+        if (Math.abs(gateDiff) > 0.0005 || Math.abs(gateVelocity) > 0.0005) {
+          gateVelocity = gateVelocity * 0.78 + gateDiff * 0.22;
+          gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity, 0, 1);
+          updateFoldingGateGeometry(gateCurrentRatio);
+          updateHangingTagStatus(false);
+        } else if (gateCurrentRatio !== gateTargetRatio) {
+          gateCurrentRatio = gateTargetRatio;
+          gateVelocity = 0;
+          updateFoldingGateGeometry(gateCurrentRatio);
+          updateHangingTagStatus(false);
         }
-        lastRenderTimeMs = time || 0;
 
-        currentGroupX += (targetGroupX - currentGroupX) * 0.14;
+        if (isDraggingX) currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, 0.35);
+        else currentGroupX += (targetGroupX - currentGroupX) * 0.12;
+
         if (deskGroup) deskGroup.position.x = currentGroupX;
         if (streetGroup) streetGroup.position.x = currentGroupX;
 
-        const diff = gateTargetRatio - gateCurrentRatio;
-        gateVelocity = (gateVelocity + diff * 0.14) * 0.78;
-        gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity, 0, 1);
-        if (Math.abs(diff) < 0.0005 && Math.abs(gateVelocity) < 0.0005) {
-          gateCurrentRatio = gateTargetRatio;
-          gateVelocity = 0;
-        }
-        updateFoldingGateGeometry(gateCurrentRatio);
-        updateHangingTagStatus(false);
+        const parallaxStrengthX = isZoomedToMonitor ? 0.03 : 0.22;
+        const parallaxStrengthY = isZoomedToMonitor ? 0.02 : 0.12;
+        currentParallaxX += (targetParallaxX - currentParallaxX) * 0.08;
+        currentParallaxY += (targetParallaxY - currentParallaxY) * 0.08;
 
-        if (hangingTagGroup) {
-          const swing = THREE.MathUtils.clamp(-gateVelocity * 2.6, -0.32, 0.32);
-          const idleSway = Math.sin((time || 0) * 0.0022) * 0.025;
-          hangingTagGroup.rotation.z = swing + idleSway;
-        }
-
-        if (isStoreClosedByGate() && (isZoomedToMonitor || focusedProductMesh)) clearProductFocus();
-
-        updateClockHands();
-
-        const t = time || 0;
-        const pulse = 0.75 + 0.25 * Math.sin(t * 0.004);
-
-        if (ledMesh && ledMesh.material) {
-          if (ownerSession) ledMesh.material.color.setRGB(0.06 * pulse, 0.82 * pulse, 0.52 * pulse);
-          else ledMesh.material.color.setRGB(0.96 * pulse, 0.62 * pulse, 0.04 * pulse);
-        }
-        if (deskLampLight) deskLampLight.intensity = lampStates.desk ? 2.8 + 0.12 * Math.sin(t * 0.0025) : 0;
-        if (lampBeams.desk) {
-          lampBeams.desk.visible = Boolean(lampStates.desk);
-          if (lampStates.desk) lampBeams.desk.material.opacity = 0.2 + 0.02 * Math.sin(t * 0.0025);
-        }
-        if (lampGlowSprites.desk) lampGlowSprites.desk.visible = Boolean(lampStates.desk);
-
-        for (let i = 0; i < rackLampLights.length; i++) {
-          const item = rackLampLights[i];
-          const isOn = lampStates[item.key] !== false;
-          item.light.intensity = isOn ? item.baseIntensity + 0.14 * Math.sin(t * 0.0025 + i * 0.9) : 0;
-          if (lampBeams[item.key]) {
-            lampBeams[item.key].visible = isOn;
-            if (isOn) lampBeams[item.key].material.opacity = 0.22 + 0.025 * Math.sin(t * 0.0025 + i * 0.9);
-          }
-          if (lampGlowSprites[item.key]) lampGlowSprites[item.key].visible = isOn;
-        }
-
-        for (let r = 0; r < rackProductMeshGroups.length; r++) {
-          const grp = rackProductMeshGroups[r];
-          const rackOn = lampStates['rack-' + r] !== false;
-          if (!grp) continue;
-          const targetEmissive = rackOn ? 0.06 : 0.0;
-          for (let m = 0; m < grp.children.length; m++) {
-            const mat = grp.children[m].material;
-            if (mat && typeof mat.emissiveIntensity === 'number') {
-              if (mat.emissive && rackOn) mat.emissive.setHex(0xffe8c2);
-              mat.emissiveIntensity += (targetEmissive - mat.emissiveIntensity) * 0.16;
-            }
-          }
-        }
-
-        currentParallaxX += (targetParallaxX - currentParallaxX) * 0.06;
-        currentParallaxY += (targetParallaxY - currentParallaxY) * 0.06;
-
-        if (!isStoreClosedByGate() && isZoomedToMonitor && screenMesh) {
+        if (isZoomedToMonitor && screenMesh) {
           screenMesh.getWorldPosition(tempWorldPos);
           screenMesh.getWorldQuaternion(tempWorldQuat);
           tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
           desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 1.44);
-          desiredCamPos.x += currentParallaxX * 0.2;
-          desiredCamPos.y += currentParallaxY * 0.2;
-        } else if (!isStoreClosedByGate() && focusedProductMesh && focusedProductMesh.parent) {
+          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.44);
+          desiredCamPos.x += currentParallaxX * parallaxStrengthX;
+          desiredCamPos.y += currentParallaxY * parallaxStrengthY;
+        } else if (focusedProductMesh) {
           focusedProductMesh.getWorldPosition(tempWorldPos);
+          focusedProductMesh.getWorldQuaternion(tempWorldQuat);
+          tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
           desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.set(tempWorldPos.x + currentParallaxX * 0.45, tempWorldPos.y + 0.04 + currentParallaxY * 0.45, tempWorldPos.z + 0.88);
+          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.92);
+          desiredCamPos.x += currentParallaxX * 0.05;
+          desiredCamPos.y += currentParallaxY * 0.04;
         } else {
+          desiredCamPos.set(baseCamPos.x + currentParallaxX * parallaxStrengthX, baseCamPos.y + currentParallaxY * parallaxStrengthY, baseCamPos.z);
           desiredLookAt.copy(baseLookAt);
-          desiredCamPos.set(baseCamPos.x + currentParallaxX, baseCamPos.y + currentParallaxY, baseCamPos.z);
         }
 
         currentCamPos.lerp(desiredCamPos, 0.11);
-        currentLookAt.lerp(desiredLookAt, 0.13);
-
+        currentLookAt.lerp(desiredLookAt, 0.11);
         camera.position.copy(currentCamPos);
         camera.lookAt(currentLookAt);
 
+        const isDeskLampOn = Boolean(lampStates.desk);
+        if (deskLampLight) {
+          const targetDeskIntensity = isDeskLampOn ? (isNightMode ? 8.6 : 4.2) : 0;
+          deskLampLight.intensity += (targetDeskIntensity - deskLampLight.intensity) * 0.16;
+        }
+        if (lampBeams.desk) lampBeams.desk.visible = isDeskLampOn;
+        if (lampGlowSprites.desk) lampGlowSprites.desk.visible = isDeskLampOn;
+
+        for (let i = 0; i < rackLampLights.length; i++) {
+          const entry = rackLampLights[i];
+          const isRackOn = Boolean(lampStates[entry.key]);
+          const targetRackIntensity = isRackOn ? (entry.baseIntensity * (isNightMode ? 1.55 : 0.85)) : 0;
+          entry.light.intensity += (targetRackIntensity - entry.light.intensity) * 0.16;
+          if (lampBeams[entry.key]) lampBeams[entry.key].visible = isRackOn;
+          if (lampGlowSprites[entry.key]) lampGlowSprites[entry.key].visible = isRackOn;
+        }
+
+        updateClockHands();
         renderer.render(scene, camera);
-        updateLampTogglePositions();
+        updateLampSwitchPositions();
       }
 
-      window.addEventListener('load', () => {
-        init();
-        animate(0);
-      });
-
-      window.addEventListener('beforeunload', () => {
-        saveSceneState();
-        if (realtimePollTimer) clearInterval(realtimePollTimer);
-        if (autoPushDebounceTimer) clearTimeout(autoPushDebounceTimer);
-        if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
-        if (screenTex) screenTex.dispose();
-        if (clockFaceTex) clockFaceTex.dispose();
-        if (hangingTagTex) hangingTagTex.dispose();
-      });
+      init();
+      animationFrameId = requestAnimationFrame(animate);
     })();
   </script>
 </body>
