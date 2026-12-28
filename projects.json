@@ -10,12 +10,12 @@
     },
     "gateTargetRatio": 0,
     "lampStates": {
-      "desk": true,
+      "desk": false,
       "rack-0": true,
       "rack-1": false,
       "rack-2": true
     },
-    "updatedAt": "2026-12-28T05:48:26.373Z"
+    "updatedAt": "2026-12-28T05:49:29.254Z"
   },
   "products": [
     {
