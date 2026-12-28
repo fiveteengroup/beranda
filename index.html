@@ -1589,9 +1589,9 @@
     .letterbox-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      background: rgba(248, 250, 252, 0.36);
+      backdrop-filter: blur(26px) saturate(155%) brightness(1.04);
+      -webkit-backdrop-filter: blur(26px) saturate(155%) brightness(1.04);
       display: none;
       flex-direction: column;
       z-index: 55;
@@ -1603,7 +1603,9 @@
       transition: opacity 0.22s ease;
     }
     body.night-mode .letterbox-backdrop {
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(9, 14, 26, 0.44);
+      backdrop-filter: blur(26px) saturate(145%) brightness(0.92);
+      -webkit-backdrop-filter: blur(26px) saturate(145%) brightness(0.92);
     }
     .letterbox-backdrop.open {
       display: flex;
@@ -5534,9 +5536,9 @@
           lastPointerX = e.clientX;
           lastMoveTimeMs = now;
 
-          const worldDelta = (dx / Math.max(rect.width, 1)) * 3.85;
+          const worldDelta = (dx / Math.max(rect.width, 1)) * 3.2;
           targetGroupX = THREE.MathUtils.clamp(targetGroupX + worldDelta, minGroupX, maxGroupX);
-          velocityGroupX = THREE.MathUtils.clamp((worldDelta / dt) * 10, -0.2, 0.2);
+          velocityGroupX = THREE.MathUtils.clamp((worldDelta / dt) * 8, -0.16, 0.16);
         });
 
         window.addEventListener('pointerup', (e) => {
@@ -5615,13 +5617,13 @@
 
         if (!isDraggingX && Math.abs(velocityGroupX) > 0.0005) {
           targetGroupX = THREE.MathUtils.clamp(targetGroupX + velocityGroupX, minGroupX, maxGroupX);
-          velocityGroupX *= 0.9;
+          velocityGroupX *= 0.88;
         } else if (!isDraggingX) {
           velocityGroupX = 0;
         }
 
         const prevGroupX = currentGroupX;
-        currentGroupX += (targetGroupX - currentGroupX) * 0.095;
+        currentGroupX += (targetGroupX - currentGroupX) * 0.085;
         if (Math.abs(currentGroupX - prevGroupX) > 0.0002) {
           if (deskGroup) deskGroup.position.x = currentGroupX;
           if (streetGroup) streetGroup.position.x = currentGroupX;
@@ -5646,8 +5648,8 @@
           screenMesh.getWorldQuaternion(tempWorldQuat);
           tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
           desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 1.32);
-          desiredCamPos.y += 0.04;
+          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 1.48);
+          desiredCamPos.y += 0.06;
         } else if (focusedProductMesh && !isStoreClosedByGate()) {
           focusedProductMesh.getWorldPosition(tempWorldPos);
           focusedProductMesh.getWorldQuaternion(tempWorldQuat);
@@ -5660,8 +5662,8 @@
           desiredLookAt.set(baseLookAt.x + currentParallaxX * 0.14, baseLookAt.y + currentParallaxY * 0.08, baseLookAt.z);
         }
 
-        currentCamPos.lerp(desiredCamPos, 0.075);
-        currentLookAt.lerp(desiredLookAt, 0.075);
+        currentCamPos.lerp(desiredCamPos, 0.07);
+        currentLookAt.lerp(desiredLookAt, 0.07);
         camera.position.copy(currentCamPos);
         camera.lookAt(currentLookAt);
 
