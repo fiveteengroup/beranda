@@ -6,6 +6,7 @@
   <title>Fiveteen Group</title>
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="preconnect" href="https://api.github.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -2410,6 +2411,10 @@
         if (trimmed.includes('drive.google.com') && openIdMatch && openIdMatch[1]) {
           return 'https://lh3.googleusercontent.com/d/' + openIdMatch[1];
         }
+        const ucMatch = trimmed.match(/drive\.usercontent\.google\.com\/download\?id=([a-zA-Z0-9_-]+)/);
+        if (ucMatch && ucMatch[1]) {
+          return 'https://lh3.googleusercontent.com/d/' + ucMatch[1];
+        }
         return trimmed;
       }
 
@@ -3815,7 +3820,7 @@
             imageUrl: url,
             dataUrl: url,
             aspect: typeof entry.aspect === 'number' && entry.aspect > 0 ? entry.aspect : 0.75,
-            shelfIndex: THREE.MathUtils.clamp(parseInt(entry.shelfIndex, 10) || 2, 0, 3),
+            shelfIndex: THREE.MathUtils.clamp(parseInt(entry.shelfIndex, 10) || 0, 0, 3),
             colIndex: THREE.MathUtils.clamp(parseInt(entry.colIndex, 10) || 0, 0, 3),
             depthCount: THREE.MathUtils.clamp(parseInt(entry.depthCount, 10) || 10, 1, 10)
           });
@@ -3829,7 +3834,7 @@
         return count;
       }
 
-      // Parallel remote fetch across GitHub API (with token) and raw.githubusercontent.com
+      // Parallel remote fetch across GitHub API (with token), raw.githubusercontent.com, and jsDelivr CDN
       async function fetchRemoteProjectsJson(silent, forcePull) {
         if (isPullingRemote) return;
         if (silent && hasPendingLocalMutation()) return;
@@ -3843,11 +3848,14 @@
         if (!silent) setRealtimePillStatus('syncing', 'SYNC');
         try {
           const cacheBust = '?t=' + Date.now();
-          const rawUrl = 'https://raw.githubusercontent.com/' + cfg.repo + '/' + encodeURIComponent(cfg.branch) + '/' + cfg.path + cacheBust;
+          const encodedBranch = encodeURIComponent(cfg.branch);
+          const cleanPath = String(cfg.path || 'projects.json').replace(/^\/+/, '');
+          const rawUrl = 'https://raw.githubusercontent.com/' + cfg.repo + '/' + encodedBranch + '/' + cleanPath + cacheBust;
+          const cdnUrl = 'https://cdn.jsdelivr.net/gh/' + cfg.repo + '@' + encodedBranch + '/' + cleanPath + cacheBust;
 
           const attempts = [];
           if (cfg.token) {
-            const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path + '?ref=' + encodeURIComponent(cfg.branch);
+            const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cleanPath + '?ref=' + encodedBranch + '&_t=' + Date.now();
             attempts.push(
               fetch(apiUrl, {
                 cache: 'no-store',
@@ -3863,7 +3871,7 @@
                 const bytes = new Uint8Array(binStr.length);
                 for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
                 const text = new TextDecoder().decode(bytes);
-                return { text, parsed: JSON.parse(text) };
+                return { text, parsed: JSON.parse(text), source: 'GitHub API' };
               })
             );
           }
@@ -3872,7 +3880,15 @@
             fetch(rawUrl, { cache: 'no-store' }).then(async (res) => {
               if (!res.ok) throw new Error('RAW ' + res.status);
               const text = await res.text();
-              return { text, parsed: JSON.parse(text) };
+              return { text, parsed: JSON.parse(text), source: 'raw.githubusercontent.com' };
+            })
+          );
+
+          attempts.push(
+            fetch(cdnUrl, { cache: 'no-store' }).then(async (res) => {
+              if (!res.ok) throw new Error('CDN ' + res.status);
+              const text = await res.text();
+              return { text, parsed: JSON.parse(text), source: 'jsDelivr' };
             })
           );
 
@@ -3891,13 +3907,19 @@
           if (winner && winner.parsed && (forcePull || winner.text !== lastRemoteSyncHash)) {
             lastRemoteSyncHash = winner.text;
             const imported = applyPulledProjectsJson(winner.parsed);
+            if (!ownerSession) {
+              lastPublishedMutationSeq = localMutationSeq;
+            }
             if (!silent) {
-              setGhSyncStatus('success', 'Sinkronisasi cepat: ' + imported + ' produk rak dimuat.');
+              setGhSyncStatus('success', 'Sinkronisasi (' + winner.source + '): ' + imported + ' produk rak dimuat.');
             }
           }
           setRealtimePillStatus('live', 'LIVE');
-        } catch (_) {
+        } catch (err) {
           setRealtimePillStatus('error', 'OFFLINE');
+          if (!silent) {
+            setGhSyncStatus('error', 'Gagal ambil ' + cfg.path + ': ' + (err && err.message ? err.message : 'Pastikan file sudah di-publish ke GitHub.'));
+          }
         } finally {
           isPullingRemote = false;
         }
@@ -3944,36 +3966,45 @@
         if (!isAuto) setGhSyncStatus('success', 'Menyinkronkan produk & logo ke ' + cfg.path + '...');
         setRealtimePillStatus('syncing', 'PUSH');
         try {
-          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
+          const cleanPath = String(cfg.path || 'projects.json').replace(/^\/+/, '');
+          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cleanPath;
           const headers = {
             'Authorization': 'Bearer ' + cfg.token,
             'Accept': 'application/vnd.github+json'
           };
-          let sha = '';
-          const getRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch) + '&_t=' + Date.now(), {
-            cache: 'no-store',
-            headers
-          });
-          if (getRes.ok) {
-            const existing = await getRes.json();
-            if (existing && existing.sha) sha = existing.sha;
-          }
-
           const payload = buildProjectsJsonPayload();
           const serialized = JSON.stringify(payload, null, 2);
           const base64Content = encodeUtf8Base64(serialized);
-          const body = {
-            message: 'Sync rack products & logo via 3D Cashier',
-            content: base64Content,
-            branch: cfg.branch
-          };
-          if (sha) body.sha = sha;
 
-          const putRes = await fetch(apiUrl, {
-            method: 'PUT',
-            headers: { ...headers, 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          });
+          const attemptPut = async (includeSha) => {
+            let sha = '';
+            if (includeSha) {
+              const getRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch) + '&_t=' + Date.now(), {
+                cache: 'no-store',
+                headers
+              });
+              if (getRes.ok) {
+                const existing = await getRes.json();
+                if (existing && existing.sha) sha = existing.sha;
+              }
+            }
+            const body = {
+              message: 'Sync rack products & logo via 3D Cashier',
+              content: base64Content,
+              branch: cfg.branch
+            };
+            if (sha) body.sha = sha;
+            return fetch(apiUrl, {
+              method: 'PUT',
+              headers: { ...headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            });
+          };
+
+          let putRes = await attemptPut(true);
+          if (putRes.status === 409 || putRes.status === 422) {
+            putRes = await attemptPut(true);
+          }
           if (!putRes.ok) {
             const errJson = await putRes.json().catch(() => ({}));
             throw new Error(errJson.message || 'HTTP ' + putRes.status);
@@ -3982,7 +4013,7 @@
           if (seqAtStart > lastPublishedMutationSeq) lastPublishedMutationSeq = seqAtStart;
           setRealtimePillStatus('live', 'LIVE');
           if (!isAuto) {
-            setGhSyncStatus('success', 'Berhasil update ' + payload.products.length + ' produk & logo ke GitHub (' + cfg.path + ').');
+            setGhSyncStatus('success', 'Berhasil update ' + payload.products.length + ' produk & logo ke GitHub (' + cleanPath + ').');
           }
         } catch (err) {
           setRealtimePillStatus('error', 'PUSH ERR');
