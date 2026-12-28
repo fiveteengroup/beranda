@@ -68,7 +68,7 @@
     canvas#scene:active {
       cursor: grabbing;
     }
-    /* Floating real wall-switch toggles projected above each 3D lamp */
+    /* Floating real wall-switch toggles anchored directly to each 3D lamp */
     .lamp-toggle {
       position: absolute;
       left: 0;
@@ -88,7 +88,7 @@
         0 1px 0 rgba(255, 255, 255, 0.9) inset,
         0 -2px 3px rgba(15, 23, 42, 0.14) inset;
       cursor: pointer;
-      z-index: 20;
+      z-index: 26;
       will-change: transform, opacity;
       transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, opacity 0.18s ease;
     }
@@ -1861,12 +1861,12 @@
         <span class="gate-nav-dot" aria-hidden="true"></span>
       </button>
       <div id="gateControlsDrawer" class="gate-controls-drawer">
-        <button type="button" id="gateOpenBtn" class="gate-btn">Buka</button>
+        <button type="button" id="gateOpenBtn" class="gate-btn active">Buka</button>
         <div class="gate-slider-wrap">
-          <input id="gateSlider" class="gate-slider" type="range" min="0" max="100" value="100" aria-label="Posisi Geser Folding Gate" />
-          <span id="gatePercentLabel" class="gate-slider-label">100%</span>
+          <input id="gateSlider" class="gate-slider" type="range" min="0" max="100" value="0" aria-label="Posisi Geser Folding Gate" />
+          <span id="gatePercentLabel" class="gate-slider-label">0%</span>
         </div>
-        <button type="button" id="gateCloseBtn" class="gate-btn active">Tutup</button>
+        <button type="button" id="gateCloseBtn" class="gate-btn">Tutup</button>
       </div>
     </div>
 
@@ -1913,7 +1913,7 @@
       </div>
     </div>
 
-    <!-- Realistic wall rocker switches positioned beside each 3D lamp -->
+    <!-- Realistic wall rocker switches anchored directly to each 3D lamp -->
     <button type="button" class="lamp-toggle" data-lamp="desk" aria-label="Kasir" aria-pressed="false">
       <span class="toggle-pill"><span class="toggle-knob"></span></span>
     </button>
@@ -2199,7 +2199,6 @@
 
       const TARGET_ASPECT = 9 / 16;
 
-      // Deteksi perangkat RAM kecil (2-3 GB) / hardware concurrency rendah untuk mode hemat memori & FPS stabil
       const isLowMemoryDevice = (() => {
         const mem = typeof navigator !== 'undefined' && typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : 0;
         const cores = typeof navigator !== 'undefined' && typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 4;
@@ -2243,14 +2242,15 @@
       let rightLeaf = null;
       let gateWheels = [];
       let gateWallPanels = [];
-      let gateCurrentRatio = 1.0;
-      let gateTargetRatio = 1.0;
+      // Default terbuka (0.0) agar saklar lampu & etalase langsung aktif dan mudah diuji
+      let gateCurrentRatio = 0.0;
+      let gateTargetRatio = 0.0;
       let gateVelocity = 0.0;
       let gateControlsExpanded = false;
       let gateHandleMeshes = [];
       let isDraggingGateHandle = false;
       let gateDragStartClientX = 0;
-      let gateDragStartRatio = 1.0;
+      let gateDragStartRatio = 0.0;
       const GATE_LEFT_ANCHOR_X = -1.28;
       const GATE_RIGHT_ANCHOR_X = 4.65;
       const GATE_TOTAL_SPAN = GATE_RIGHT_ANCHOR_X - GATE_LEFT_ANCHOR_X;
@@ -2275,7 +2275,32 @@
       };
 
       function isStoreClosedByGate() {
-        return gateCurrentRatio >= 0.72 || gateTargetRatio >= 0.72;
+        return gateCurrentRatio >= 0.92 && gateTargetRatio >= 0.92;
+      }
+
+      function applyLampVisualState(lampKey) {
+        const isOn = Boolean(lampStates[lampKey]);
+        const btn = lampButtons[lampKey] || document.querySelector('.lamp-toggle[data-lamp="' + lampKey + '"]');
+        if (btn) {
+          lampButtons[lampKey] = btn;
+          btn.setAttribute('aria-pressed', String(isOn));
+        }
+        const bulbEntry = lampBulbs[lampKey];
+        if (bulbEntry && bulbEntry.mesh) {
+          bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
+        }
+        if (lampBeams[lampKey]) lampBeams[lampKey].visible = isOn;
+        if (lampGlowSprites[lampKey]) lampGlowSprites[lampKey].visible = isOn;
+
+        if (lampKey === 'desk' && deskLampLight) {
+          deskLampLight.intensity = isOn ? (isNightMode ? 11.5 : 6.0) : 0;
+        } else if (lampKey && lampKey.startsWith('rack-')) {
+          const idx = parseInt(lampKey.split('-')[1], 10);
+          const entry = rackLampLights[idx];
+          if (entry && entry.light) {
+            entry.light.intensity = isOn ? entry.baseIntensity * (isNightMode ? 2.4 : 1.2) : 0;
+          }
+        }
       }
 
       function drawHangingTagTexture(ctx, w, h, isClosed) {
@@ -2336,6 +2361,10 @@
       };
       let realtimePollTimer = null;
       let autoPushDebounceTimer = null;
+      let isPublishingToGithub = false;
+      let pendingPublishAfterFlight = false;
+      let localMutationSeq = 0;
+      let lastPublishedMutationSeq = 0;
       let lastRemoteSyncHash = '';
       let isPullingRemote = false;
 
@@ -2657,14 +2686,10 @@
         if (nightBtn) nightBtn.setAttribute('aria-pressed', String(isNightMode));
 
         ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
-          const isOn = Boolean(lampStates[key]);
-          const btn = document.querySelector('.lamp-toggle[data-lamp="' + key + '"]');
-          if (btn) btn.setAttribute('aria-pressed', String(isOn));
-          const bulbEntry = lampBulbs[key];
-          if (bulbEntry && bulbEntry.mesh) bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
-          if (lampBeams[key]) lampBeams[key].visible = isOn;
-          if (lampGlowSprites[key]) lampGlowSprites[key].visible = isOn;
+          applyLampVisualState(key);
         });
+
+        lastLampProjSignature = '';
 
         if (deskGroup) deskGroup.position.x = currentGroupX;
         if (streetGroup) streetGroup.position.x = currentGroupX;
@@ -2751,8 +2776,8 @@
         c.height = isLowMemoryDevice ? 64 : 128;
         const ctx = c.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, c.height);
-        grad.addColorStop(0, 'rgba(255, 248, 220, 0.36)');
-        grad.addColorStop(0.45, 'rgba(255, 234, 168, 0.14)');
+        grad.addColorStop(0, 'rgba(255, 248, 220, 0.42)');
+        grad.addColorStop(0.45, 'rgba(255, 234, 168, 0.18)');
         grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, c.width, c.height);
@@ -2789,13 +2814,13 @@
           setupLighting();
           buildEnvironment();
           buildCashierDesk();
-          buildDeskPendantLamp(0, 0.72, -0.04, 2.8);
+          buildDeskPendantLamp(0, 0.72, -0.04, 4.2);
           buildStainlessRack(1.82, 0.014, 0.0, 0);
-          buildDeskPendantLamp(1.82, 0.72, -0.04, 3.2);
+          buildDeskPendantLamp(1.82, 0.72, -0.04, 4.6);
           buildStainlessRack(2.84, 0.014, 0.0, 0);
-          buildDeskPendantLamp(2.84, 0.72, -0.04, 3.2);
+          buildDeskPendantLamp(2.84, 0.72, -0.04, 4.6);
           buildStainlessRack(3.86, 0.014, 0.0, 0);
-          buildDeskPendantLamp(3.86, 0.72, -0.04, 3.2);
+          buildDeskPendantLamp(3.86, 0.72, -0.04, 4.6);
           buildSmallMonitor();
           buildRealTimeWallClock();
           buildFoldingGate();
@@ -3004,6 +3029,7 @@
             currentItems.splice(idx, 1);
             racksProducts[activeRackIndex] = currentItems;
             if (editingProductId === item.id) editingProductId = null;
+            markLocalMutation();
             saveRacksProducts();
             syncRackTabsUI();
             renderRackProductListUI();
@@ -3117,6 +3143,7 @@
               };
               racksProducts[activeRackIndex] = currentItems;
               editingProductId = null;
+              markLocalMutation();
               saveRacksProducts();
               syncRackTabsUI();
               renderRackProductListUI();
@@ -3409,7 +3436,7 @@
         const label = document.getElementById('gatePercentLabel');
         const openBtn = document.getElementById('gateOpenBtn');
         const closeBtn = document.getElementById('gateCloseBtn');
-        if (dock) dock.classList.toggle('is-open', pct < 72);
+        if (dock) dock.classList.toggle('is-open', pct < 92);
         if (slider) slider.value = String(pct);
         if (label) label.textContent = pct + '%';
         if (openBtn) openBtn.classList.toggle('active', pct <= 5);
@@ -3565,6 +3592,18 @@
         if (!ok) {
           setOwnerStatus('error', 'Penyimpanan penuh (kuota lokal). Coba kurangi jumlah produk.');
         }
+      }
+
+      function markLocalMutation() {
+        localMutationSeq += 1;
+        if (autoPushDebounceTimer) {
+          clearTimeout(autoPushDebounceTimer);
+          autoPushDebounceTimer = null;
+        }
+      }
+
+      function hasPendingLocalMutation() {
+        return isPublishingToGithub || localMutationSeq > lastPublishedMutationSeq;
       }
 
       function setGhSyncStatus(type, message) {
@@ -3753,8 +3792,11 @@
         return count;
       }
 
-      async function fetchRemoteProjectsJson(silent) {
+      async function fetchRemoteProjectsJson(silent, forcePull) {
         if (isPullingRemote) return;
+        if (!forcePull && hasPendingLocalMutation()) {
+          return;
+        }
         const cfg = readGhSyncForm();
         if (!cfg.repo) return;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -3768,7 +3810,8 @@
           let rawSignature = '';
 
           const rawUrl = 'https://raw.githubusercontent.com/' + cfg.repo + '/' + encodeURIComponent(cfg.branch) + '/' + cfg.path;
-          const rawRes = await fetch(rawUrl, { cache: 'default' });
+          const fetchOpts = forcePull ? { cache: 'no-store' } : { cache: 'default' };
+          const rawRes = await fetch(rawUrl, fetchOpts);
           if (rawRes.ok) {
             const text = await rawRes.text();
             rawSignature = text;
@@ -3789,6 +3832,10 @@
             parsed = JSON.parse(jsonText);
           } else {
             throw new Error('HTTP ' + rawRes.status);
+          }
+
+          if (!forcePull && hasPendingLocalMutation()) {
+            return;
           }
 
           if (rawSignature && rawSignature !== lastRemoteSyncHash) {
@@ -3812,9 +3859,13 @@
           setGhSyncStatus('error', 'Repository GitHub wajib diisi.');
           return;
         }
+        if (hasPendingLocalMutation()) {
+          setGhSyncStatus('error', 'Ada perubahan lokal yang belum ter-publish. Klik "Update ke GitHub" dulu agar tidak tertimpa.');
+          return;
+        }
         setGhSyncStatus('success', 'Mengambil ' + cfg.path + ' dari GitHub...');
         lastRemoteSyncHash = '';
-        await fetchRemoteProjectsJson(false);
+        await fetchRemoteProjectsJson(false, true);
       }
 
       async function pushProjectsToGitHub(isAuto) {
@@ -3827,6 +3878,12 @@
           if (!isAuto) setGhSyncStatus('error', 'Repo dan token GitHub wajib ada untuk update projects.json.');
           return;
         }
+        if (isPublishingToGithub) {
+          pendingPublishAfterFlight = true;
+          return;
+        }
+        isPublishingToGithub = true;
+        const seqAtStart = localMutationSeq;
         if (!isAuto) setGhSyncStatus('success', 'Menyinkronkan produk & logo ke ' + cfg.path + '...');
         setRealtimePillStatus('syncing', 'PUSH');
         try {
@@ -3861,6 +3918,7 @@
             const errJson = await putRes.json().catch(() => ({}));
             throw new Error(errJson.message || 'HTTP ' + putRes.status);
           }
+          lastPublishedMutationSeq = Math.max(lastPublishedMutationSeq, seqAtStart);
           lastRemoteSyncHash = serialized;
           setRealtimePillStatus('live', 'LIVE');
           if (!isAuto) {
@@ -3871,6 +3929,12 @@
           if (!isAuto) {
             setGhSyncStatus('error', 'Gagal update GitHub: ' + (err && err.message ? err.message : 'Error'));
           }
+        } finally {
+          isPublishingToGithub = false;
+          if (pendingPublishAfterFlight || localMutationSeq > lastPublishedMutationSeq) {
+            pendingPublishAfterFlight = false;
+            scheduleRealtimePublish();
+          }
         }
       }
 
@@ -3880,20 +3944,21 @@
         if (!cfg.autoPush || !cfg.repo || !cfg.token) return;
         if (autoPushDebounceTimer) clearTimeout(autoPushDebounceTimer);
         autoPushDebounceTimer = setTimeout(() => {
+          autoPushDebounceTimer = null;
           pushProjectsToGitHub(true);
         }, 4000);
       }
 
       function startRealtimeSyncLoop() {
-        fetchRemoteProjectsJson(true);
+        fetchRemoteProjectsJson(true, false);
         if (realtimePollTimer) clearInterval(realtimePollTimer);
         realtimePollTimer = setInterval(() => {
           if (document.hidden || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
-          fetchRemoteProjectsJson(true);
+          fetchRemoteProjectsJson(true, false);
         }, REALTIME_POLL_MS);
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden && (typeof navigator !== 'undefined' && navigator.onLine !== false)) {
-            fetchRemoteProjectsJson(true);
+            fetchRemoteProjectsJson(true, false);
           }
         });
       }
@@ -4170,6 +4235,7 @@
           if (keyLight) { keyLight.color.setHex(0xfffbeb); keyLight.intensity = 1.12; }
           if (fillLight) { fillLight.color.setHex(0xe2e8f0); fillLight.intensity = 0.35; }
         }
+        ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((k) => applyLampVisualState(k));
       }
 
       function buildCashierDesk() {
@@ -4238,7 +4304,7 @@
         rim.position.set(0, 1.695, 0.048);
         lampGroup.add(rim);
 
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), bulbOffMat);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), bulbOffMat);
         bulb.position.set(0, 1.72, 0.042);
         lampGroup.add(bulb);
 
@@ -4248,23 +4314,23 @@
             map: glowTex,
             color: 0xffefb8,
             transparent: true,
-            opacity: 0.9,
+            opacity: 0.95,
             blending: THREE.AdditiveBlending,
             depthWrite: false
           })
         );
         glowSprite.position.set(0, 1.71, 0.065);
-        glowSprite.scale.set(0.48, 0.48, 1);
+        glowSprite.scale.set(0.62, 0.62, 1);
         glowSprite.visible = false;
         lampGroup.add(glowSprite);
 
         const beamTex = createBeamTexture();
-        const beamGeom = new THREE.CylinderGeometry(0.12, 0.46, 1.56, 16, 1, true);
+        const beamGeom = new THREE.CylinderGeometry(0.12, 0.52, 1.58, 16, 1, true);
         const beamMat = new THREE.MeshBasicMaterial({
           map: beamTex,
           color: 0xfde68a,
           transparent: true,
-          opacity: 0.2,
+          opacity: 0.34,
           side: THREE.DoubleSide,
           blending: THREE.AdditiveBlending,
           depthWrite: false
@@ -4274,8 +4340,8 @@
         beamMesh.visible = false;
         lampGroup.add(beamMesh);
 
-        const pointLight = new THREE.PointLight(0xffe4b5, 0, 6.2, 1.65);
-        pointLight.position.set(0, 1.58, 0.24);
+        const pointLight = new THREE.PointLight(0xffe4b5, 0, 7.5, 1.4);
+        pointLight.position.set(0, 1.58, 0.28);
         lampGroup.add(pointLight);
 
         const sideAnchor = new THREE.Object3D();
@@ -4791,6 +4857,7 @@
             e.stopPropagation();
             if (!ensureOwnerForLogo()) return;
             logoTransform.open = !logoTransform.open;
+            markLocalMutation();
             saveLogoTransform(true);
             applyTopBrandLogoUI();
           });
@@ -4799,6 +4866,7 @@
           if (!ensureOwnerForLogo()) return;
           logoTransform.open = true;
           logoTransform[key] = THREE.MathUtils.clamp((Number(logoTransform[key]) || 0) + delta, minVal, maxVal);
+          markLocalMutation();
           saveLogoTransform(true);
           applyTopBrandLogoUI();
         };
@@ -4813,6 +4881,7 @@
             e.stopPropagation();
             if (!ensureOwnerForLogo()) return;
             logoTransform = { open: true, scale: 100, x: 0, y: 12 };
+            markLocalMutation();
             saveLogoTransform(true);
             applyTopBrandLogoUI();
           });
@@ -4823,6 +4892,7 @@
             e.stopPropagation();
             if (!ensureOwnerForGate()) return;
             setGateTarget(0);
+            markLocalMutation();
             scheduleRealtimePublish();
           });
         }
@@ -4831,6 +4901,7 @@
             e.stopPropagation();
             if (!ensureOwnerForGate()) return;
             setGateTarget(1);
+            markLocalMutation();
             scheduleRealtimePublish();
           });
         }
@@ -4849,7 +4920,10 @@
             saveSceneState();
             if (isStoreClosedByGate()) clearProductFocus();
           });
-          gateSlider.addEventListener('change', () => scheduleRealtimePublish());
+          gateSlider.addEventListener('change', () => {
+            markLocalMutation();
+            scheduleRealtimePublish();
+          });
         }
 
         if (ownerBtn) {
@@ -4901,6 +4975,7 @@
             return;
           }
           logoTransform.open = true;
+          markLocalMutation();
           saveLogoTransform(false);
           saveOwnerLogoSlot(mode, normalized, true);
           setOwnerStatus('success', 'Logo ' + (mode === 'day' ? 'Siang' : 'Malam') + ' tersimpan.');
@@ -4923,6 +4998,7 @@
         if (removeDayBtn) {
           removeDayBtn.addEventListener('click', () => {
             if (!ownerSession) return;
+            markLocalMutation();
             saveOwnerLogoSlot('day', '', true);
             if (dayUrlInput) dayUrlInput.value = '';
             setOwnerStatus('success', 'Logo Siang dihapus.');
@@ -4931,6 +5007,7 @@
         if (removeNightBtn) {
           removeNightBtn.addEventListener('click', () => {
             if (!ownerSession) return;
+            markLocalMutation();
             saveOwnerLogoSlot('night', '', true);
             if (nightUrlInput) nightUrlInput.value = '';
             setOwnerStatus('success', 'Logo Malam dihapus.');
@@ -4939,6 +5016,7 @@
         if (removeBothBtn) {
           removeBothBtn.addEventListener('click', () => {
             if (!ownerSession) return;
+            markLocalMutation();
             saveOwnerLogoSlot('day', '', false);
             saveOwnerLogoSlot('night', '', true);
             if (dayUrlInput) dayUrlInput.value = '';
@@ -5052,7 +5130,7 @@
             safeStorage.set(GH_SYNC_CONFIG_KEY, JSON.stringify(ghSyncConfig));
             lastRemoteSyncHash = '';
             setGhSyncStatus('success', 'Konfigurasi GitHub Sync tersimpan.');
-            fetchRemoteProjectsJson(false);
+            fetchRemoteProjectsJson(false, !hasPendingLocalMutation());
           });
         }
         if (autoPushCheckbox) {
@@ -5086,13 +5164,12 @@
             const rackItems = racksProducts[targetRack] || [];
             const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'Produk #' + (rackItems.length + 1);
             const article = articleInput ? articleInput.value.trim() : '';
-            const shelfIndex = shelfSelect ? parseInt(shelfSelect.value, 10) : 2;
-            const colIndex = colSelect ? parseInt(colSelect.value, 10) : 0;
-            const depthCount = depthInput ? Math.min(10, Math.max(1, parseInt(depthInput.value, 10) || 10)) : 10;
+            const shelfIndex = shelfSelect ? THREE.MathUtils.clamp(parseInt(shelfSelect.value, 10) || 0, 0, 3) : 2;
+            const colIndex = colSelect ? THREE.MathUtils.clamp(parseInt(colSelect.value, 10) || 0, 0, 3) : 0;
+            const depthCount = depthInput ? THREE.MathUtils.clamp(parseInt(depthInput.value, 10) || 10, 1, 10) : 10;
 
-            const existingIdx = rackItems.findIndex((p) => p.shelfIndex === shelfIndex && p.colIndex === colIndex);
-            const entry = {
-              id: Date.now(),
+            const newItem = {
+              id: Date.now() + Math.floor(Math.random() * 1000),
               name: name,
               article: article,
               imageUrl: imgUrl,
@@ -5103,38 +5180,43 @@
               depthCount: depthCount
             };
 
-            if (existingIdx >= 0) rackItems[existingIdx] = entry;
-            else rackItems.push(entry);
-            racksProducts[targetRack] = rackItems;
+            const probeImg = new Image();
+            probeImg.crossOrigin = 'anonymous';
+            probeImg.onload = () => {
+              if (probeImg.naturalWidth > 0 && probeImg.naturalHeight > 0) {
+                newItem.aspect = probeImg.naturalWidth / probeImg.naturalHeight;
+                const tex = new THREE.Texture(probeImg);
+                configureSharpTexture(tex);
+                cacheProductTexture(imgUrl, tex);
+                markLocalMutation();
+                saveRacksProducts();
+                rebuildRackProductMeshes(targetRack);
+                redrawMonitorScreen();
+                scheduleRealtimePublish();
+              }
+            };
+            probeImg.src = imgUrl;
 
+            rackItems.push(newItem);
+            racksProducts[targetRack] = rackItems;
+            markLocalMutation();
             saveRacksProducts();
             syncRackTabsUI();
             renderRackProductListUI();
             rebuildRackProductMeshes(targetRack);
             redrawMonitorScreen();
             scheduleRealtimePublish();
-
             if (nameInput) nameInput.value = '';
             if (articleInput) articleInput.value = '';
-            if (prodImgUrlInput) prodImgUrlInput.value = '';
-            setOwnerStatus('success', '"' + name + '" disimpan ke Rak ' + (targetRack + 1) + ' & disinkronkan.');
+            setOwnerStatus('success', 'Produk "' + name + '" ditambahkan ke Rak ' + (targetRack + 1) + '.');
           });
         }
 
         const nightBtn = document.getElementById('nightToggle');
         if (nightBtn) {
-          const stopToggleDrag = (e) => {
-            e.stopPropagation();
-            isDraggingX = false;
-            isDraggingMonitorScreen = false;
-            isDraggingGateHandle = false;
-          };
-          nightBtn.addEventListener('pointerdown', stopToggleDrag);
-          nightBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            isNightMode = !isNightMode;
+          nightBtn.addEventListener('click', () => {
             autoClockTheme = false;
-            lastAutoClockNightState = isClockNightTime(new Date());
+            isNightMode = !isNightMode;
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
             applyLightingMode();
@@ -5144,64 +5226,60 @@
         }
 
         const resetZoomBtn = document.getElementById('resetZoomBtn');
-        if (resetZoomBtn) resetZoomBtn.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
+        if (resetZoomBtn) resetZoomBtn.addEventListener('click', clearProductFocus);
+
+        const focusedPopupClose = document.getElementById('focusedPopupClose');
+        if (focusedPopupClose) focusedPopupClose.addEventListener('click', clearProductFocus);
 
         const focusedProductViewBtn = document.getElementById('focusedProductViewBtn');
         if (focusedProductViewBtn) {
-          focusedProductViewBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const rIdx = focusedProductMesh && focusedProductMesh.userData
-              ? focusedProductMesh.userData.rackIndex
-              : activeRackIndex;
-            openProductLetterbox(focusedProductItem, rIdx);
+          focusedProductViewBtn.addEventListener('click', () => {
+            const meta = (focusedProductMesh && focusedProductMesh.userData) || {};
+            const rackIdx = typeof meta.rackIndex === 'number' ? meta.rackIndex : activeRackIndex;
+            const item = focusedProductItem || meta.productItem || (racksProducts[rackIdx] && racksProducts[rackIdx][0]) || {
+              name: meta.name || 'Produk Rak ' + (rackIdx + 1),
+              imageUrl: meta.imageUrl || '',
+              shelfIndex: meta.shelfIndex || 0,
+              colIndex: meta.colIndex || 0,
+              depthCount: meta.depthCount || 10,
+              article: meta.article || ''
+            };
+            openProductLetterbox(item, rackIdx);
           });
         }
 
-        const focusedPopupClose = document.getElementById('focusedPopupClose');
-        if (focusedPopupClose) focusedPopupClose.addEventListener('click', (e) => { e.stopPropagation(); clearProductFocus(); });
-
-        const letterboxModal = document.getElementById('productLetterboxModal');
-        const letterboxCloseTopBtn = document.getElementById('letterboxCloseTopBtn');
-        const letterboxBackBtn = document.getElementById('letterboxBackBtn');
-        if (letterboxCloseTopBtn) letterboxCloseTopBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProductLetterbox(); });
-        if (letterboxBackBtn) letterboxBackBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProductLetterbox(); });
-        if (letterboxModal) {
-          letterboxModal.addEventListener('pointerdown', (e) => e.stopPropagation());
-          letterboxModal.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (e.target === letterboxModal) closeProductLetterbox();
+        const lbCloseTopBtn = document.getElementById('letterboxCloseTopBtn');
+        const lbBackBtn = document.getElementById('letterboxBackBtn');
+        const lbBackdrop = document.getElementById('productLetterboxModal');
+        if (lbCloseTopBtn) lbCloseTopBtn.addEventListener('click', closeProductLetterbox);
+        if (lbBackBtn) lbBackBtn.addEventListener('click', closeProductLetterbox);
+        if (lbBackdrop) {
+          lbBackdrop.addEventListener('click', (e) => {
+            if (e.target === lbBackdrop) closeProductLetterbox();
           });
         }
 
-        const lampToggles = document.querySelectorAll('.lamp-toggle');
-        lampToggles.forEach((btn) => {
-          const key = btn.getAttribute('data-lamp');
-          lampButtons[key] = btn;
-          btn.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            isDraggingX = false;
-            isDraggingMonitorScreen = false;
-            isDraggingGateHandle = false;
-          });
+        document.querySelectorAll('.lamp-toggle').forEach((btn) => {
+          const lampKey = btn.getAttribute('data-lamp');
+          if (!lampKey) return;
+          lampButtons[lampKey] = btn;
+          btn.setAttribute('aria-pressed', String(Boolean(lampStates[lampKey])));
+          btn.addEventListener('pointerdown', (e) => e.stopPropagation());
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const nextState = !lampStates[key];
-            lampStates[key] = nextState;
-            btn.setAttribute('aria-pressed', String(nextState));
-            const bulbEntry = lampBulbs[key];
-            if (bulbEntry && bulbEntry.mesh) bulbEntry.mesh.material = nextState ? bulbEntry.onMat : bulbEntry.offMat;
-            if (lampBeams[key]) lampBeams[key].visible = nextState;
-            if (lampGlowSprites[key]) lampGlowSprites[key].visible = nextState;
+            const nextState = !lampStates[lampKey];
+            lampStates[lampKey] = nextState;
+            applyLampVisualState(lampKey);
             saveSceneState();
           });
         });
 
         const canvas = renderer.domElement;
+
         canvas.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
           pointerDownPos = { x: e.clientX, y: e.clientY };
           monitorDragMoved = false;
-          if (gateControlsExpanded) setGateControlsExpanded(false);
-          if (logoControlsExpanded) setLogoControlsExpanded(false);
 
           if (isZoomedToMonitor) {
             const monHit = raycastMonitorScreen(e.clientX, e.clientY);
@@ -5214,10 +5292,11 @@
             }
           }
 
-          if (ownerSession && raycastGateHandle(e.clientX, e.clientY)) {
+          if (ownerSession && !isStoreClosedByGate() && raycastGateHandle(e.clientX, e.clientY)) {
             isDraggingGateHandle = true;
             gateDragStartClientX = e.clientX;
             gateDragStartRatio = gateTargetRatio;
+            gateVelocity = 0;
             canvas.style.cursor = 'ew-resize';
             return;
           }
@@ -5228,17 +5307,11 @@
         });
 
         window.addEventListener('pointermove', (e) => {
-          const rect = stageEl.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-          const ny = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-          targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
-          targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
-
           if (isDraggingMonitorScreen) {
             const monHit = raycastMonitorScreen(e.clientX, e.clientY);
             if (monHit && monHit.uv) {
               const deltaU = monHit.uv.x - monitorDragStartU;
-              if (Math.abs(deltaU * 600) > 6) monitorDragMoved = true;
+              if (Math.abs(e.clientX - pointerDownPos.x) > 5) monitorDragMoved = true;
               monitorScrollX = THREE.MathUtils.clamp(monitorDragStartScrollX - deltaU * 1400, 0, monitorMaxScrollX);
               redrawMonitorScreen();
             }
@@ -5246,8 +5319,8 @@
           }
 
           if (isDraggingGateHandle) {
-            const dx = e.clientX - gateDragStartClientX;
-            const deltaRatio = dx / Math.max(rect.width * 0.42, 120);
+            const rect = canvas.getBoundingClientRect();
+            const deltaRatio = (e.clientX - gateDragStartClientX) / Math.max(rect.width * 0.65, 160);
             gateTargetRatio = THREE.MathUtils.clamp(gateDragStartRatio + deltaRatio, 0, 1);
             gateVelocity = 0;
             syncGateControlsUI(gateTargetRatio);
@@ -5258,94 +5331,124 @@
 
           if (!isDraggingX) {
             const nowMs = performance.now();
-            if (nowMs - lastHoverCheckTime >= 80 && !isStoreClosedByGate()) {
-              lastHoverCheckTime = nowMs;
-              const targets = getAllProductMeshes();
-              let hovering = false;
-              if (targets.length > 0) {
-                const cRect = canvas.getBoundingClientRect();
-                pointerNdc.x = ((e.clientX - cRect.left) / Math.max(cRect.width, 1)) * 2 - 1;
-                pointerNdc.y = -((e.clientY - cRect.top) / Math.max(cRect.height, 1)) * 2 + 1;
-                raycaster.setFromCamera(pointerNdc, camera);
-                const hits = raycaster.intersectObjects(targets, false);
-                hovering = hits && hits.length > 0;
-              }
-              canvas.style.cursor = hovering ? 'pointer' : 'grab';
-            }
+            if (nowMs - lastHoverCheckTime < 90) return;
+            lastHoverCheckTime = nowMs;
+            const rect = canvas.getBoundingClientRect();
+            pointerNdc.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+            pointerNdc.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+            raycaster.setFromCamera(pointerNdc, camera);
+            const handleHover = ownerSession && !isStoreClosedByGate() && gateHandleMeshes.length > 0 && raycaster.intersectObjects(gateHandleMeshes, false).length > 0;
+            const prodTargets = isStoreClosedByGate() ? [] : getAllProductMeshes();
+            const prodHover = prodTargets.length > 0 && raycaster.intersectObjects(prodTargets, false).length > 0;
+            canvas.style.cursor = handleHover ? 'ew-resize' : (prodHover ? 'pointer' : 'grab');
+            const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) * 2 - 1;
+            const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) * 2 - 1;
+            targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
+            targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
             return;
           }
 
           const dx = e.clientX - lastPointerX;
           lastPointerX = e.clientX;
-          const sensitivity = 0.0062;
-          targetGroupX = THREE.MathUtils.clamp(targetGroupX + dx * sensitivity, minGroupX, maxGroupX);
-          if (Math.abs(e.clientX - pointerDownPos.x) > 8 && (focusedProductMesh || isZoomedToMonitor)) {
-            clearProductFocus();
-          }
+          targetGroupX = THREE.MathUtils.clamp(targetGroupX + dx * 0.011, minGroupX, maxGroupX);
         });
 
         const endDrag = (e) => {
-          const wasMonitorDrag = isDraggingMonitorScreen;
-          const wasGateDrag = isDraggingGateHandle;
-          const wasDragging = isDraggingX;
-          isDraggingX = false;
+          const wasDraggingMonitor = isDraggingMonitorScreen;
+          const wasDraggingGate = isDraggingGateHandle;
+          const wasDraggingX = isDraggingX;
+
           isDraggingMonitorScreen = false;
           isDraggingGateHandle = false;
+          isDraggingX = false;
           canvas.style.cursor = 'grab';
 
-          if (wasGateDrag) {
+          if (wasDraggingGate) {
             saveSceneState();
+            markLocalMutation();
             scheduleRealtimePublish();
           }
-          if (wasMonitorDrag) saveSceneState();
-          if (wasDragging) saveSceneState();
+          if (wasDraggingX) saveSceneState();
 
-          if ((wasDragging || wasMonitorDrag) && e && typeof e.clientX === 'number') {
+          if (wasDraggingMonitor) {
+            if (!monitorDragMoved && e && e.clientX !== undefined) handleSceneTap(e.clientX, e.clientY);
+            return;
+          }
+
+          if (e && e.clientX !== undefined) {
             const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-            if (dist < 7 && !monitorDragMoved) handleSceneTap(e.clientX, e.clientY);
+            if (dist < 6) handleSceneTap(e.clientX, e.clientY);
           }
         };
 
         window.addEventListener('pointerup', endDrag);
         window.addEventListener('pointercancel', endDrag);
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          if (isZoomedToMonitor) {
+            monitorScrollX = THREE.MathUtils.clamp(monitorScrollX + (e.deltaY || e.deltaX) * 0.65, 0, monitorMaxScrollX);
+            redrawMonitorScreen();
+            return;
+          }
+          targetGroupX = THREE.MathUtils.clamp(targetGroupX - (e.deltaY || e.deltaX) * 0.004, minGroupX, maxGroupX);
+          saveSceneState();
+        }, { passive: false });
       }
 
-      function updateLampSwitchPositions() {
+      function updateLampSwitchProjections() {
         if (!camera || !stageEl) return;
         const rect = stageEl.getBoundingClientRect();
         const w = rect.width;
         const h = rect.height;
-        const closedByGate = isStoreClosedByGate();
-        let sig = closedByGate ? '1|' : '0|';
+        if (w <= 0 || h <= 0) return;
 
-        Object.keys(lampAnchors).forEach((key) => {
+        const gateClosed = isStoreClosedByGate();
+        let sig = gateClosed ? 'CLOSED' : 'OPEN';
+
+        const keys = ['desk', 'rack-0', 'rack-1', 'rack-2'];
+        for (let i = 0; i < keys.length; i++) {
+          const key = keys[i];
           const anchor = lampAnchors[key];
-          const btn = lampButtons[key];
-          if (!anchor || !btn) return;
+          let btn = lampButtons[key];
+          if (!btn) {
+            btn = document.querySelector('.lamp-toggle[data-lamp="' + key + '"]');
+            if (btn) lampButtons[key] = btn;
+          }
+          if (!anchor || !btn) continue;
+
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
-          const visible = !closedByGate && projVec.z < 1 && projVec.x > -1.08 && projVec.x < 1.08;
-          const sx = (projVec.x * 0.5 + 0.5) * w;
-          const sy = (-projVec.y * 0.5 + 0.5) * h;
-          const rx = Math.round(sx);
-          const ry = Math.round(sy);
-          sig += key + ':' + (visible ? 1 : 0) + ',' + rx + ',' + ry + ';';
-          if (sig === lastLampProjSignature) return;
-          btn.style.opacity = visible ? '1' : '0';
-          btn.style.pointerEvents = visible ? 'auto' : 'none';
-          btn.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-125%)';
-        });
+
+          const inFront = projVec.z > -1 && projVec.z < 1;
+          const rawX = (projVec.x * 0.5 + 0.5) * w;
+          const rawY = (-projVec.y * 0.5 + 0.5) * h;
+
+          const insideStage = inFront && rawX >= -44 && rawX <= w + 44 && rawY >= -44 && rawY <= h + 44;
+          const nextOpacity = !insideStage ? '0' : '1';
+          const nextPointer = !insideStage ? 'none' : 'auto';
+          const nextTransform = 'translate3d(' + rawX.toFixed(1) + 'px,' + rawY.toFixed(1) + 'px,0) translate(-50%,-125%)';
+
+          sig += '|' + key + ':' + nextOpacity + ':' + nextPointer + ':' + nextTransform;
+          if (lastLampProjSignature !== sig) {
+            btn.style.opacity = nextOpacity;
+            btn.style.pointerEvents = nextPointer;
+            btn.style.transform = nextTransform;
+          }
+        }
         lastLampProjSignature = sig;
       }
 
       function animate(nowMs) {
         animationFrameId = requestAnimationFrame(animate);
-        if (TARGET_FRAME_MS > 0 && nowMs - lastRenderTimeMs < TARGET_FRAME_MS) return;
-        lastRenderTimeMs = nowMs;
+        if (TARGET_FRAME_MS > 0 && typeof nowMs === 'number') {
+          if (nowMs - lastRenderTimeMs < TARGET_FRAME_MS) return;
+          lastRenderTimeMs = nowMs;
+        }
 
         const gateDiff = gateTargetRatio - gateCurrentRatio;
         if (Math.abs(gateDiff) > 0.0005 || Math.abs(gateVelocity) > 0.0005) {
-          gateVelocity = gateVelocity * 0.78 + gateDiff * 0.22;
+          gateVelocity = (gateVelocity + gateDiff * 0.24) * 0.72;
           gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity, 0, 1);
           updateFoldingGateGeometry(gateCurrentRatio);
           updateHangingTagStatus(false);
@@ -5356,67 +5459,53 @@
           updateHangingTagStatus(false);
         }
 
-        if (isDraggingX) currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, 0.35);
-        else currentGroupX += (targetGroupX - currentGroupX) * 0.12;
-
+        currentGroupX += (targetGroupX - currentGroupX) * 0.14;
         if (deskGroup) deskGroup.position.x = currentGroupX;
         if (streetGroup) streetGroup.position.x = currentGroupX;
 
-        const parallaxStrengthX = isZoomedToMonitor ? 0.03 : 0.22;
-        const parallaxStrengthY = isZoomedToMonitor ? 0.02 : 0.12;
         currentParallaxX += (targetParallaxX - currentParallaxX) * 0.08;
         currentParallaxY += (targetParallaxY - currentParallaxY) * 0.08;
 
-        if (isZoomedToMonitor && screenMesh) {
+        if (isZoomedToMonitor && screenMesh && !isStoreClosedByGate()) {
           screenMesh.getWorldPosition(tempWorldPos);
           screenMesh.getWorldQuaternion(tempWorldQuat);
           tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
+          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.36);
           desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.44);
-          desiredCamPos.x += currentParallaxX * parallaxStrengthX;
-          desiredCamPos.y += currentParallaxY * parallaxStrengthY;
-        } else if (focusedProductMesh) {
+        } else if (focusedProductMesh && !isStoreClosedByGate()) {
           focusedProductMesh.getWorldPosition(tempWorldPos);
-          focusedProductMesh.getWorldQuaternion(tempWorldQuat);
-          tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
+          desiredCamPos.set(tempWorldPos.x, tempWorldPos.y + 0.03, tempWorldPos.z + 0.62);
           desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.92);
-          desiredCamPos.x += currentParallaxX * 0.05;
-          desiredCamPos.y += currentParallaxY * 0.04;
         } else {
-          desiredCamPos.set(baseCamPos.x + currentParallaxX * parallaxStrengthX, baseCamPos.y + currentParallaxY * parallaxStrengthY, baseCamPos.z);
-          desiredLookAt.copy(baseLookAt);
+          desiredCamPos.set(baseCamPos.x + currentParallaxX * 0.26, baseCamPos.y - currentParallaxY * 0.14, baseCamPos.z);
+          desiredLookAt.set(baseLookAt.x + currentParallaxX * 0.14, baseLookAt.y - currentParallaxY * 0.08, baseLookAt.z);
         }
 
-        currentCamPos.lerp(desiredCamPos, 0.11);
-        currentLookAt.lerp(desiredLookAt, 0.11);
+        currentCamPos.lerp(desiredCamPos, 0.12);
+        currentLookAt.lerp(desiredLookAt, 0.12);
         camera.position.copy(currentCamPos);
         camera.lookAt(currentLookAt);
 
-        const isDeskLampOn = Boolean(lampStates.desk);
         if (deskLampLight) {
-          const targetDeskIntensity = isDeskLampOn ? (isNightMode ? 8.6 : 4.2) : 0;
-          deskLampLight.intensity += (targetDeskIntensity - deskLampLight.intensity) * 0.16;
+          const targetDesk = lampStates.desk ? (isNightMode ? 11.5 : 6.0) : 0;
+          deskLampLight.intensity += (targetDesk - deskLampLight.intensity) * 0.25;
         }
-        if (lampBeams.desk) lampBeams.desk.visible = isDeskLampOn;
-        if (lampGlowSprites.desk) lampGlowSprites.desk.visible = isDeskLampOn;
-
         for (let i = 0; i < rackLampLights.length; i++) {
           const entry = rackLampLights[i];
-          const isRackOn = Boolean(lampStates[entry.key]);
-          const targetRackIntensity = isRackOn ? (entry.baseIntensity * (isNightMode ? 1.55 : 0.85)) : 0;
-          entry.light.intensity += (targetRackIntensity - entry.light.intensity) * 0.16;
-          if (lampBeams[entry.key]) lampBeams[entry.key].visible = isRackOn;
-          if (lampGlowSprites[entry.key]) lampGlowSprites[entry.key].visible = isRackOn;
+          const isOn = Boolean(lampStates[entry.key]);
+          const targetRack = isOn ? entry.baseIntensity * (isNightMode ? 2.4 : 1.2) : 0;
+          entry.light.intensity += (targetRack - entry.light.intensity) * 0.25;
         }
 
         updateClockHands();
+        updateLampSwitchProjections();
         renderer.render(scene, camera);
-        updateLampSwitchPositions();
       }
 
-      init();
-      animationFrameId = requestAnimationFrame(animate);
+      window.addEventListener('DOMContentLoaded', () => {
+        init();
+        if (renderer && scene && camera) animationFrameId = requestAnimationFrame(animate);
+      });
     })();
   </script>
 </body>
