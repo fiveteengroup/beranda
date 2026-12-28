@@ -11,15 +11,15 @@
     "gateTargetRatio": 0,
     "lampStates": {
       "desk": false,
-      "rack-0": false,
-      "rack-1": false,
+      "rack-0": true,
+      "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-28T06:52:41.246Z"
+    "updatedAt": "2026-12-28T07:46:04.759Z"
   },
   "products": [
     {
-      "id": "rack_1_rack_1_1798438764028",
+      "id": "rack_1_rack_1_rack_1_1798438764028",
       "title": "IndoBeat Breakbeat",
       "category": "RAK 1",
       "size": "10 pcs",
