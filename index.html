@@ -35,7 +35,7 @@
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
       border-radius: 16px;
     }
-    /* Top-most transparent PNG brand logo overlay (non-interactive) */
+    /* Top-most transparent PNG brand logo overlay (non-interactive, dual-layer synced crossfade) */
     .top-brand-logo {
       position: absolute;
       top: 12px;
@@ -48,11 +48,16 @@
       pointer-events: none;
       z-index: 25;
       display: none;
+      opacity: 0;
       transform-origin: top center;
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+      transition: opacity 0.28s ease;
     }
     .top-brand-logo.visible {
       display: block;
+    }
+    .top-brand-logo.active-layer {
+      opacity: 1;
     }
     canvas#scene {
       display: block;
@@ -952,8 +957,8 @@
       gap: 10px;
     }
     .logo-preview-box {
-      width: 84px;
-      height: 42px;
+      width: 96px;
+      height: 46px;
       border-radius: 10px;
       border: 1px dashed rgba(148, 163, 184, 0.55);
       background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 10px 10px;
@@ -964,6 +969,9 @@
       flex-shrink: 0;
       padding: 4px;
     }
+    .logo-preview-box.night-bg {
+      background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 10px 10px;
+    }
     .logo-preview-box img {
       max-width: 100%;
       max-height: 100%;
@@ -972,6 +980,43 @@
     }
     .logo-preview-box img.has-logo {
       display: block;
+    }
+    .logo-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .logo-slot-card {
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .logo-slot-card.active-mode {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+    .logo-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .logo-mode-pill {
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      color: inherit;
+    }
+    .logo-slot-card.active-mode .logo-mode-pill {
+      background: rgba(16, 185, 129, 0.22);
+      color: #10b981;
     }
     .rack-tabs {
       display: grid;
@@ -1315,7 +1360,8 @@
         font-size: 16px;
       }
       .product-grid-row,
-      .product-grid-3 {
+      .product-grid-3,
+      .logo-pair-grid {
         grid-template-columns: 1fr;
       }
       .logo-upload-row {
@@ -1365,8 +1411,9 @@
 </head>
 <body class="night-mode">
   <div id="stage916" aria-label="9:16 3D Stage">
-    <!-- Top-most transparent PNG Logo overlay -->
-    <img id="topBrandLogo" class="top-brand-logo" alt="Logo Toko" />
+    <!-- Top-most transparent PNG Logo overlays (dual-layer crossfade synced with Day/Night) -->
+    <img id="topBrandLogoDay" class="top-brand-logo" alt="Logo Toko Siang" />
+    <img id="topBrandLogoNight" class="top-brand-logo active-layer" alt="Logo Toko Malam" />
 
     <canvas id="scene"></canvas>
 
@@ -1493,7 +1540,7 @@
       </div>
 
       <p id="ownerLoginDesc" class="modal-desc">
-        Masuk menggunakan GitHub Personal Access Token untuk membuka kontrol Folding Gate, logo toko, dan manajemen produk di Rak 1–3.
+        Masuk menggunakan GitHub Personal Access Token untuk membuka kontrol Folding Gate, logo toko siang/malam, dan manajemen produk di Rak 1–3.
       </p>
 
       <div id="ownerProfileCard" class="owner-profile">
@@ -1533,7 +1580,7 @@
 
       <div id="ownerStatusBox" class="status-box" role="status"></div>
 
-      <!-- Owner-only Panel: Top PNG Logo URL + Rack 1–3 Product Manager + GitHub Sync -->
+      <!-- Owner-only Panel: Top PNG Logo URL (Day & Night) + Rack 1–3 Product Manager + GitHub Sync -->
       <div id="ownerProductsSection" class="owner-products-section">
         <div class="owner-subtabs" role="tablist" aria-label="Menu Owner Panel">
           <button type="button" class="owner-subtab active" data-owner-tab="products" role="tab" aria-selected="true">Produk Rak</button>
@@ -1620,36 +1667,69 @@
           </div>
         </div>
 
-        <!-- Tab 2: Logo Toko URL Direct Image (Owner Only) -->
+        <!-- Tab 2: Logo Toko 2 Gambar (Siang & Malam) -->
         <div id="ownerTabBranding" class="owner-tab-pane">
           <div class="panel-card">
             <div class="panel-section-head">
-              <span class="panel-section-title">Logo Brand Paling Atas</span>
-              <span class="panel-section-sub">Overlay 9:16</span>
+              <span class="panel-section-title">Logo Brand Siang &amp; Malam</span>
+              <span id="ownerLogoStatus" class="panel-section-sub">Sinkron Otomatis</span>
             </div>
-            <div class="field-group">
-              <label for="ownerLogoUrlInput" class="field-label">URL Gambar Logo (Link Direct Image)</label>
-              <div class="logo-upload-row">
+
+            <div class="logo-pair-grid">
+              <!-- Logo Siang -->
+              <div id="logoCardDay" class="logo-slot-card">
+                <div class="logo-slot-head">
+                  <span>☀️ Logo Siang</span>
+                  <span class="logo-mode-pill">Day</span>
+                </div>
+                <div class="logo-upload-row">
+                  <div class="logo-preview-box" aria-label="Preview Logo Siang">
+                    <img id="ownerLogoDayPreview" alt="Preview Logo Siang" />
+                  </div>
+                  <span class="panel-section-sub" style="flex:1;">Tampil saat mode terang / siang.</span>
+                </div>
                 <input
-                  id="ownerLogoUrlInput"
+                  id="ownerLogoDayUrlInput"
                   type="url"
                   class="field-input"
-                  style="flex:1;"
-                  placeholder="https://lh3.googleusercontent.com/d/FILE_ID"
+                  placeholder="URL Logo Siang (PNG/WebP)"
                   autocomplete="off"
                 />
-                <div class="logo-preview-box" aria-label="Preview Logo">
-                  <img id="ownerLogoPreview" alt="Preview Logo PNG" />
+                <div class="gh-actions-row">
+                  <button type="button" id="saveOwnerLogoDayBtn" class="btn-primary" style="flex:1;min-height:34px;padding:6px 10px;font-size:12px;">Simpan Siang</button>
+                  <button type="button" id="removeOwnerLogoDayBtn" class="btn-mini-del">Hapus</button>
                 </div>
               </div>
-              <div class="gh-actions-row">
-                <span id="ownerLogoStatus" class="panel-section-sub">Belum ada</span>
-                <button type="button" id="saveOwnerLogoUrlBtn" class="btn-primary">Simpan Logo</button>
+
+              <!-- Logo Malam -->
+              <div id="logoCardNight" class="logo-slot-card active-mode">
+                <div class="logo-slot-head">
+                  <span>🌙 Logo Malam</span>
+                  <span class="logo-mode-pill">Night</span>
+                </div>
+                <div class="logo-upload-row">
+                  <div class="logo-preview-box night-bg" aria-label="Preview Logo Malam">
+                    <img id="ownerLogoNightPreview" alt="Preview Logo Malam" />
+                  </div>
+                  <span class="panel-section-sub" style="flex:1;">Tampil saat mode gelap / malam.</span>
+                </div>
+                <input
+                  id="ownerLogoNightUrlInput"
+                  type="url"
+                  class="field-input"
+                  placeholder="URL Logo Malam (PNG/WebP)"
+                  autocomplete="off"
+                />
+                <div class="gh-actions-row">
+                  <button type="button" id="saveOwnerLogoNightBtn" class="btn-primary" style="flex:1;min-height:34px;padding:6px 10px;font-size:12px;">Simpan Malam</button>
+                  <button type="button" id="removeOwnerLogoNightBtn" class="btn-mini-del">Hapus</button>
+                </div>
               </div>
             </div>
+
             <div class="gh-actions-row">
-              <span class="panel-section-sub">Gunakan dock arrow di kanan bawah untuk geser &amp; resize.</span>
-              <button type="button" id="removeOwnerLogoBtn" class="btn-mini-del">Hapus Logo</button>
+              <span class="panel-section-sub">Berganti bersamaan di overlay &amp; monitor 3D.</span>
+              <button type="button" id="removeBothLogosBtn" class="btn-mini-del">Hapus Keduanya</button>
             </div>
           </div>
         </div>
@@ -1808,6 +1888,8 @@
 
       const OWNER_SESSION_KEY = 'pos_owner_github_session_v1';
       const OWNER_LOGO_KEY = 'pos_owner_top_logo_png_v1';
+      const OWNER_LOGO_DAY_KEY = 'pos_owner_top_logo_day_v1';
+      const OWNER_LOGO_NIGHT_KEY = 'pos_owner_top_logo_night_v1';
       const OWNER_LOGO_TRANSFORM_KEY = 'pos_owner_top_logo_transform_v1';
       const RACKS_PRODUCTS_KEY = 'pos_racks_png_products_v1';
       const LEGACY_RACK1_KEY = 'pos_rack1_png_products_v2';
@@ -1821,7 +1903,8 @@
         path: 'projects.json',
         token: ''
       };
-      let ownerTopLogoDataUrl = '';
+      let ownerLogoDayUrl = '';
+      let ownerLogoNightUrl = '';
       let monitorBrandLogoImg = null;
       let monitorBrandLogoLoadedUrl = '';
       let logoControlsExpanded = false;
@@ -1851,6 +1934,13 @@
         return /^https?:\/\//i.test(url) || url.startsWith('data:image/');
       }
 
+      function getActiveModeLogoUrl() {
+        if (isNightMode) {
+          return ownerLogoNightUrl || ownerLogoDayUrl || '';
+        }
+        return ownerLogoDayUrl || ownerLogoNightUrl || '';
+      }
+
       function setLogoControlsExpanded(expanded) {
         logoControlsExpanded = Boolean(expanded);
         const dock = document.getElementById('logoDock');
@@ -1865,10 +1955,23 @@
 
       function restoreOwnerTopLogo() {
         try {
-          const saved = safeStorage.get(OWNER_LOGO_KEY);
-          if (saved && isValidImageUrl(saved)) {
-            ownerTopLogoDataUrl = normalizeDirectImageUrl(saved);
+          const savedDay = safeStorage.get(OWNER_LOGO_DAY_KEY);
+          const savedNight = safeStorage.get(OWNER_LOGO_NIGHT_KEY);
+          const savedLegacy = safeStorage.get(OWNER_LOGO_KEY);
+
+          if (savedDay && isValidImageUrl(savedDay)) {
+            ownerLogoDayUrl = normalizeDirectImageUrl(savedDay);
           }
+          if (savedNight && isValidImageUrl(savedNight)) {
+            ownerLogoNightUrl = normalizeDirectImageUrl(savedNight);
+          }
+          if (!ownerLogoNightUrl && savedLegacy && isValidImageUrl(savedLegacy)) {
+            ownerLogoNightUrl = normalizeDirectImageUrl(savedLegacy);
+          }
+          if (!ownerLogoDayUrl && ownerLogoNightUrl) {
+            ownerLogoDayUrl = ownerLogoNightUrl;
+          }
+
           const rawT = safeStorage.get(OWNER_LOGO_TRANSFORM_KEY);
           if (rawT) {
             const parsed = JSON.parse(rawT);
@@ -1885,40 +1988,87 @@
         applyTopBrandLogoUI();
       }
 
-      function saveOwnerTopLogo(url) {
+      function saveOwnerLogoSlot(mode, url) {
         const clean = normalizeDirectImageUrl(url);
-        if (!clean) {
-          ownerTopLogoDataUrl = '';
-          safeStorage.remove(OWNER_LOGO_KEY);
-          applyTopBrandLogoUI();
-          return true;
+        if (mode === 'day') {
+          ownerLogoDayUrl = clean;
+          if (clean) safeStorage.set(OWNER_LOGO_DAY_KEY, clean);
+          else safeStorage.remove(OWNER_LOGO_DAY_KEY);
+        } else {
+          ownerLogoNightUrl = clean;
+          if (clean) {
+            safeStorage.set(OWNER_LOGO_NIGHT_KEY, clean);
+            safeStorage.set(OWNER_LOGO_KEY, clean);
+          } else {
+            safeStorage.remove(OWNER_LOGO_NIGHT_KEY);
+            safeStorage.remove(OWNER_LOGO_KEY);
+          }
         }
-        ownerTopLogoDataUrl = clean;
-        const ok = safeStorage.set(OWNER_LOGO_KEY, clean);
         applyTopBrandLogoUI();
-        return ok;
+        return true;
+      }
+
+      function syncLogoLayerTransform(el, visible, active) {
+        if (!el) return;
+        const s = (Number(logoTransform.scale) || 100) / 100;
+        const tx = Number(logoTransform.x) || 0;
+        const ty = Number(logoTransform.y) || 12;
+        el.style.top = ty + 'px';
+        el.style.transform = 'translateX(calc(-50% + ' + tx + 'px)) scale(' + s + ')';
+        el.classList.toggle('visible', Boolean(visible));
+        el.classList.toggle('active-layer', Boolean(visible && active));
       }
 
       function applyTopBrandLogoUI() {
-        const logoImg = document.getElementById('topBrandLogo');
-        const previewImg = document.getElementById('ownerLogoPreview');
+        const dayLogoEl = document.getElementById('topBrandLogoDay');
+        const nightLogoEl = document.getElementById('topBrandLogoNight');
+        const dayPreview = document.getElementById('ownerLogoDayPreview');
+        const nightPreview = document.getElementById('ownerLogoNightPreview');
+        const dayCard = document.getElementById('logoCardDay');
+        const nightCard = document.getElementById('logoCardNight');
+        const dayInput = document.getElementById('ownerLogoDayUrlInput');
+        const nightInput = document.getElementById('ownerLogoNightUrlInput');
         const statusEl = document.getElementById('ownerLogoStatus');
         const toggleBtn = document.getElementById('logoToggleBtn');
-        const urlInput = document.getElementById('ownerLogoUrlInput');
 
         if (toggleBtn) {
           toggleBtn.textContent = logoTransform.open ? 'Tutup' : 'Buka';
           toggleBtn.classList.toggle('active', Boolean(logoTransform.open));
         }
 
-        const logoUrl = normalizeDirectImageUrl(ownerTopLogoDataUrl);
-        if (urlInput && document.activeElement !== urlInput) {
-          urlInput.value = logoUrl;
+        if (dayCard) dayCard.classList.toggle('active-mode', !isNightMode);
+        if (nightCard) nightCard.classList.toggle('active-mode', isNightMode);
+
+        if (dayInput && document.activeElement !== dayInput) dayInput.value = ownerLogoDayUrl;
+        if (nightInput && document.activeElement !== nightInput) nightInput.value = ownerLogoNightUrl;
+
+        const dayUrl = normalizeDirectImageUrl(ownerLogoDayUrl || ownerLogoNightUrl);
+        const nightUrl = normalizeDirectImageUrl(ownerLogoNightUrl || ownerLogoDayUrl);
+
+        if (dayPreview) {
+          if (ownerLogoDayUrl) { dayPreview.src = ownerLogoDayUrl; dayPreview.classList.add('has-logo'); }
+          else { dayPreview.removeAttribute('src'); dayPreview.classList.remove('has-logo'); }
+        }
+        if (nightPreview) {
+          if (ownerLogoNightUrl) { nightPreview.src = ownerLogoNightUrl; nightPreview.classList.add('has-logo'); }
+          else { nightPreview.removeAttribute('src'); nightPreview.classList.remove('has-logo'); }
         }
 
-        if (logoUrl) {
-          if (monitorBrandLogoLoadedUrl !== logoUrl) {
-            monitorBrandLogoLoadedUrl = logoUrl;
+        if (dayLogoEl) {
+          if (dayUrl) dayLogoEl.src = dayUrl;
+          else dayLogoEl.removeAttribute('src');
+          syncLogoLayerTransform(dayLogoEl, Boolean(logoTransform.open && dayUrl), !isNightMode);
+        }
+        if (nightLogoEl) {
+          if (nightUrl) nightLogoEl.src = nightUrl;
+          else nightLogoEl.removeAttribute('src');
+          syncLogoLayerTransform(nightLogoEl, Boolean(logoTransform.open && nightUrl), isNightMode);
+        }
+
+        const activeUrl = normalizeDirectImageUrl(getActiveModeLogoUrl());
+        if (activeUrl) {
+          if (monitorBrandLogoLoadedUrl !== activeUrl) {
+            monitorBrandLogoLoadedUrl = activeUrl;
             const mImg = new Image();
             mImg.crossOrigin = 'anonymous';
             mImg.onload = () => {
@@ -1929,36 +2079,16 @@
               monitorBrandLogoImg = null;
               redrawMonitorScreen();
             };
-            mImg.src = logoUrl;
-          }
-          if (logoImg) {
-            logoImg.src = logoUrl;
-            const s = (Number(logoTransform.scale) || 100) / 100;
-            const tx = Number(logoTransform.x) || 0;
-            const ty = Number(logoTransform.y) || 12;
-            logoImg.style.top = ty + 'px';
-            logoImg.style.transform = 'translateX(calc(-50% + ' + tx + 'px)) scale(' + s + ')';
-            logoImg.classList.toggle('visible', Boolean(logoTransform.open));
-          }
-          if (previewImg) {
-            previewImg.src = logoUrl;
-            previewImg.classList.add('has-logo');
+            mImg.src = activeUrl;
           }
           if (statusEl) {
-            statusEl.textContent = logoTransform.open ? 'Logo Aktif' : 'Logo Disembunyikan';
+            const modeLabel = isNightMode ? 'Malam' : 'Siang';
+            statusEl.textContent = logoTransform.open ? ('Sinkron (' + modeLabel + ')') : 'Disembunyikan';
             statusEl.style.color = logoTransform.open ? '#10b981' : '#f59e0b';
           }
         } else {
           monitorBrandLogoImg = null;
           monitorBrandLogoLoadedUrl = '';
-          if (logoImg) {
-            logoImg.removeAttribute('src');
-            logoImg.classList.remove('visible');
-          }
-          if (previewImg) {
-            previewImg.removeAttribute('src');
-            previewImg.classList.remove('has-logo');
-          }
           if (statusEl) {
             statusEl.textContent = 'Belum ada';
             statusEl.style.color = '#64748b';
@@ -2010,6 +2140,7 @@
             const nightBtn = document.getElementById('nightToggle');
             if (nightBtn) nightBtn.setAttribute('aria-pressed', String(isNightMode));
             applyLightingMode();
+            applyTopBrandLogoUI();
             saveSceneState();
           }
         }
@@ -3575,8 +3706,9 @@
         ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
         ctx.fillRect(0, 0, w, 92);
 
+        const activeLogoUrl = normalizeDirectImageUrl(getActiveModeLogoUrl());
         const hasMonitorLogo = Boolean(
-          ownerTopLogoDataUrl &&
+          activeLogoUrl &&
           monitorBrandLogoImg &&
           monitorBrandLogoImg.complete &&
           monitorBrandLogoImg.naturalWidth > 0
@@ -3645,7 +3777,7 @@
           ctx.fillText('LOGO PNG', boxX + boxW / 2, boxY + boxH / 2 - 6);
           ctx.fillStyle = '#94a3b8';
           ctx.font = '600 22px Inter, system-ui, sans-serif';
-          ctx.fillText('Atur di Owner Panel', boxX + boxW / 2, boxY + boxH / 2 + 34);
+          ctx.fillText('Atur Siang/Malam di Panel', boxX + boxW / 2, boxY + boxH / 2 + 34);
           ctx.textAlign = 'left';
         }
 
@@ -4001,48 +4133,70 @@
           });
         }
 
-        const ownerLogoUrlInput = document.getElementById('ownerLogoUrlInput');
-        const saveOwnerLogoUrlBtn = document.getElementById('saveOwnerLogoUrlBtn');
-        const removeOwnerLogoBtn = document.getElementById('removeOwnerLogoBtn');
+        const dayUrlInput = document.getElementById('ownerLogoDayUrlInput');
+        const nightUrlInput = document.getElementById('ownerLogoNightUrlInput');
+        const saveDayBtn = document.getElementById('saveOwnerLogoDayBtn');
+        const saveNightBtn = document.getElementById('saveOwnerLogoNightBtn');
+        const removeDayBtn = document.getElementById('removeOwnerLogoDayBtn');
+        const removeNightBtn = document.getElementById('removeOwnerLogoNightBtn');
+        const removeBothBtn = document.getElementById('removeBothLogosBtn');
 
-        const commitLogoUrl = () => {
+        const commitLogoSlot = (mode) => {
           if (!ownerSession) {
             setOwnerStatus('error', 'Pengaturan logo hanya bisa diakses di Owner Panel setelah login.');
             return;
           }
-          const raw = ownerLogoUrlInput ? ownerLogoUrlInput.value : '';
+          const inputEl = mode === 'day' ? dayUrlInput : nightUrlInput;
+          const raw = inputEl ? inputEl.value : '';
           const normalized = normalizeDirectImageUrl(raw);
           if (!normalized || !isValidImageUrl(normalized)) {
-            setOwnerStatus('error', 'Masukkan URL gambar logo yang valid (https://lh3.googleusercontent.com/d/...).');
+            setOwnerStatus('error', 'Masukkan URL gambar logo ' + (mode === 'day' ? 'Siang' : 'Malam') + ' yang valid.');
             return;
           }
           logoTransform.open = true;
           saveLogoTransform();
-          if (saveOwnerTopLogo(normalized)) {
-            setOwnerStatus('success', 'Logo toko tersimpan dan akan tetap menempel.');
-          }
+          saveOwnerLogoSlot(mode, normalized);
+          setOwnerStatus('success', 'Logo ' + (mode === 'day' ? 'Siang' : 'Malam') + ' tersimpan.');
         };
 
-        if (saveOwnerLogoUrlBtn) saveOwnerLogoUrlBtn.addEventListener('click', commitLogoUrl);
-        if (ownerLogoUrlInput) {
-          ownerLogoUrlInput.addEventListener('change', commitLogoUrl);
-          ownerLogoUrlInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              commitLogoUrl();
-            }
+        if (saveDayBtn) saveDayBtn.addEventListener('click', () => commitLogoSlot('day'));
+        if (saveNightBtn) saveNightBtn.addEventListener('click', () => commitLogoSlot('night'));
+        if (dayUrlInput) {
+          dayUrlInput.addEventListener('change', () => commitLogoSlot('day'));
+          dayUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); commitLogoSlot('day'); }
           });
         }
-
-        if (removeOwnerLogoBtn) {
-          removeOwnerLogoBtn.addEventListener('click', () => {
-            if (!ownerSession) {
-              setOwnerStatus('error', 'Hanya Owner yang bisa menghapus logo.');
-              return;
-            }
-            saveOwnerTopLogo('');
-            if (ownerLogoUrlInput) ownerLogoUrlInput.value = '';
-            setOwnerStatus('success', 'Logo toko dihapus.');
+        if (nightUrlInput) {
+          nightUrlInput.addEventListener('change', () => commitLogoSlot('night'));
+          nightUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); commitLogoSlot('night'); }
+          });
+        }
+        if (removeDayBtn) {
+          removeDayBtn.addEventListener('click', () => {
+            if (!ownerSession) return;
+            saveOwnerLogoSlot('day', '');
+            if (dayUrlInput) dayUrlInput.value = '';
+            setOwnerStatus('success', 'Logo Siang dihapus.');
+          });
+        }
+        if (removeNightBtn) {
+          removeNightBtn.addEventListener('click', () => {
+            if (!ownerSession) return;
+            saveOwnerLogoSlot('night', '');
+            if (nightUrlInput) nightUrlInput.value = '';
+            setOwnerStatus('success', 'Logo Malam dihapus.');
+          });
+        }
+        if (removeBothBtn) {
+          removeBothBtn.addEventListener('click', () => {
+            if (!ownerSession) return;
+            saveOwnerLogoSlot('day', '');
+            saveOwnerLogoSlot('night', '');
+            if (dayUrlInput) dayUrlInput.value = '';
+            if (nightUrlInput) nightUrlInput.value = '';
+            setOwnerStatus('success', 'Logo Siang dan Malam dihapus.');
           });
         }
 
@@ -4226,6 +4380,7 @@
             document.body.classList.toggle('night-mode', isNightMode);
             nightBtn.setAttribute('aria-pressed', String(isNightMode));
             applyLightingMode();
+            applyTopBrandLogoUI();
             saveSceneState();
           });
         }
