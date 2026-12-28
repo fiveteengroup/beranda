@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Fiveteen Group</title>
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="preconnect" href="https://api.github.com" crossorigin />
@@ -2259,7 +2262,7 @@
             <div class="product-grid-row">
               <div class="field-group">
                 <label for="ghSyncPathInput" class="field-label">File Path</label>
-                <input id="ghSyncPathInput" type="text" class="field-input" value="projects.json" />
+                <input id="ghSyncPathInput" type="text" class="field-input" value="projects-3d.json" />
               </div>
               <div class="field-group">
                 <label for="ghSyncTokenInput" class="field-label">Token (Opsional)</label>
@@ -2431,7 +2434,7 @@
       let ghSyncConfig = {
         repo: 'arisplrfifteen/product-arisplrfifteen',
         branch: 'main',
-        path: 'projects.json',
+        path: 'projects-3d.json',
         token: '',
         autoPush: true
       };
@@ -3876,7 +3879,7 @@
         const branch = (branchEl ? branchEl.value.trim() : '') || ghSyncConfig.branch || 'main';
         const path = (pathEl ? pathEl.value.trim() : '') || ghSyncConfig.path || 'projects.json';
         const customToken = tokenEl ? tokenEl.value.trim() : '';
-        const token = customToken || ghSyncConfig.token || ownerAuthToken;
+        const token = customToken || ghSyncConfig.token || ownerAuthToken || '';
         const autoPush = autoPushEl ? Boolean(autoPushEl.checked) : ghSyncConfig.autoPush !== false;
 
         return { repo, branch, path, token, customToken, autoPush };
@@ -4011,7 +4014,10 @@
         });
 
         racksProducts = nextRacks;
-        safeStorage.set(RACKS_PRODUCTS_KEY, JSON.stringify(racksProducts));
+        const savedOk = safeStorage.set(RACKS_PRODUCTS_KEY, JSON.stringify(racksProducts));
+        if (!savedOk && !ownerSession) {
+          console.warn('localStorage terbatas/penuh, memakai data GitHub di memori.');
+        }
         preloadAllRackProductImages(racksProducts);
         renderRacksTo3DScene();
         return count;
@@ -4226,7 +4232,9 @@
 
       function startRealtimeSyncLoop(initialPromise) {
         if (!initialPromise) {
-          fetchRemoteProjectsJson(true, false);
+          fetchRemoteProjectsJson(false, true);
+        } else {
+          initialPromise.catch(() => fetchRemoteProjectsJson(false, true));
         }
         if (realtimePollTimer) clearInterval(realtimePollTimer);
         realtimePollTimer = setInterval(() => {
@@ -5661,6 +5669,10 @@
               ownerSession = verifiedUser;
               ownerAuthToken = token;
               const serialized = JSON.stringify(verifiedUser);
+              if (rememberCheckbox && rememberCheckbox.checked) {
+                ghSyncConfig.token = token;
+                safeStorage.set(GH_SYNC_CONFIG_KEY, JSON.stringify(ghSyncConfig));
+              }
               if (rememberCheckbox && rememberCheckbox.checked) {
                 safeStorage.set(OWNER_SESSION_KEY, serialized);
                 try { window.sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
