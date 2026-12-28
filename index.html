@@ -1781,7 +1781,7 @@
           <div class="panel-card">
             <div class="panel-section-head">
               <span class="panel-section-title">GitHub Sync (projects.json)</span>
-              <span class="panel-section-sub">Realtime Polling + API</span>
+              <span class="panel-section-sub">Cache-Friendly + API</span>
             </div>
             <div class="product-grid-row">
               <div class="field-group">
@@ -1805,7 +1805,7 @@
             </div>
             <label class="check-row">
               <input id="autoPushGithubCheckbox" type="checkbox" checked />
-              <span>Auto-publish perubahan Produk &amp; Logo ke GitHub secara realtime</span>
+              <span>Auto-publish perubahan Produk &amp; Logo ke GitHub (hemat debounce)</span>
             </label>
             <div class="gh-actions-row">
               <button type="button" id="pullGithubProjectsBtn" class="btn-secondary">Pull Sekarang</button>
@@ -1844,7 +1844,7 @@
       })();
       const MAX_PIXEL_RATIO = isLowMemoryDevice ? 1.25 : 2;
       const TARGET_FRAME_MS = isLowMemoryDevice ? 1000 / 30 : 0;
-      const REALTIME_POLL_MS = isLowMemoryDevice ? 15000 : 6000;
+      const REALTIME_POLL_MS = isLowMemoryDevice ? 60000 : 30000;
       const MAX_TEXTURE_CACHE = isLowMemoryDevice ? 18 : 64;
       let lastRenderTimeMs = 0;
 
@@ -3279,14 +3279,19 @@
         if (isPullingRemote) return;
         const cfg = readGhSyncForm();
         if (!cfg.repo) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setRealtimePillStatus('error', 'OFFLINE');
+          return;
+        }
         isPullingRemote = true;
         if (!silent) setRealtimePillStatus('syncing', 'SYNC');
         try {
           let parsed = null;
           let rawSignature = '';
 
-          const rawUrl = 'https://raw.githubusercontent.com/' + cfg.repo + '/' + encodeURIComponent(cfg.branch) + '/' + cfg.path + '?t=' + Date.now();
-          const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+          // Tanpa cache-busting (?t=...) agar browser HTTP cache & CDN ETag bisa menghemat kuota
+          const rawUrl = 'https://raw.githubusercontent.com/' + cfg.repo + '/' + encodeURIComponent(cfg.branch) + '/' + cfg.path;
+          const rawRes = await fetch(rawUrl, { cache: 'default' });
           if (rawRes.ok) {
             const text = await rawRes.text();
             rawSignature = text;
@@ -3313,7 +3318,7 @@
             lastRemoteSyncHash = rawSignature;
             const imported = applyPulledProjectsJson(parsed);
             if (!silent) {
-              setGhSyncStatus('success', 'Sinkronisasi realtime: ' + imported + ' produk & logo diperbarui.');
+              setGhSyncStatus('success', 'Sinkronisasi: ' + imported + ' produk & logo diperbarui.');
             }
           }
           setRealtimePillStatus('live', 'LIVE');
@@ -3364,7 +3369,7 @@
           const serialized = JSON.stringify(payload, null, 2);
           const base64Content = window.btoa(unescape(encodeURIComponent(serialized)));
           const body = {
-            message: 'Realtime sync rack products & logo via 3D Cashier',
+            message: 'Sync rack products & logo via 3D Cashier',
             content: base64Content,
             branch: cfg.branch
           };
@@ -3399,18 +3404,20 @@
         if (autoPushDebounceTimer) clearTimeout(autoPushDebounceTimer);
         autoPushDebounceTimer = setTimeout(() => {
           pushProjectsToGitHub(true);
-        }, 1400);
+        }, 4000);
       }
 
       function startRealtimeSyncLoop() {
         fetchRemoteProjectsJson(true);
         if (realtimePollTimer) clearInterval(realtimePollTimer);
         realtimePollTimer = setInterval(() => {
-          if (document.hidden) return;
+          if (document.hidden || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
           fetchRemoteProjectsJson(true);
         }, REALTIME_POLL_MS);
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) fetchRemoteProjectsJson(true);
+          if (!document.hidden && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            fetchRemoteProjectsJson(true);
+          }
         });
       }
 
