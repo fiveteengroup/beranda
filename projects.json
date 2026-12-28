@@ -15,24 +15,9 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-28T08:40:34.790Z"
+    "updatedAt": "2026-12-28T08:42:45.956Z"
   },
   "products": [
-    {
-      "id": "rack_1_1798447221820",
-      "title": "Indobeat ENAFF",
-      "category": "RAK 1",
-      "size": "10 pcs",
-      "article": "arisplrfifteen -",
-      "rackIndex": 0,
-      "shelfIndex": 2,
-      "colIndex": 0,
-      "depthCount": 10,
-      "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1BLSUkgq_v7gN61MEiVyWA-e3wsHvhy8G",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20ENAFF",
-      "isRackProduct": true
-    },
     {
       "id": "rack_1_rack_1_rack_1_1798446711989",
       "title": "Indobeat HipDut",
