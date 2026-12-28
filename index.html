@@ -86,6 +86,7 @@
     .lamp-toggle[aria-pressed="true"] {
       background: rgba(255, 251, 235, 0.95);
       border-color: #f59e0b;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
     }
     .toggle-pill {
       position: relative;
@@ -1412,6 +1413,18 @@
       let lastAutoClockNightState = null;
       let deskLampLight, lampBulbMat;
       let rackLampLights = [];
+      let lampBeams = {
+        desk: null,
+        'rack-0': null,
+        'rack-1': null,
+        'rack-2': null
+      };
+      let lampGlowSprites = {
+        desk: null,
+        'rack-0': null,
+        'rack-1': null,
+        'rack-2': null
+      };
       let lampAnchors = {};
       let lampButtons = {};
       let lampStates = {
@@ -1750,6 +1763,12 @@
           if (bulbEntry && bulbEntry.mesh) {
             bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
           }
+          if (lampBeams[key]) {
+            lampBeams[key].visible = isOn;
+          }
+          if (lampGlowSprites[key]) {
+            lampGlowSprites[key].visible = isOn;
+          }
         });
 
         if (deskGroup) deskGroup.position.x = currentGroupX;
@@ -1843,6 +1862,39 @@
         tex.needsUpdate = true;
       }
 
+      function createLampGlowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createRadialGradient(128, 128, 6, 128, 128, 126);
+        grad.addColorStop(0, 'rgba(255, 252, 232, 1)');
+        grad.addColorStop(0.25, 'rgba(255, 230, 165, 0.85)');
+        grad.addColorStop(0.6, 'rgba(251, 191, 36, 0.28)');
+        grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createBeamTexture() {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0, 'rgba(255, 248, 220, 0.36)');
+        grad.addColorStop(0.45, 'rgba(255, 234, 168, 0.14)');
+        grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
       function init() {
         try {
           stageEl = document.getElementById('stage916');
@@ -1859,7 +1911,7 @@
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
           renderer.shadowMap.enabled = false;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 1.08;
+          renderer.toneMappingExposure = 1.24;
 
           scene = new THREE.Scene();
           scene.background = new THREE.Color(isNightMode ? 0x172236 : 0xffffff);
@@ -1871,13 +1923,13 @@
           setupLighting();
           buildEnvironment();
           buildCashierDesk();
-          buildDeskPendantLamp();
+          buildDeskPendantLamp(0, 0.72, -0.04, 7.5);
           buildStainlessRack(1.82, 0.014, 0.0, 0);
-          buildDeskPendantLamp(1.82, 0.72, -0.04, 1.35);
+          buildDeskPendantLamp(1.82, 0.72, -0.04, 8.8);
           buildStainlessRack(2.84, 0.014, 0.0, 0);
-          buildDeskPendantLamp(2.84, 0.72, -0.04, 1.35);
+          buildDeskPendantLamp(2.84, 0.72, -0.04, 8.8);
           buildStainlessRack(3.86, 0.014, 0.0, 0);
-          buildDeskPendantLamp(3.86, 0.72, -0.04, 1.35);
+          buildDeskPendantLamp(3.86, 0.72, -0.04, 8.8);
           buildSmallMonitor();
           buildRealTimeWallClock();
           buildFoldingGate();
@@ -2522,8 +2574,11 @@
               transparent: true,
               alphaTest: 0.08,
               side: THREE.DoubleSide,
-              roughness: 0.55,
-              metalness: 0.05
+              roughness: 0.42,
+              metalness: 0.04,
+              emissive: new THREE.Color(0xfff1cc),
+              emissiveMap: tex,
+              emissiveIntensity: 0.16
             });
 
             const mesh = new THREE.Mesh(geom, mat);
@@ -2976,7 +3031,7 @@
         const x = typeof posX === 'number' ? posX : 0;
         const y = typeof posY === 'number' ? posY : 0.72;
         const z = typeof posZ === 'number' ? posZ : -0.04;
-        const intensity = typeof lightIntensity === 'number' ? lightIntensity : 2.2;
+        const intensity = typeof lightIntensity === 'number' ? lightIntensity : 8.2;
 
         const lampGroup = new THREE.Group();
         lampGroup.position.set(x, y, z);
@@ -2984,7 +3039,7 @@
         const cordMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 });
         const shadeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.72, side: THREE.DoubleSide });
         const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.9 });
-        const bulbOnMat = new THREE.MeshBasicMaterial({ color: 0xffedd5 });
+        const bulbOnMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
         const bulbOffMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
         if (!lampBulbMat) {
           lampBulbMat = bulbOnMat;
@@ -3011,12 +3066,47 @@
         rim.position.set(0, 1.61, 0);
         lampGroup.add(rim);
 
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), bulbOffMat);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.076, 16, 16), bulbOffMat);
         bulb.position.set(0, 1.67, 0);
         lampGroup.add(bulb);
 
-        const pointLight = new THREE.PointLight(0xffd699, 0, 4.8, 1.6);
-        pointLight.position.set(0, 1.56, 0.05);
+        // Glow sprite di sekitar bohlam saat menyala
+        const glowTex = createLampGlowTexture();
+        const glowSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTex,
+            color: 0xffefb8,
+            transparent: true,
+            opacity: 0.92,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        glowSprite.position.set(0, 1.65, 0.04);
+        glowSprite.scale.set(0.95, 0.95, 1);
+        glowSprite.visible = false;
+        lampGroup.add(glowSprite);
+
+        // Kerucut sorot cahaya lembut ke arah produk di bawahnya
+        const beamTex = createBeamTexture();
+        const beamGeom = new THREE.CylinderGeometry(0.25, 0.72, 1.68, 28, 1, true);
+        const beamMat = new THREE.MeshBasicMaterial({
+          map: beamTex,
+          color: 0xffe8a3,
+          transparent: true,
+          opacity: 0.55,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const beamMesh = new THREE.Mesh(beamGeom, beamMat);
+        beamMesh.position.set(0, 0.77, 0.06);
+        beamMesh.visible = false;
+        lampGroup.add(beamMesh);
+
+        // Lampu sorot utama terang dengan jangkauan luas
+        const pointLight = new THREE.PointLight(0xfff1cc, 0, 8.5, 1.15);
+        pointLight.position.set(0, 1.54, 0.24);
         lampGroup.add(pointLight);
 
         const sideAnchor = new THREE.Object3D();
@@ -3026,12 +3116,17 @@
         if (x === 0) {
           deskLampLight = pointLight;
           lampBulbs.desk = { mesh: bulb, onMat: bulbOnMat, offMat: bulbOffMat };
+          lampBeams.desk = beamMesh;
+          lampGlowSprites.desk = glowSprite;
           lampAnchors.desk = sideAnchor;
         } else {
           const rackIndex = rackLampLights.length;
-          rackLampLights.push({ light: pointLight, baseIntensity: intensity, key: 'rack-' + rackIndex });
-          lampBulbs['rack-' + rackIndex] = { mesh: bulb, onMat: bulbOnMat, offMat: bulbOffMat };
-          lampAnchors['rack-' + rackIndex] = sideAnchor;
+          const key = 'rack-' + rackIndex;
+          rackLampLights.push({ light: pointLight, baseIntensity: intensity, key: key });
+          lampBulbs[key] = { mesh: bulb, onMat: bulbOnMat, offMat: bulbOffMat };
+          lampBeams[key] = beamMesh;
+          lampGlowSprites[key] = glowSprite;
+          lampAnchors[key] = sideAnchor;
         }
 
         deskGroup.add(lampGroup);
@@ -3975,6 +4070,12 @@
             if (bulbEntry && bulbEntry.mesh) {
               bulbEntry.mesh.material = isOn ? bulbEntry.onMat : bulbEntry.offMat;
             }
+            if (lampBeams[key]) {
+              lampBeams[key].visible = isOn;
+            }
+            if (lampGlowSprites[key]) {
+              lampGlowSprites[key].visible = isOn;
+            }
             saveSceneState();
           });
         });
@@ -4245,16 +4346,50 @@
 
         if (deskLampLight) {
           deskLampLight.intensity = lampStates.desk
-            ? 2.1 + 0.12 * Math.sin(t * 0.0025)
+            ? 7.5 + 0.35 * Math.sin(t * 0.0025)
             : 0;
         }
+        if (lampBeams.desk) {
+          lampBeams.desk.visible = Boolean(lampStates.desk);
+          if (lampStates.desk) {
+            lampBeams.desk.material.opacity = 0.52 + 0.05 * Math.sin(t * 0.0025);
+          }
+        }
+        if (lampGlowSprites.desk) {
+          lampGlowSprites.desk.visible = Boolean(lampStates.desk);
+        }
 
+        let anyRackLampOn = false;
         for (let i = 0; i < rackLampLights.length; i++) {
           const item = rackLampLights[i];
           const isOn = lampStates[item.key] !== false;
+          if (isOn) anyRackLampOn = true;
           item.light.intensity = isOn
-            ? item.baseIntensity + 0.08 * Math.sin(t * 0.0025 + i * 0.9)
+            ? item.baseIntensity + 0.42 * Math.sin(t * 0.0025 + i * 0.9)
             : 0;
+          if (lampBeams[item.key]) {
+            lampBeams[item.key].visible = isOn;
+            if (isOn) {
+              lampBeams[item.key].material.opacity = 0.56 + 0.06 * Math.sin(t * 0.0025 + i * 0.9);
+            }
+          }
+          if (lampGlowSprites[item.key]) {
+            lampGlowSprites[item.key].visible = isOn;
+          }
+        }
+
+        // Angkat sedikit emissive produk saat lampu sorot rak menyala agar detail PNG menonjol
+        for (let r = 0; r < rackProductMeshGroups.length; r++) {
+          const grp = rackProductMeshGroups[r];
+          const rackOn = lampStates['rack-' + r] !== false;
+          if (!grp) continue;
+          const targetEmissive = rackOn ? 0.52 : 0.06;
+          for (let m = 0; m < grp.children.length; m++) {
+            const mat = grp.children[m].material;
+            if (mat && typeof mat.emissiveIntensity === 'number') {
+              mat.emissiveIntensity += (targetEmissive - mat.emissiveIntensity) * 0.16;
+            }
+          }
         }
 
         currentParallaxX += (targetParallaxX - currentParallaxX) * 0.06;
