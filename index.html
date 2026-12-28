@@ -35,6 +35,25 @@
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
       border-radius: 16px;
     }
+    /* Top-most transparent PNG brand logo overlay (non-interactive) */
+    .top-brand-logo {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 72%;
+      max-height: 76px;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 25;
+      display: none;
+      transform-origin: top center;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    }
+    .top-brand-logo.visible {
+      display: block;
+    }
     canvas#scene {
       display: block;
       width: 100%;
@@ -94,14 +113,22 @@
     .lamp-toggle[aria-pressed="true"] .toggle-knob {
       transform: translateX(13px);
     }
-    /* Top-right floating controls inside 9:16 stage */
+    /* Top-left floating controls inside 9:16 stage */
     .top-controls {
       position: absolute;
       top: 14px;
-      right: 14px;
+      left: 14px;
+      right: auto;
       display: flex;
       align-items: center;
       gap: 8px;
+      z-index: 30;
+    }
+    /* Top-right floating Night/Day toggle inside 9:16 stage */
+    .night-toggle-wrap {
+      position: absolute;
+      top: 14px;
+      right: 14px;
       z-index: 30;
     }
     .owner-btn,
@@ -149,14 +176,11 @@
     body:not(.night-mode) .night-toggle .moon-icon {
       display: none;
     }
-    .night-toggle[aria-pressed="true"] .toggle-pill {
-      background: #334155;
-    }
-    .night-toggle[aria-pressed="true"] .toggle-knob {
-      transform: translateX(13px);
-    }
-    .night-toggle[aria-pressed="false"] .toggle-pill {
-      background: #f59e0b;
+    .night-toggle {
+      padding: 8px;
+      width: 36px;
+      height: 36px;
+      justify-content: center;
     }
     .owner-btn.logged-in {
       border-color: #10b981;
@@ -293,6 +317,136 @@
       opacity: 1;
       pointer-events: auto;
     }
+
+    /* Owner-only Bottom-Right Space-Saving Logo Arrow Control Dock */
+    .logo-dock {
+      position: absolute;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      right: 14px;
+      display: none;
+      align-items: center;
+      gap: 0;
+      padding: 4px;
+      max-width: calc(100% - 28px);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      z-index: 30;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, gap 0.22s ease, padding 0.22s ease;
+    }
+    .logo-dock.visible {
+      display: inline-flex;
+    }
+    .logo-dock.expanded {
+      gap: 8px;
+      padding: 6px 8px;
+    }
+    body.night-mode .logo-dock {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.22);
+    }
+    .logo-nav-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(16, 185, 129, 0.16);
+      color: #059669;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease, border-color 0.18s ease;
+    }
+    body.night-mode .logo-nav-btn {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.18);
+    }
+    .logo-nav-btn:active {
+      transform: scale(0.95);
+    }
+    .logo-dock.expanded .logo-nav-btn {
+      background: #10b981;
+      color: #052e16;
+      border-color: #10b981;
+    }
+    .logo-nav-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+    .logo-controls-drawer {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: max-width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+    }
+    .logo-dock.expanded .logo-controls-drawer {
+      max-width: 420px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .logo-arrow-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .logo-cluster-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      opacity: 0.78;
+      padding: 0 3px;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .logo-arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s ease, transform 0.12s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    body.night-mode .logo-arrow-btn {
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+    .logo-arrow-btn:hover {
+      border-color: #10b981;
+      color: #10b981;
+    }
+    .logo-arrow-btn:active {
+      transform: scale(0.9);
+      background: #10b981;
+      color: #052e16;
+      border-color: #10b981;
+    }
+    .logo-arrow-btn svg {
+      width: 14px;
+      height: 14px;
+    }
     .gate-btn {
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(148, 163, 184, 0.14);
@@ -312,6 +466,11 @@
       background: #f59e0b;
       color: #0f172a;
       border-color: #f59e0b;
+    }
+    .logo-dock .gate-btn.active {
+      background: #10b981;
+      color: #052e16;
+      border-color: #10b981;
     }
     .gate-slider-wrap {
       display: flex;
@@ -651,6 +810,35 @@
     .owner-products-section.active {
       display: flex;
     }
+    /* Owner-only Top Logo PNG Upload Card */
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .logo-preview-box {
+      width: 84px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.55);
+      background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .logo-preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .logo-preview-box img.has-logo {
+      display: block;
+    }
     .rack-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -807,39 +995,67 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
     }
     @media (max-width: 480px) {
       #stage916 {
         border-radius: 0;
       }
+      .top-brand-logo {
+        top: 14px;
+        max-width: 68%;
+        max-height: 64px;
+      }
       .top-controls {
         top: 12px;
-        right: 12px;
+        left: 12px;
+        right: auto;
         gap: 6px;
+      }
+      .night-toggle-wrap {
+        top: 12px;
+        right: 12px;
       }
       .gate-dock {
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         left: 12px;
+        max-width: calc(50% - 16px);
+      }
+      .logo-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        max-width: calc(50% - 16px);
+      }
+      .gate-dock.expanded,
+      .logo-dock.expanded {
         max-width: calc(100% - 24px);
+        z-index: 32;
       }
       .gate-dock.expanded .gate-controls-drawer {
-        max-width: 316px;
+        max-width: 240px;
       }
-      .gate-dock.expanded .gate-controls-drawer {
-        max-width: 286px;
+      .logo-dock.expanded .logo-controls-drawer {
+        max-width: 310px;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .logo-arrow-btn {
+        width: 26px;
+        height: 26px;
       }
       .gate-slider-wrap {
-        min-width: 78px;
+        min-width: 72px;
       }
       input[type="range"].gate-slider {
-        width: 50px;
+        width: 46px;
       }
       .owner-btn,
       .night-toggle {
         padding: 7px 10px;
+      }
+      .night-toggle {
+        padding: 7px;
+        width: 34px;
+        height: 34px;
       }
       .modal-backdrop {
         align-items: center;
@@ -851,9 +1067,6 @@
         border-radius: 24px;
         padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
         border: 1px solid rgba(15, 23, 42, 0.12);
-      }
-      .modal-card::before {
-        display: none;
       }
       .modal-header {
         top: -16px;
@@ -873,6 +1086,10 @@
       }
       .file-upload-box input[type="file"] {
         width: 100%;
+      }
+      .logo-upload-row {
+        flex-direction: column;
+        align-items: stretch;
       }
     }
     /* Floating focus bar when zoomed into a product or monitor */
@@ -924,6 +1141,9 @@
 </head>
 <body class="night-mode">
   <div id="stage916" aria-label="9:16 3D Stage">
+    <!-- Top-most transparent PNG Logo overlay -->
+    <img id="topBrandLogo" class="top-brand-logo" alt="Logo Toko" />
+
     <canvas id="scene"></canvas>
 
     <!-- Floating bar shown when zoomed into a clicked rack product or monitor -->
@@ -941,7 +1161,9 @@
         <img id="ownerAvatar" class="owner-avatar" alt="Owner avatar" />
         <span id="ownerBtnLabel" style="display:none;">Owner Login</span>
       </button>
+    </div>
 
+    <div class="night-toggle-wrap">
       <button type="button" id="nightToggle" class="night-toggle" aria-pressed="true" aria-label="Toggle Malam / Siang" title="Toggle Malam / Siang">
         <span class="mode-icon moon-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor">
@@ -954,7 +1176,6 @@
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
           </svg>
         </span>
-        <span class="toggle-pill"><span class="toggle-knob"></span></span>
       </button>
     </div>
 
@@ -974,6 +1195,45 @@
           <span id="gatePercentLabel" class="gate-slider-label">100%</span>
         </div>
         <button type="button" id="gateCloseBtn" class="gate-btn active">Tutup</button>
+      </div>
+    </div>
+
+    <!-- Space-saving Logo Arrow Control Icon + Collapsible Drawer (Owner Only) -->
+    <div id="logoDock" class="logo-dock" role="group" aria-label="Kontrol Arrow Logo">
+      <button type="button" id="logoNavToggle" class="logo-nav-btn" aria-expanded="false" aria-controls="logoControlsDrawer" aria-label="Kontrol Logo" title="Kontrol Logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M8 12h8"></path>
+          <path d="M12 8v8"></path>
+        </svg>
+      </button>
+      <div id="logoControlsDrawer" class="logo-controls-drawer">
+        <button type="button" id="logoToggleBtn" class="gate-btn active">Buka</button>
+        <div class="logo-arrow-cluster" role="group" aria-label="Ukuran Logo">
+          <span class="logo-cluster-tag">Size</span>
+          <button type="button" id="logoShrinkBtn" class="logo-arrow-btn" aria-label="Perkecil Logo" title="Perkecil Logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+          </button>
+          <button type="button" id="logoGrowBtn" class="logo-arrow-btn" aria-label="Perbesar Logo" title="Perbesar Logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="logo-arrow-cluster" role="group" aria-label="Geser Kiri Kanan Logo">
+          <button type="button" id="logoLeftBtn" class="logo-arrow-btn" aria-label="Geser Logo ke Kiri" title="Geser Kiri">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" id="logoRightBtn" class="logo-arrow-btn" aria-label="Geser Logo ke Kanan" title="Geser Kanan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="logo-arrow-cluster" role="group" aria-label="Geser Atas Bawah Logo">
+          <button type="button" id="logoUpBtn" class="logo-arrow-btn" aria-label="Geser Logo ke Atas" title="Geser Atas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+          </button>
+          <button type="button" id="logoDownBtn" class="logo-arrow-btn" aria-label="Geser Logo ke Bawah" title="Geser Bawah">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1040,8 +1300,27 @@
 
       <div id="ownerStatusBox" class="status-box" role="status"></div>
 
-      <!-- Owner Rack 1–3 Transparent PNG Product Manager -->
+      <!-- Owner-only Panel: Top PNG Logo Upload + Rack 1–3 Product Manager -->
       <div id="ownerProductsSection" class="owner-products-section">
+        <!-- Upload Logo PNG Transparan Paling Atas (Owner Only) -->
+        <div class="panel-card">
+          <div class="field-group">
+            <label for="ownerLogoPngInput" class="field-label">Upload Logo PNG Transparan (Paling Atas)</label>
+            <div class="logo-upload-row">
+              <div class="file-upload-box" style="flex:1;">
+                <input id="ownerLogoPngInput" type="file" accept="image/png" />
+                <span id="ownerLogoStatus" style="font-size:11px;color:#64748b;white-space:nowrap;">Default</span>
+              </div>
+              <div class="logo-preview-box" aria-label="Preview Logo">
+                <img id="ownerLogoPreview" alt="Preview Logo PNG" />
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" id="removeOwnerLogoBtn" class="btn-mini-del">Hapus Logo</button>
+          </div>
+        </div>
+
         <div class="rack-tabs" role="tablist" aria-label="Pilih Rak">
           <button type="button" class="rack-tab active" data-rack="0" role="tab" aria-selected="true">
             <span>Rak 1</span>
@@ -1225,10 +1504,20 @@
 
       // Storage keys untuk mencegah reset ulang saat refresh halaman
       const OWNER_SESSION_KEY = 'pos_owner_github_session_v1';
+      const OWNER_LOGO_KEY = 'pos_owner_top_logo_png_v1';
+      const OWNER_LOGO_TRANSFORM_KEY = 'pos_owner_top_logo_transform_v1';
       const RACKS_PRODUCTS_KEY = 'pos_racks_png_products_v1';
       const LEGACY_RACK1_KEY = 'pos_rack1_png_products_v2';
       const SCENE_STATE_KEY = 'pos_scene_persistent_state_v1';
       let ownerSession = null;
+      let ownerTopLogoDataUrl = '';
+      let logoControlsExpanded = false;
+      let logoTransform = {
+        open: true,
+        scale: 100,
+        x: 0,
+        y: 12
+      };
       let activeRackIndex = 0;
       let rackGroups = [];
       let rackProductMeshGroups = [null, null, null];
@@ -1236,6 +1525,112 @@
       let pendingPngDataUrl = '';
       let pendingPngAspect = 1;
       const loadedProductTextures = {};
+
+      // Apply transparent PNG brand logo at the very top of the 9:16 stage
+      function applyTopBrandLogoUI() {
+        const logoImg = document.getElementById('topBrandLogo');
+        const previewImg = document.getElementById('ownerLogoPreview');
+        const statusEl = document.getElementById('ownerLogoStatus');
+        const toggleBtn = document.getElementById('logoToggleBtn');
+
+        if (toggleBtn) {
+          toggleBtn.textContent = logoTransform.open ? 'Tutup' : 'Buka';
+          toggleBtn.classList.toggle('active', Boolean(logoTransform.open));
+        }
+
+        if (ownerTopLogoDataUrl) {
+          if (logoImg) {
+            logoImg.src = ownerTopLogoDataUrl;
+            const s = (Number(logoTransform.scale) || 100) / 100;
+            const tx = Number(logoTransform.x) || 0;
+            const ty = Number(logoTransform.y) || 12;
+            logoImg.style.top = ty + 'px';
+            logoImg.style.transform = 'translateX(calc(-50% + ' + tx + 'px)) scale(' + s + ')';
+            logoImg.classList.toggle('visible', Boolean(logoTransform.open));
+          }
+          if (previewImg) {
+            previewImg.src = ownerTopLogoDataUrl;
+            previewImg.classList.add('has-logo');
+          }
+          if (statusEl) {
+            statusEl.textContent = logoTransform.open ? 'PNG Aktif' : 'PNG Disembunyikan';
+            statusEl.style.color = logoTransform.open ? '#10b981' : '#f59e0b';
+          }
+        } else {
+          if (logoImg) {
+            logoImg.removeAttribute('src');
+            logoImg.classList.remove('visible');
+          }
+          if (previewImg) {
+            previewImg.removeAttribute('src');
+            previewImg.classList.remove('has-logo');
+          }
+          if (statusEl) {
+            statusEl.textContent = 'Belum ada';
+            statusEl.style.color = '#64748b';
+          }
+        }
+      }
+
+      function setLogoControlsExpanded(expanded) {
+        logoControlsExpanded = Boolean(expanded);
+        const dock = document.getElementById('logoDock');
+        const navBtn = document.getElementById('logoNavToggle');
+        if (dock) {
+          dock.classList.toggle('expanded', logoControlsExpanded);
+        }
+        if (navBtn) {
+          navBtn.setAttribute('aria-expanded', String(logoControlsExpanded));
+        }
+      }
+
+      function saveLogoTransform() {
+        try {
+          window.localStorage.setItem(OWNER_LOGO_TRANSFORM_KEY, JSON.stringify(logoTransform));
+        } catch (err) {
+          console.warn('Gagal menyimpan transform logo:', err);
+        }
+      }
+
+      function restoreOwnerTopLogo() {
+        try {
+          const saved = window.localStorage.getItem(OWNER_LOGO_KEY);
+          if (saved && saved.startsWith('data:image/png')) {
+            ownerTopLogoDataUrl = saved;
+          }
+          const rawTransform = window.localStorage.getItem(OWNER_LOGO_TRANSFORM_KEY);
+          if (rawTransform) {
+            const parsed = JSON.parse(rawTransform);
+            if (parsed && typeof parsed === 'object') {
+              logoTransform = {
+                open: typeof parsed.open === 'boolean' ? parsed.open : true,
+                scale: typeof parsed.scale === 'number' ? THREE.MathUtils.clamp(parsed.scale, 25, 320) : 100,
+                x: typeof parsed.x === 'number' ? THREE.MathUtils.clamp(parsed.x, -220, 220) : 0,
+                y: typeof parsed.y === 'number' ? THREE.MathUtils.clamp(parsed.y, -40, 260) : 0
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to restore top logo:', err);
+        }
+        applyTopBrandLogoUI();
+      }
+
+      function saveOwnerTopLogo(dataUrl) {
+        try {
+          if (dataUrl) {
+            window.localStorage.setItem(OWNER_LOGO_KEY, dataUrl);
+          } else {
+            window.localStorage.removeItem(OWNER_LOGO_KEY);
+          }
+          ownerTopLogoDataUrl = dataUrl || '';
+          applyTopBrandLogoUI();
+          return true;
+        } catch (err) {
+          setOwnerStatus('error', 'Gagal menyimpan logo PNG (kuota penyimpanan penuh).');
+          return false;
+        }
+      }
 
       // Simpan & pulihkan state tampilan (Malam/Siang, Lampu, Posisi Gate, Posisi Geser Rak, Tab Aktif)
       function saveSceneState() {
@@ -1491,6 +1886,7 @@
           applyLightingMode();
           fitCameraToViewport();
           bindEvents();
+          restoreOwnerTopLogo();
           restoreOwnerSession();
           restoreRacksProducts();
         } catch (err) {
@@ -1555,8 +1951,7 @@
         topWheel.position.set(0, GATE_HEIGHT - 0.01, 0);
         const botWheel = new THREE.Mesh(wheelGeom, accentMat);
         botWheel.position.set(0, 0.042, 0);
-        leaf.carriage.add(topWheel);
-        leaf.carriage.add(botWheel);
+        leaf.carriage.add(topWheel, botWheel);
         gateWheels.push(topWheel, botWheel);
 
         leaf.group.add(leaf.carriage);
@@ -1659,8 +2054,7 @@
           wallMat,
           plinthMat
         );
-        gateRootGroup.add(leftWall);
-        gateRootGroup.add(rightWall);
+        gateRootGroup.add(leftWall, rightWall);
 
         const leftOuterPost = new THREE.Mesh(
           new THREE.BoxGeometry(0.08, GATE_HEIGHT + 0.06, 0.16),
@@ -1692,8 +2086,7 @@
 
         leftLeaf = createGateLeaf(GATE_LEFT_ANCHOR_X, 1, railMat, slatMat, scissorMat, accentMat);
         rightLeaf = createGateLeaf(GATE_RIGHT_ANCHOR_X, -1, railMat, slatMat, scissorMat, accentMat);
-        gateRootGroup.add(leftLeaf.group);
-        gateRootGroup.add(rightLeaf.group);
+        gateRootGroup.add(leftLeaf.group, rightLeaf.group);
 
         hangingTagGroup = new THREE.Group();
         hangingTagGroup.position.set(0, 0.82, 0.12);
@@ -1889,6 +2282,7 @@
         const loginDesc = document.getElementById('ownerLoginDesc');
         const modalTitle = document.getElementById('ownerModalTitle');
         const gateDock = document.getElementById('gateDock');
+        const logoDock = document.getElementById('logoDock');
 
         if (ownerSession && ownerSession.login) {
           btn.classList.add('logged-in');
@@ -1910,6 +2304,7 @@
           logoutBtn.style.display = 'inline-flex';
           if (productsSection) productsSection.classList.add('active');
           if (gateDock) gateDock.classList.add('visible');
+          if (logoDock) logoDock.classList.add('visible');
         } else {
           btn.classList.remove('logged-in');
           btn.setAttribute('aria-label', 'Owner Settings');
@@ -1925,7 +2320,9 @@
           logoutBtn.style.display = 'none';
           if (productsSection) productsSection.classList.remove('active');
           setGateControlsExpanded(false);
+          setLogoControlsExpanded(false);
           if (gateDock) gateDock.classList.remove('visible');
+          if (logoDock) logoDock.classList.remove('visible');
         }
 
         redrawMonitorScreen();
@@ -3109,6 +3506,15 @@
         const gateOpenBtn = document.getElementById('gateOpenBtn');
         const gateCloseBtn = document.getElementById('gateCloseBtn');
         const gateSlider = document.getElementById('gateSlider');
+        const logoDock = document.getElementById('logoDock');
+        const logoNavToggle = document.getElementById('logoNavToggle');
+        const logoToggleBtn = document.getElementById('logoToggleBtn');
+        const logoShrinkBtn = document.getElementById('logoShrinkBtn');
+        const logoGrowBtn = document.getElementById('logoGrowBtn');
+        const logoLeftBtn = document.getElementById('logoLeftBtn');
+        const logoRightBtn = document.getElementById('logoRightBtn');
+        const logoUpBtn = document.getElementById('logoUpBtn');
+        const logoDownBtn = document.getElementById('logoDownBtn');
 
         const ensureOwnerForGate = () => {
           if (!ownerSession) {
@@ -3119,15 +3525,86 @@
           return true;
         };
 
-        if (gateDock) {
-          gateDock.addEventListener('pointerdown', (e) => e.stopPropagation());
-          gateDock.addEventListener('click', (e) => e.stopPropagation());
-        }
+        const ensureOwnerForLogo = () => {
+          if (!ownerSession) {
+            openModal();
+            setOwnerStatus('error', 'Login sebagai Owner untuk mengontrol Logo.');
+            return false;
+          }
+          return true;
+        };
+
         if (gateNavToggle) {
           gateNavToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!ensureOwnerForGate()) return;
+            setLogoControlsExpanded(false);
             setGateControlsExpanded(!gateControlsExpanded);
+          });
+        }
+
+        if (logoDock) {
+          logoDock.addEventListener('pointerdown', (e) => e.stopPropagation());
+          logoDock.addEventListener('click', (e) => e.stopPropagation());
+        }
+        if (logoNavToggle) {
+          logoNavToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!ensureOwnerForLogo()) return;
+            setGateControlsExpanded(false);
+            setLogoControlsExpanded(!logoControlsExpanded);
+          });
+        }
+        if (logoToggleBtn) {
+          logoToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!ensureOwnerForLogo()) return;
+            logoTransform.open = !logoTransform.open;
+            saveLogoTransform();
+            applyTopBrandLogoUI();
+          });
+        }
+        const nudgeLogo = (key, delta, minVal, maxVal) => {
+          if (!ensureOwnerForLogo()) return;
+          logoTransform.open = true;
+          logoTransform[key] = THREE.MathUtils.clamp((Number(logoTransform[key]) || 0) + delta, minVal, maxVal);
+          saveLogoTransform();
+          applyTopBrandLogoUI();
+        };
+        if (logoShrinkBtn) {
+          logoShrinkBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            nudgeLogo('scale', -15, 25, 320);
+          });
+        }
+        if (logoGrowBtn) {
+          logoGrowBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            nudgeLogo('scale', 20, 25, 320);
+          });
+        }
+        if (logoLeftBtn) {
+          logoLeftBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            nudgeLogo('x', -14, -220, 220);
+          });
+        }
+        if (logoRightBtn) {
+          logoRightBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            nudgeLogo('x', 14, -220, 220);
+          });
+        }
+        if (logoUpBtn) {
+          logoUpBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            nudgeLogo('y', -12, -40, 260);
+          });
+        }
+        if (logoDownBtn) {
+          logoDownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            nudgeLogo('y', 12, -40, 260);
           });
         }
         if (gateOpenBtn) {
@@ -3178,6 +3655,7 @@
         const openModal = () => {
           lastModalOpenAt = Date.now();
           setOwnerStatus('', '');
+          applyTopBrandLogoUI();
           syncRackTabsUI();
           renderRackProductListUI();
           if (ownerModal) ownerModal.classList.add('open');
@@ -3213,6 +3691,67 @@
               closeModal();
             }
             backdropPointerDownOnOverlay = false;
+          });
+        }
+
+        // Owner-only Top Transparent PNG Logo upload & removal
+        const ownerLogoPngInput = document.getElementById('ownerLogoPngInput');
+        const removeOwnerLogoBtn = document.getElementById('removeOwnerLogoBtn');
+
+        if (ownerLogoPngInput) {
+          ownerLogoPngInput.addEventListener('change', (e) => {
+            if (!ownerSession) {
+              ownerLogoPngInput.value = '';
+              setOwnerStatus('error', 'Upload logo PNG hanya bisa diakses di Owner Panel setelah login.');
+              return;
+            }
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.type !== 'image/png' && !file.name.toLowerCase().endsWith('.png')) {
+              ownerLogoPngInput.value = '';
+              setOwnerStatus('error', 'Gunakan file PNG transparan (.png).');
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+              const rawDataUrl = String(reader.result || '');
+              const img = new Image();
+              img.onload = () => {
+                const maxW = 960;
+                const maxH = 320;
+                const scale = Math.min(1, maxW / Math.max(img.width || 1, 1), maxH / Math.max(img.height || 1, 1));
+                const cw = Math.max(1, Math.round(img.width * scale));
+                const ch = Math.max(1, Math.round(img.height * scale));
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = cw;
+                offCanvas.height = ch;
+                const offCtx = offCanvas.getContext('2d');
+                offCtx.imageSmoothingEnabled = true;
+                offCtx.imageSmoothingQuality = 'high';
+                offCtx.clearRect(0, 0, cw, ch);
+                offCtx.drawImage(img, 0, 0, cw, ch);
+
+                const pngUrl = offCanvas.toDataURL('image/png');
+                if (saveOwnerTopLogo(pngUrl)) {
+                  setOwnerStatus('success', 'Logo PNG transparan berhasil dipasang di bagian paling atas.');
+                }
+                ownerLogoPngInput.value = '';
+              };
+              img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (removeOwnerLogoBtn) {
+          removeOwnerLogoBtn.addEventListener('click', () => {
+            if (!ownerSession) {
+              setOwnerStatus('error', 'Akses ditolak. Login sebagai Owner terlebih dahulu.');
+              return;
+            }
+            saveOwnerTopLogo('');
+            setOwnerStatus('success', 'Logo PNG paling atas telah dihapus.');
           });
         }
 
@@ -3260,6 +3799,7 @@
 
               if (tokenInput) tokenInput.value = '';
               updateOwnerUI();
+              applyTopBrandLogoUI();
               syncRackTabsUI();
               renderRackProductListUI();
               setOwnerStatus('success', 'Login berhasil sebagai @' + sessionData.login + '.');
@@ -3456,6 +3996,9 @@
           if (gateControlsExpanded && gateDock && !gateDock.contains(e.target)) {
             setGateControlsExpanded(false);
           }
+          if (logoControlsExpanded && logoDock && !logoDock.contains(e.target)) {
+            setLogoControlsExpanded(false);
+          }
 
           if (e.target === renderer.domElement && !isZoomedToMonitor && raycastGateHandle(e.clientX, e.clientY)) {
             if (!ownerSession) {
@@ -3604,6 +4147,8 @@
               closeModal();
             } else if (gateControlsExpanded) {
               setGateControlsExpanded(false);
+            } else if (logoControlsExpanded) {
+              setLogoControlsExpanded(false);
             } else if (focusedProductMesh || isZoomedToMonitor) {
               clearProductFocus();
             }
