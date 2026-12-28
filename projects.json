@@ -15,14 +15,15 @@
       "rack-1": false,
       "rack-2": true
     },
-    "updatedAt": "2026-12-28T05:49:29.254Z"
+    "updatedAt": "2026-12-28T06:01:26.580Z"
   },
   "products": [
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798419396791",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798419396791",
       "title": "IndoBeat",
       "category": "RAK 1",
       "size": "10 pcs",
+      "article": "",
       "rackIndex": 0,
       "shelfIndex": 2,
       "colIndex": 0,
@@ -33,10 +34,11 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798419473009",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798419473009",
       "title": "IndoBeat",
       "category": "RAK 1",
       "size": "10 pcs",
+      "article": "",
       "rackIndex": 0,
       "shelfIndex": 2,
       "colIndex": 1,
@@ -47,10 +49,11 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798419479846",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798419479846",
       "title": "Produk #3",
       "category": "RAK 1",
       "size": "10 pcs",
+      "article": "",
       "rackIndex": 0,
       "shelfIndex": 2,
       "colIndex": 2,
@@ -61,10 +64,11 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798419576155",
+      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798419576155",
       "title": "IndoBeat",
       "category": "RAK 1",
       "size": "10 pcs",
+      "article": "",
       "rackIndex": 0,
       "shelfIndex": 2,
       "colIndex": 3,
