@@ -16,7 +16,7 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T03:53:03.514Z"
+    "updatedAt": "2026-12-29T04:21:34.184Z"
   },
   "products": [
     {
@@ -122,6 +122,66 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1qWoOij0QMVrLNbPKtqfRSXKxQN6p1pjK",
       "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20BBHC",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798517905551_rx9xc",
+      "title": "ABC Chordify",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "rackIndex": 0,
+      "shelfIndex": 1,
+      "colIndex": 0,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/12H90W1SiucjUj1O0Fhyg4uNOXFohLV4X",
+      "downloadUrl": "https://drive.google.com/drive/search?q=ABC%20Chordify",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798517977154_0jhl8",
+      "title": "ABC Youtube To MP3",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "rackIndex": 0,
+      "shelfIndex": 1,
+      "colIndex": 1,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1VEiuP7J8vzFhdd6U_Dhs687pSLVhSsON",
+      "downloadUrl": "https://drive.google.com/drive/search?q=ABC%20Youtube%20To%20MP3",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798518040322_t56fp",
+      "title": "ABC Find BPM",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "rackIndex": 0,
+      "shelfIndex": 1,
+      "colIndex": 2,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1qV1mJulfIzU5ObWvVxlIBjeK616_66ov",
+      "downloadUrl": "https://drive.google.com/drive/search?q=ABC%20Find%20BPM",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798518085208_nwpl0",
+      "title": "ABC Vocal Remover",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "rackIndex": 0,
+      "shelfIndex": 1,
+      "colIndex": 3,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/14WqpUzNTRGfFxWEJn2miFqN0lgoOkGCg",
+      "downloadUrl": "https://drive.google.com/drive/search?q=ABC%20Vocal%20Remover",
       "isRackProduct": true
     }
   ]
