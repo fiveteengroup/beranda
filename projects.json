@@ -8,15 +8,15 @@
       "x": 0,
       "y": -40
     },
-    "gateTargetRatio": 1,
-    "gateUpdatedAt": 1798527811147,
+    "gateTargetRatio": 0,
+    "gateUpdatedAt": 1798528426350,
     "lampStates": {
       "desk": false,
       "rack-0": true,
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T07:03:55.493Z"
+    "updatedAt": "2026-12-29T07:22:48.242Z"
   },
   "products": [
     {
@@ -24,19 +24,11 @@
       "title": "Indobeat HipDut",
       "category": "RAK 1",
       "size": "10 pcs",
-      "article": "arisplrfifteen -",
+      "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20HipDut%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20HipDut%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20HipDut%20Lagu%203"
+          "label": "Ora Urus",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/ora-urus-hipdut-edit"
         }
       ],
       "rackIndex": 0,
@@ -45,7 +37,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1_-oaCbLkeGC_IAwfGjFpLPg82UVLkwnM",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20HipDut%20Lagu%201",
+      "downloadUrl": "https://sociabuzz.com/arisplrfifteen/p/ora-urus-hipdut-edit",
       "isRackProduct": true
     },
     {
@@ -53,19 +45,11 @@
       "title": "Indobeat Jungle Dutch",
       "category": "RAK 1",
       "size": "10 pcs",
-      "article": "arisplrfifteen -",
+      "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Jungle%20Dutch%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Jungle%20Dutch%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Jungle%20Dutch%20Lagu%203"
+          "label": "Side To Side",
+          "url": "https://lh3.googleusercontent.com/d/1KZd84mT5RgVJ0IS6dbiDU7FkHcmZNqsM"
         }
       ],
       "rackIndex": 0,
@@ -74,7 +58,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1q4tWEEQP7sKDcUJDEOHWq4V9BTsvzStN",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Jungle%20Dutch%20Lagu%201",
+      "downloadUrl": "https://lh3.googleusercontent.com/d/1KZd84mT5RgVJ0IS6dbiDU7FkHcmZNqsM",
       "isRackProduct": true
     },
     {
