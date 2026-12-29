@@ -16,7 +16,7 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T11:36:10.229Z"
+    "updatedAt": "2026-12-29T11:40:02.045Z"
   },
   "products": [
     {
@@ -117,93 +117,6 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1BLSUkgq_v7gN61MEiVyWA-e3wsHvhy8G",
       "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20ENAFF%20Lagu%201",
-      "isRackProduct": true
-    },
-    {
-      "id": "rack_1_1798448041290",
-      "title": "Indobeat Lambada",
-      "category": "RAK 1",
-      "size": "10 pcs",
-      "article": "arisplrfifteen -",
-      "tracks": [
-        {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%203"
-        }
-      ],
-      "rackIndex": 0,
-      "shelfIndex": 2,
-      "colIndex": 0,
-      "depthCount": 10,
-      "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1kHMmPjodYtsod6ILNNPpsvtjLhxvruHd",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%201",
-      "isRackProduct": true
-    },
-    {
-      "id": "rack_1_1798448320362",
-      "title": "Indobeat PLAT KT",
-      "category": "RAK 1",
-      "size": "10 pcs",
-      "article": "arisplrfifteen -",
-      "tracks": [
-        {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%203"
-        }
-      ],
-      "rackIndex": 0,
-      "shelfIndex": 2,
-      "colIndex": 1,
-      "depthCount": 10,
-      "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1vCpHWqKDfm_gAnvo_Pp5Sq1bM0dcL2Ly",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%201",
-      "isRackProduct": true
-    },
-    {
-      "id": "rack_1_1798448350125",
-      "title": "Indobeat BBHC",
-      "category": "RAK 1",
-      "size": "10 pcs",
-      "article": "arisplrfifteen -",
-      "tracks": [
-        {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%203"
-        }
-      ],
-      "rackIndex": 0,
-      "shelfIndex": 2,
-      "colIndex": 2,
-      "depthCount": 10,
-      "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1qWoOij0QMVrLNbPKtqfRSXKxQN6p1pjK",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%201",
       "isRackProduct": true
     },
     {
@@ -317,6 +230,93 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1UFb-IRMUVXkhznmEuMveY5Z1UqvRHBin",
       "downloadUrl": "https://x-minus.pro/ai",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_2_1798544314548_hnm08",
+      "title": "Indobeat Lambada",
+      "category": "RAK 2",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%203"
+        }
+      ],
+      "rackIndex": 1,
+      "shelfIndex": 3,
+      "colIndex": 0,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1kHMmPjodYtsod6ILNNPpsvtjLhxvruHd",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_2_1798544355824_3qe9x",
+      "title": "Indobeat PLAT KT",
+      "category": "RAK 2",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%203"
+        }
+      ],
+      "rackIndex": 1,
+      "shelfIndex": 3,
+      "colIndex": 1,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1vCpHWqKDfm_gAnvo_Pp5Sq1bM0dcL2Ly",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20PLAT%20KT%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_2_1798544388397_119jp",
+      "title": "Indobeat BBHC",
+      "category": "RAK 2",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%203"
+        }
+      ],
+      "rackIndex": 1,
+      "shelfIndex": 3,
+      "colIndex": 2,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1qWoOij0QMVrLNbPKtqfRSXKxQN6p1pjK",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%201",
       "isRackProduct": true
     }
   ]
