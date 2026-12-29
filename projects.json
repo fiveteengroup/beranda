@@ -16,7 +16,7 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T07:42:49.886Z"
+    "updatedAt": "2026-12-29T11:24:44.912Z"
   },
   "products": [
     {
@@ -214,16 +214,8 @@
       "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=ABC%20Chordify%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=ABC%20Chordify%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=ABC%20Chordify%20Lagu%203"
+          "label": "Chordify",
+          "url": "https://play.google.com/store/apps/details?id=net.chordify.chordify&pcampaignid=web_share"
         }
       ],
       "rackIndex": 0,
@@ -232,7 +224,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/12H90W1SiucjUj1O0Fhyg4uNOXFohLV4X",
-      "downloadUrl": "https://drive.google.com/drive/search?q=ABC%20Chordify%20Lagu%201",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=net.chordify.chordify&pcampaignid=web_share",
       "isRackProduct": true
     },
     {
