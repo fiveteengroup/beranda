@@ -16,7 +16,7 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T11:26:38.768Z"
+    "updatedAt": "2026-12-29T11:36:10.229Z"
   },
   "products": [
     {
@@ -296,6 +296,27 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/14WqpUzNTRGfFxWEJn2miFqN0lgoOkGCg",
       "downloadUrl": "https://drive.google.com/drive/search?q=ABC%20Vocal%20Remover%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798544166651_agy8q",
+      "title": "ABC X Minus Pro",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "Platfrom Audio",
+          "url": "https://x-minus.pro/ai"
+        }
+      ],
+      "rackIndex": 0,
+      "shelfIndex": 0,
+      "colIndex": 0,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1UFb-IRMUVXkhznmEuMveY5Z1UqvRHBin",
+      "downloadUrl": "https://x-minus.pro/ai",
       "isRackProduct": true
     }
   ]
