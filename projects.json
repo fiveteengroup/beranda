@@ -16,7 +16,7 @@
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T07:22:48.242Z"
+    "updatedAt": "2026-12-29T07:42:49.886Z"
   },
   "products": [
     {
@@ -49,7 +49,7 @@
       "tracks": [
         {
           "label": "Side To Side",
-          "url": "https://lh3.googleusercontent.com/d/1KZd84mT5RgVJ0IS6dbiDU7FkHcmZNqsM"
+          "url": "https://drive.google.com/file/d/1KZd84mT5RgVJ0IS6dbiDU7FkHcmZNqsM/view?usp=drivesdk"
         }
       ],
       "rackIndex": 0,
@@ -58,7 +58,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1q4tWEEQP7sKDcUJDEOHWq4V9BTsvzStN",
-      "downloadUrl": "https://lh3.googleusercontent.com/d/1KZd84mT5RgVJ0IS6dbiDU7FkHcmZNqsM",
+      "downloadUrl": "https://drive.google.com/file/d/1KZd84mT5RgVJ0IS6dbiDU7FkHcmZNqsM/view?usp=drivesdk",
       "isRackProduct": true
     },
     {
