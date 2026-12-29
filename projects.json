@@ -12,11 +12,11 @@
     "gateUpdatedAt": 1798528426350,
     "lampStates": {
       "desk": false,
-      "rack-0": false,
+      "rack-0": true,
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T12:22:31.361Z"
+    "updatedAt": "2026-12-29T13:36:20.966Z"
   },
   "products": [
     {
@@ -317,6 +317,35 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1AI2HRLtisKzXU8n8VRS-WrTMirXpuJ8R",
       "downloadUrl": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798551146894_nsxwg",
+      "title": "Arrange",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=Arrange%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=Arrange%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=Arrange%20Lagu%203"
+        }
+      ],
+      "rackIndex": 0,
+      "shelfIndex": 0,
+      "colIndex": 0,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1DxeVmfn5vkKpPEzDdnBkTm-q6KAwxm_l",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Arrange%20Lagu%201",
       "isRackProduct": true
     },
     {
