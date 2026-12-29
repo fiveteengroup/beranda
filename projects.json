@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": true
     },
-    "updatedAt": "2026-12-29T11:42:48.152Z"
+    "updatedAt": "2026-12-29T11:43:31.387Z"
   },
   "products": [
     {
@@ -311,7 +311,7 @@
         }
       ],
       "rackIndex": 1,
-      "shelfIndex": 2,
+      "shelfIndex": 1,
       "colIndex": 0,
       "depthCount": 10,
       "aspect": 0.75,
