@@ -12,11 +12,11 @@
     "gateUpdatedAt": 1798528426350,
     "lampStates": {
       "desk": false,
-      "rack-0": true,
-      "rack-1": true,
-      "rack-2": true
+      "rack-0": false,
+      "rack-1": false,
+      "rack-2": false
     },
-    "updatedAt": "2026-12-29T11:52:29.095Z"
+    "updatedAt": "2026-12-29T12:22:31.361Z"
   },
   "products": [
     {
@@ -201,6 +201,122 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1UFb-IRMUVXkhznmEuMveY5Z1UqvRHBin",
       "downloadUrl": "https://x-minus.pro/ai",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798546821784_pzq0w",
+      "title": "COMOT Samples",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Samples%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Samples%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Samples%20Lagu%203"
+        }
+      ],
+      "rackIndex": 0,
+      "shelfIndex": 2,
+      "colIndex": 0,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1kVBIwpN4-ZQL6GRFEsgO1PlCHbKsnl-Y",
+      "downloadUrl": "https://drive.google.com/drive/search?q=COMOT%20Samples%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798546859332_8djst",
+      "title": "COMOT Vocal",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Vocal%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Vocal%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Vocal%20Lagu%203"
+        }
+      ],
+      "rackIndex": 0,
+      "shelfIndex": 2,
+      "colIndex": 1,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1KcRIQWUZrmgRMmnAojnDZvB234EdiyhY",
+      "downloadUrl": "https://drive.google.com/drive/search?q=COMOT%20Vocal%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798546891466_58abz",
+      "title": "COMOT Drum",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%203"
+        }
+      ],
+      "rackIndex": 0,
+      "shelfIndex": 2,
+      "colIndex": 2,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1PiA3QXgR4Bln3IajuaNCEdEAK2FbX4fU",
+      "downloadUrl": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_1_1798546948302_g7mgv",
+      "title": "COMOT Fills",
+      "category": "RAK 1",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%203"
+        }
+      ],
+      "rackIndex": 0,
+      "shelfIndex": 2,
+      "colIndex": 3,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1AI2HRLtisKzXU8n8VRS-WrTMirXpuJ8R",
+      "downloadUrl": "https://drive.google.com/drive/search?q=COMOT%20Fills%20Lagu%201",
       "isRackProduct": true
     },
     {
