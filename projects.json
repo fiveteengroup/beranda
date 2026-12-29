@@ -8,18 +8,18 @@
       "x": 0,
       "y": -40
     },
-    "gateTargetRatio": 1,
+    "gateTargetRatio": 0,
     "lampStates": {
       "desk": false,
       "rack-0": false,
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-28T22:25:12.791Z"
+    "updatedAt": "2026-12-29T03:37:11.544Z"
   },
   "products": [
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_1798446711989",
+      "id": "rack_1_1798446711989",
       "title": "Indobeat HipDut",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -34,7 +34,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_1798445719029",
+      "id": "rack_1_1798445719029",
       "title": "Indobeat Jungle Dutch",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -49,7 +49,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_rack_1_1798438764028",
+      "id": "rack_1_1798438764028",
       "title": "Indobeat Breakbeat",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -64,7 +64,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798447913962",
+      "id": "rack_1_1798447913962",
       "title": "Indobeat ENAFF",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -79,7 +79,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_rack_1_1798448041290",
+      "id": "rack_1_1798448041290",
       "title": "Indobeat Lambada",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -94,7 +94,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798448320362",
+      "id": "rack_1_1798448320362",
       "title": "Indobeat PLAT KT",
       "category": "RAK 1",
       "size": "10 pcs",
@@ -109,7 +109,7 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_1_rack_1_rack_1_rack_1_1798448350125",
+      "id": "rack_1_1798448350125",
       "title": "Indobeat BBHC",
       "category": "RAK 1",
       "size": "10 pcs",
