@@ -8,14 +8,15 @@
       "x": 0,
       "y": -40
     },
-    "gateTargetRatio": 0,
+    "gateTargetRatio": 1,
+    "gateUpdatedAt": 1798516252555,
     "lampStates": {
       "desk": false,
       "rack-0": false,
       "rack-1": false,
       "rack-2": false
     },
-    "updatedAt": "2026-12-29T03:37:11.544Z"
+    "updatedAt": "2026-12-29T03:50:56.600Z"
   },
   "products": [
     {
