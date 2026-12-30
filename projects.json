@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T01:23:13.050Z"
+    "updatedAt": "2026-12-30T01:33:46.205Z"
   },
   "products": [
     {
@@ -107,6 +107,18 @@
         {
           "label": "Diamonds",
           "url": "https://sociabuzz.com/arisplrfifteen/p/dj-diamonds-breakbeat-2026"
+        },
+        {
+          "label": "Janan Janam",
+          "url": "https://drive.google.com/file/d/1oH1hmrZ5CcG8vgEkkxojY1P6887GOux5/view?usp=drivesdk"
+        },
+        {
+          "label": "Cios Adios",
+          "url": "https://drive.google.com/file/d/1E5VsAm3YbPQkPJCDene8q9GIkmKSdNP-/view?usp=drivesdk"
+        },
+        {
+          "label": "Aria HBRP",
+          "url": "https://drive.google.com/file/d/1EMZcJnzdFHz3Px1XyaFbuvoKcvUsM4Xy/view?usp=drivesdk"
         }
       ],
       "rackIndex": 0,
