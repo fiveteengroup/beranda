@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T01:37:31.955Z"
+    "updatedAt": "2026-12-30T01:39:03.611Z"
   },
   "products": [
     {
@@ -168,6 +168,10 @@
         {
           "label": "Cari Pokemon",
           "url": "https://drive.google.com/file/d/1052MohJcVw_ZiUThtKP_jGj0ut4qqckZ/view?usp=drivesdk"
+        },
+        {
+          "label": "Kamu Hoaxxx",
+          "url": "https://drive.google.com/file/d/1cjTCTCEnpnhXSmZ0tJ3zTW0AtfMUdyCR/view?usp=drivesdk"
         }
       ],
       "rackIndex": 0,
