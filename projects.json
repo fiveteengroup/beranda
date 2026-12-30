@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T03:39:41.936Z"
+    "updatedAt": "2026-12-30T03:43:42.068Z"
   },
   "products": [
     {
@@ -470,16 +470,16 @@
       "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%201"
+          "label": "Angker Lead",
+          "url": "https://drive.google.com/file/d/1CuecI-ea3d_j3oRTE3VzRgrCg2D4qqLa/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%202"
+          "label": "Drop Lead",
+          "url": "https://drive.google.com/file/d/1EF587NYC63D26Eq84EGcqtObJ5lHkFPy/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%203"
+          "label": "Haruskah Berakhir",
+          "url": "https://drive.google.com/file/d/1Kr-x2ZUEe57vl6DLjB3F0TdICCwgr1aN/view?usp=drivesdk"
         }
       ],
       "rackIndex": 1,
@@ -488,7 +488,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1qWoOij0QMVrLNbPKtqfRSXKxQN6p1pjK",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20BBHC%20Lagu%201",
+      "downloadUrl": "https://drive.google.com/file/d/1CuecI-ea3d_j3oRTE3VzRgrCg2D4qqLa/view?usp=drivesdk",
       "isRackProduct": true
     }
   ]
