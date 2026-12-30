@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T00:49:42.502Z"
+    "updatedAt": "2026-12-30T00:57:36.843Z"
   },
   "products": [
     {
@@ -73,16 +73,28 @@
       "article": "arisplrfifteen -",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakbeat%20Lagu%201"
+          "label": "Berondong Tua X Melodi Kane",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/dj-berondong-tua-x-melodi-kane-breakbeat"
         },
         {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakbeat%20Lagu%202"
+          "label": "Million Stars X Melodi Kane",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/million-stars-x-melodi-kane-breakbeat"
         },
         {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakbeat%20Lagu%203"
+          "label": "Aftershock X Melodi Kane",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/aftershock-breakbeat"
+        },
+        {
+          "label": "Chica Loca X Melodi Kane",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/chica-loca-breakbeat-melodi-viral-sound-kane"
+        },
+        {
+          "label": "Pure Love X Melodi Kane",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/dj-pure-love-breakbeat-melodi-viral-sound-kane"
+        },
+        {
+          "label": "Diamonds",
+          "url": "https://sociabuzz.com/arisplrfifteen/p/dj-diamonds-breakbeat-2026"
         }
       ],
       "rackIndex": 0,
@@ -91,7 +103,7 @@
       "depthCount": 10,
       "aspect": 0.78,
       "coverArt": "https://lh3.googleusercontent.com/d/1LpWKXOFGzi_lNIXiCMwJSHF8q7TPM3VG",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Breakbeat%20Lagu%201",
+      "downloadUrl": "https://sociabuzz.com/arisplrfifteen/p/dj-berondong-tua-x-melodi-kane-breakbeat",
       "isRackProduct": true
     },
     {
