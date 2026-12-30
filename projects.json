@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T01:39:03.611Z"
+    "updatedAt": "2026-12-30T03:37:48.664Z"
   },
   "products": [
     {
@@ -420,16 +420,16 @@
       "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%201"
+          "label": "Wali - Yank",
+          "url": "https://drive.google.com/file/d/1vHu_4Dus_YvrRDdtNT69s9eLWI1Zv-MS/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%202"
+          "label": "Tia Monika",
+          "url": "https://drive.google.com/file/d/1TqQjQK9YBTDYuj-tiZsFEywIe6Ty0Tgd/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%203"
+          "label": "Aku Meriang",
+          "url": "https://drive.google.com/file/d/1hvuH3QwibzmT2gZ7kiM0z5RB0L4e7wV6/view?usp=drivesdk"
         }
       ],
       "rackIndex": 1,
@@ -438,7 +438,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1kHMmPjodYtsod6ILNNPpsvtjLhxvruHd",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Lambada%20Lagu%201",
+      "downloadUrl": "https://drive.google.com/file/d/1vHu_4Dus_YvrRDdtNT69s9eLWI1Zv-MS/view?usp=drivesdk",
       "isRackProduct": true
     },
     {
