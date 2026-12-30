@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T06:14:56.686Z"
+    "updatedAt": "2026-12-30T06:15:45.331Z"
   },
   "products": [
     {
@@ -518,6 +518,35 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1MA3MUT8ChmI1frezZFWHihAxBEA0Xw-e",
       "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%201",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_3_1798611339393",
+      "title": "Indobeat Breakfunk",
+      "category": "RAK 3",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%203"
+        }
+      ],
+      "rackIndex": 2,
+      "shelfIndex": 3,
+      "colIndex": 0,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1gROTDwe0o9vVfoWt_5ceIVXb1dwM2bpz",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%201",
       "isRackProduct": true
     }
   ]
