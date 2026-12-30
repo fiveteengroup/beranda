@@ -1336,7 +1336,7 @@
       text-align: left;
     }
     .product-list {
-      max-height: 168px;
+      max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -1399,39 +1399,55 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .btn-mini-edit {
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.16);
-      color: #d97706;
+    .owner-icon-btn {
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.12);
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.15s ease;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
     }
-    body.night-mode .btn-mini-edit {
+    .owner-icon-btn:hover {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+    body.night-mode .owner-icon-btn:hover {
       color: #fbbf24;
     }
-    .btn-mini-edit:hover {
-      background: rgba(245, 158, 11, 0.26);
+    .owner-icon-btn.add-btn.active {
+      background: #10b981;
+      border-color: #10b981;
+      color: #052e16;
     }
-    .product-edit-drawer {
+    .owner-icon-btn.edit-btn.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #0f172a;
+    }
+    .owner-icon-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .owner-inline-form {
       display: none;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.05);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      margin-top: -2px;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.42);
     }
-    body.night-mode .product-edit-drawer {
-      background: rgba(15, 23, 42, 0.55);
-    }
-    .product-edit-drawer.open {
+    .owner-inline-form.open {
       display: flex;
+    }
+    .owner-inline-form.is-add-mode {
+      border-color: rgba(16, 185, 129, 0.48);
     }
     .panel-footer {
       display: flex;
@@ -1630,8 +1646,124 @@
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
+    }
+    .detail-owner-nav {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-owner-nav.visible {
+      display: inline-flex;
+    }
+    .detail-icon-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+    .detail-icon-nav-btn:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+    .detail-icon-nav-btn:active {
+      transform: scale(0.94);
+    }
+    .detail-icon-nav-btn.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #0f172a;
+    }
+    .detail-icon-nav-btn.add-btn.active {
+      background: #10b981;
+      border-color: #10b981;
+      color: #052e16;
+    }
+    body.night-mode .detail-icon-nav-btn {
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    }
+    body.night-mode .detail-icon-nav-btn:hover {
+      background: rgba(30, 41, 59, 0.98);
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
+    body.night-mode .detail-icon-nav-btn.active {
+      background: #fbbf24;
+      border-color: #fbbf24;
+      color: #0f172a;
+    }
+    body.night-mode .detail-icon-nav-btn.add-btn.active {
+      background: #34d399;
+      border-color: #34d399;
+      color: #052e16;
+    }
+    .detail-icon-nav-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+    /* Inline Owner Quick Form (Tambah / Edit) inside Lihat view */
+    .detail-owner-panel {
+      width: 100%;
+      max-width: 540px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+      color: #0f172a;
+    }
+    body.night-mode .detail-owner-panel {
+      background: rgba(15, 23, 42, 0.92);
+      border-color: rgba(251, 191, 36, 0.38);
+      color: #f8fafc;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+    }
+    .detail-owner-panel.open {
+      display: flex;
+    }
+    .detail-owner-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .detail-owner-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #d97706;
+    }
+    body.night-mode .detail-owner-badge {
+      color: #fbbf24;
+    }
+    .detail-owner-panel.is-add-mode {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .detail-owner-panel.is-add-mode .detail-owner-badge {
+      background: rgba(16, 185, 129, 0.18);
+      color: #10b981;
     }
     .detail-back-pill {
       display: inline-flex;
@@ -1849,6 +1981,95 @@
             </svg>
             <span>Kembali</span>
           </button>
+
+          <!-- Owner Icon Navigation: Tambah & Edit inside "Lihat" view -->
+          <div id="detailOwnerNav" class="detail-owner-nav" role="group" aria-label="Navigasi Owner Produk">
+            <button type="button" id="detailNavAddBtn" class="detail-icon-nav-btn add-btn" aria-label="Tambah Produk Baru" title="Tambah Produk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <button type="button" id="detailNavEditBtn" class="detail-icon-nav-btn edit-btn" aria-label="Edit Produk Ini" title="Edit Produk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Owner Form for Tambah / Edit Produk inside "Lihat" -->
+        <div id="detailOwnerPanel" class="detail-owner-panel" aria-live="polite">
+          <div class="detail-owner-panel-head">
+            <span id="detailOwnerFormTitle">Edit Produk</span>
+            <span id="detailOwnerFormBadge" class="detail-owner-badge">Rak 1 • T3 • K1</span>
+          </div>
+
+          <div class="product-grid-3">
+            <div class="field-group">
+              <label for="detailFormRackSelect" class="field-label">Rak</label>
+              <select id="detailFormRackSelect" class="field-input">
+                <option value="0">Rak 1</option>
+                <option value="1">Rak 2</option>
+                <option value="2">Rak 3</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="detailFormShelfSelect" class="field-label">Tingkat</label>
+              <select id="detailFormShelfSelect" class="field-input">
+                <option value="3">T4 (Atas)</option>
+                <option value="2">T3</option>
+                <option value="1">T2</option>
+                <option value="0">T1 (Bawah)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="detailFormColSelect" class="field-label">Kolom</label>
+              <select id="detailFormColSelect" class="field-input">
+                <option value="0">K1 (Kiri)</option>
+                <option value="1">K2</option>
+                <option value="2">K3</option>
+                <option value="3">K4 (Kanan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="detailFormImgUrlInput" class="field-label">URL Gambar Sampul</label>
+            <input id="detailFormImgUrlInput" type="url" class="field-input" placeholder="https://lh3.googleusercontent.com/d/..." autocomplete="off" />
+          </div>
+
+          <div class="product-grid-row">
+            <div class="field-group">
+              <label for="detailFormNameInput" class="field-label">Nama Produk</label>
+              <input id="detailFormNameInput" type="text" class="field-input" placeholder="Indobeat ENAFF" />
+            </div>
+            <div class="field-group">
+              <label for="detailFormDepthInput" class="field-label">Ke Belakang (1–10)</label>
+              <input id="detailFormDepthInput" type="number" min="1" max="10" value="10" class="field-input" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="detailFormArticleInput" class="field-label">Deskripsi</label>
+            <textarea id="detailFormArticleInput" class="field-input" rows="2" style="min-height:60px;resize:vertical;" placeholder="Deskripsi artikel produk..."></textarea>
+          </div>
+
+          <div class="panel-card" style="padding:10px;gap:8px;">
+            <div class="panel-section-head">
+              <span class="panel-section-title">Daftar Lagu &amp; Link Download</span>
+              <button type="button" id="detailAddTrackRowBtn" class="btn-secondary" style="min-height:28px;padding:4px 10px;font-size:11px;">+ Lagu</button>
+            </div>
+            <div id="detailTracksEditorList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div id="detailFormStatusBox" class="status-box" role="status"></div>
+
+          <div class="modal-actions">
+            <button type="button" id="detailCancelFormBtn" class="btn-secondary">Batal</button>
+            <button type="button" id="detailSaveFormBtn" class="btn-primary">Simpan</button>
+          </div>
         </div>
 
         <div class="detail-cover-wrap">
@@ -1874,7 +2095,7 @@
       <button type="button" id="ownerLoginBtn" class="owner-btn" aria-haspopup="dialog" aria-label="Owner Settings" title="Owner Settings">
         <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l-.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l-.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l-.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
         <img id="ownerAvatar" class="owner-avatar" alt="Owner avatar" />
         <span id="ownerBtnLabel" style="display:none;">Login</span>
@@ -2028,7 +2249,7 @@
 
       <div id="ownerStatusBox" class="status-box" role="status"></div>
 
-      <!-- Owner-only Panel: Top PNG Logo URL (Day & Night) + Rack 1–3 Product Manager + GitHub Sync -->
+      <!-- Owner-only Panel: Kontrol Tambah & Edit Produk di Owner Panel + Tampilan Lihat + Logo Toko + GitHub Sync -->
       <div id="ownerProductsSection" class="owner-products-section">
         <div class="owner-subtabs" role="tablist" aria-label="Menu Owner Panel">
           <button type="button" class="owner-subtab active" data-owner-tab="products" role="tab" aria-selected="true">Produk</button>
@@ -2036,7 +2257,7 @@
           <button type="button" class="owner-subtab" data-owner-tab="github" role="tab" aria-selected="false">Sync</button>
         </div>
 
-        <!-- Tab 1: Rack 1–3 Product Manager -->
+        <!-- Tab 1: Rack 1–3 Product Manager (Kontrol Tambah & Edit tersedia langsung di Owner Panel) -->
         <div id="ownerTabProducts" class="owner-tab-pane active">
           <div class="rack-tabs" role="tablist" aria-label="Pilih Rak">
             <button type="button" class="rack-tab active" data-rack="0" role="tab" aria-selected="true">
@@ -2053,83 +2274,88 @@
             </button>
           </div>
 
-          <div class="panel-card">
-            <div class="panel-section-head">
-              <span class="panel-section-title">Tambah / Ganti Produk</span>
-              <span class="panel-section-sub">Direct URL</span>
-            </div>
-            <div class="field-group">
-              <label for="prodImgUrlInput" class="field-label">URL Gambar Sampul</label>
-              <input
-                id="prodImgUrlInput"
-                type="url"
-                class="field-input"
-                value="https://lh3.googleusercontent.com/d/"
-                autocomplete="off"
-              />
-              <span class="panel-section-sub">URL Gambar</span>
-            </div>
-
-            <div class="product-grid-row">
-              <div class="field-group">
-                <label for="prodNameInput" class="field-label">Nama Produk</label>
-                <input id="prodNameInput" type="text" class="field-input" placeholder="Indobeat HipDut" />
-              </div>
-              <div class="field-group">
-                <label for="prodDepthCountInput" class="field-label">Ke Belakang (1–10)</label>
-                <input id="prodDepthCountInput" type="number" min="1" max="10" value="10" class="field-input" />
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="prodArticleInput" class="field-label">Deskripsi</label>
-              <textarea
-                id="prodArticleInput"
-                class="field-input"
-                rows="2"
-                style="min-height:60px;resize:vertical;"
-                placeholder="Ringkasan artikel, spesifikasi, atau catatan produk..."
-              ></textarea>
-            </div>
-
-            <div class="panel-card" style="padding:10px;gap:8px;">
-              <div class="panel-section-head">
-                <span class="panel-section-title">Daftar Lagu &amp; Link Download</span>
-                <button type="button" id="addTrackRowBtn" class="btn-secondary" style="min-height:28px;padding:4px 10px;font-size:11px;">+ Tambah</button>
-              </div>
-              <div id="prodTracksEditorList" style="display:flex;flex-direction:column;gap:6px;"></div>
-            </div>
-
-            <div class="product-grid-3">
-              <div class="field-group">
-                <label for="prodShelfSelect" class="field-label">Tingkat</label>
-                <select id="prodShelfSelect" class="field-input">
-                  <option value="3">Tingkat 4</option>
-                  <option value="2" selected>Tingkat 3</option>
-                  <option value="1">Tingkat 2</option>
-                  <option value="0">Tingkat 1 (Bawah)</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label for="prodColSelect" class="field-label">Kolom</label>
-                <select id="prodColSelect" class="field-input">
-                  <option value="0">Kolom 1</option>
-                  <option value="1">Kolom 2</option>
-                  <option value="2">Kolom 3</option>
-                  <option value="3">Kolom 4</option>
-                </select>
-              </div>
-              <div class="field-group" style="justify-content:flex-end;">
-                <button type="button" id="addRackProductBtn" class="btn-primary" style="width:100%;">+ Simpan</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card" style="gap:8px;">
+          <div class="panel-card" style="gap:9px;">
             <div class="product-list-header">
               <span id="rackListHeading">Daftar Produk • Rak 1</span>
-              <span id="rackListCount">0 item</span>
+              <div style="display:inline-flex;align-items:center;gap:6px;">
+                <span id="rackListCount">0 item</span>
+                <button type="button" id="ownerOpenAddProductBtn" class="btn-primary" style="min-height:28px;padding:4px 10px;font-size:11px;border-radius:9px;">+ Tambah</button>
+              </div>
             </div>
+
+            <!-- Inline Owner Form untuk Tambah & Edit Produk di dalam Owner Panel -->
+            <div id="ownerInlineProductForm" class="owner-inline-form" aria-live="polite">
+              <div class="detail-owner-panel-head">
+                <span id="ownerInlineFormTitle">Tambah Produk Baru</span>
+                <span id="ownerInlineFormBadge" class="detail-owner-badge">Rak 1 • Slot Baru</span>
+              </div>
+
+              <div class="product-grid-3">
+                <div class="field-group">
+                  <label for="ownerFormRackSelect" class="field-label">Rak</label>
+                  <select id="ownerFormRackSelect" class="field-input">
+                    <option value="0">Rak 1</option>
+                    <option value="1">Rak 2</option>
+                    <option value="2">Rak 3</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ownerFormShelfSelect" class="field-label">Tingkat</label>
+                  <select id="ownerFormShelfSelect" class="field-input">
+                    <option value="3">T4 (Atas)</option>
+                    <option value="2">T3</option>
+                    <option value="1">T2</option>
+                    <option value="0">T1 (Bawah)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ownerFormColSelect" class="field-label">Kolom</label>
+                  <select id="ownerFormColSelect" class="field-input">
+                    <option value="0">K1 (Kiri)</option>
+                    <option value="1">K2</option>
+                    <option value="2">K3</option>
+                    <option value="3">K4 (Kanan)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="ownerFormImgUrlInput" class="field-label">URL Gambar Sampul</label>
+                <input id="ownerFormImgUrlInput" type="url" class="field-input" placeholder="https://lh3.googleusercontent.com/d/..." autocomplete="off" />
+              </div>
+
+              <div class="product-grid-row">
+                <div class="field-group">
+                  <label for="ownerFormNameInput" class="field-label">Nama Produk</label>
+                  <input id="ownerFormNameInput" type="text" class="field-input" placeholder="Indobeat ENAFF" />
+                </div>
+                <div class="field-group">
+                  <label for="ownerFormDepthInput" class="field-label">Ke Belakang (1–10)</label>
+                  <input id="ownerFormDepthInput" type="number" min="1" max="10" value="10" class="field-input" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="ownerFormArticleInput" class="field-label">Deskripsi</label>
+                <textarea id="ownerFormArticleInput" class="field-input" rows="2" style="min-height:58px;resize:vertical;" placeholder="Deskripsi artikel produk..."></textarea>
+              </div>
+
+              <div class="panel-card" style="padding:9px;gap:7px;">
+                <div class="panel-section-head">
+                  <span class="panel-section-title">Daftar Lagu &amp; Link Download</span>
+                  <button type="button" id="ownerAddTrackRowBtn" class="btn-secondary" style="min-height:26px;padding:3px 9px;font-size:11px;">+ Lagu</button>
+                </div>
+                <div id="ownerTracksEditorList" style="display:flex;flex-direction:column;gap:6px;"></div>
+              </div>
+
+              <div id="ownerFormStatusBox" class="status-box" role="status"></div>
+
+              <div class="modal-actions">
+                <button type="button" id="ownerCancelProductFormBtn" class="btn-secondary" style="min-height:34px;padding:6px 12px;font-size:12px;">Batal</button>
+                <button type="button" id="ownerSaveProductFormBtn" class="btn-primary" style="min-height:34px;padding:6px 14px;font-size:12px;">Simpan</button>
+              </div>
+            </div>
+
             <div id="rackProductList" class="product-list"></div>
           </div>
         </div>
@@ -2447,7 +2673,12 @@
       let logoControlsExpanded = false;
       let logoTransform = { open: true, scale: 100, x: 0, y: 12 };
       let activeRackIndex = 0;
-      let editingProductId = null;
+      let currentDetailRackIndex = 0;
+      let currentDetailItem = null;
+      let detailOwnerFormMode = null; // null | 'add' | 'edit'
+      let ownerPanelFormMode = null; // null | 'add' | 'edit'
+      let ownerPanelEditingRackIndex = 0;
+      let ownerPanelEditingItemId = null;
       let rackGroups = [];
       let rackProductMeshGroups = [null, null, null];
       let racksProducts = [[], [], []];
@@ -2977,6 +3208,7 @@
       const tempWorldQuat = new THREE.Quaternion();
       const tempScreenNormal = new THREE.Vector3(0, 0, 1);
       const tempProductNormal = new THREE.Vector3(0, 0, 1);
+
       function configureSharpTexture(tex) {
         if (!tex) return;
         tex.generateMipmaps = !isLowMemoryDevice;
@@ -3199,14 +3431,6 @@
         return row;
       }
 
-      function ensureDefaultAddTracksEditor() {
-        const wrap = document.getElementById('prodTracksEditorList');
-        if (!wrap || wrap.children.length > 0) return;
-        for (let i = 0; i < 3; i++) {
-          wrap.appendChild(createTrackRowElement({ label: '', url: '' }, i));
-        }
-      }
-
       function readTracksFromContainer(container) {
         if (!container) return [];
         const rows = Array.from(container.querySelectorAll('.product-track-editor-row'));
@@ -3220,10 +3444,113 @@
         });
       }
 
-      function openProductLetterbox(item, rackIndex) {
-        const modal = document.getElementById('productLetterboxModal');
-        if (!modal) return;
-        const rIdx = typeof rackIndex === 'number' ? rackIndex : ((item && typeof item.rackIndex === 'number') ? item.rackIndex : 0);
+      function setDetailFormStatus(type, message) {
+        const box = document.getElementById('detailFormStatusBox');
+        if (!box) return;
+        if (!message) {
+          box.className = 'status-box';
+          box.textContent = '';
+          return;
+        }
+        box.className = 'status-box visible ' + type;
+        box.textContent = message;
+      }
+
+      function syncDetailOwnerNavUI() {
+        const navWrap = document.getElementById('detailOwnerNav');
+        const addBtn = document.getElementById('detailNavAddBtn');
+        const editBtn = document.getElementById('detailNavEditBtn');
+        const isOwner = Boolean(ownerSession && ownerSession.login);
+        if (navWrap) navWrap.classList.toggle('visible', isOwner);
+        if (addBtn) addBtn.classList.toggle('active', detailOwnerFormMode === 'add');
+        if (editBtn) editBtn.classList.toggle('active', detailOwnerFormMode === 'edit');
+      }
+
+      function closeDetailOwnerForm() {
+        detailOwnerFormMode = null;
+        const panel = document.getElementById('detailOwnerPanel');
+        if (panel) {
+          panel.classList.remove('open');
+          panel.classList.remove('is-add-mode');
+        }
+        setDetailFormStatus('', '');
+        syncDetailOwnerNavUI();
+      }
+
+      function openDetailOwnerForm(mode) {
+        if (!ownerSession || !ownerSession.login) return;
+        if (detailOwnerFormMode === mode) {
+          closeDetailOwnerForm();
+          return;
+        }
+        detailOwnerFormMode = mode;
+        const panel = document.getElementById('detailOwnerPanel');
+        const titleEl = document.getElementById('detailOwnerFormTitle');
+        const badgeEl = document.getElementById('detailOwnerFormBadge');
+        const rackSel = document.getElementById('detailFormRackSelect');
+        const shelfSel = document.getElementById('detailFormShelfSelect');
+        const colSel = document.getElementById('detailFormColSelect');
+        const imgInput = document.getElementById('detailFormImgUrlInput');
+        const nameInput = document.getElementById('detailFormNameInput');
+        const depthInput = document.getElementById('detailFormDepthInput');
+        const articleInput = document.getElementById('detailFormArticleInput');
+        const tracksList = document.getElementById('detailTracksEditorList');
+        const saveBtn = document.getElementById('detailSaveFormBtn');
+
+        setDetailFormStatus('', '');
+        const rIdx = typeof currentDetailRackIndex === 'number' ? currentDetailRackIndex : activeRackIndex;
+        const item = currentDetailItem;
+
+        if (panel) {
+          panel.classList.add('open');
+          panel.classList.toggle('is-add-mode', mode === 'add');
+        }
+
+        if (mode === 'add') {
+          if (titleEl) titleEl.textContent = 'Tambah Produk Baru';
+          if (badgeEl) badgeEl.textContent = 'Rak ' + (rIdx + 1) + ' • Slot Baru';
+          if (saveBtn) saveBtn.textContent = '+ Simpan Produk';
+          if (rackSel) rackSel.value = String(rIdx);
+          if (shelfSel) shelfSel.value = String(item && typeof item.shelfIndex === 'number' ? item.shelfIndex : 2);
+          if (colSel) colSel.value = String(item && typeof item.colIndex === 'number' ? ((item.colIndex + 1) % 4) : 0);
+          if (imgInput) imgInput.value = 'https://lh3.googleusercontent.com/d/';
+          if (nameInput) nameInput.value = '';
+          if (depthInput) depthInput.value = '10';
+          if (articleInput) articleInput.value = '';
+          if (tracksList) {
+            tracksList.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+              tracksList.appendChild(createTrackRowElement({ label: '', url: '' }, i));
+            }
+          }
+        } else {
+          const sIdx = item && typeof item.shelfIndex === 'number' ? item.shelfIndex : 0;
+          const cIdx = item && typeof item.colIndex === 'number' ? item.colIndex : 0;
+          if (titleEl) titleEl.textContent = 'Edit Produk';
+          if (badgeEl) badgeEl.textContent = 'Rak ' + (rIdx + 1) + ' • T' + (sIdx + 1) + ' • K' + (cIdx + 1);
+          if (saveBtn) saveBtn.textContent = 'Simpan Perubahan';
+          if (rackSel) rackSel.value = String(rIdx);
+          if (shelfSel) shelfSel.value = String(sIdx);
+          if (colSel) colSel.value = String(cIdx);
+          if (imgInput) imgInput.value = normalizeDirectImageUrl((item && (item.imageUrl || item.dataUrl)) || '');
+          if (nameInput) nameInput.value = (item && item.name) || '';
+          if (depthInput) depthInput.value = String((item && item.depthCount) || 10);
+          if (articleInput) articleInput.value = (item && item.article) || '';
+          if (tracksList) {
+            tracksList.innerHTML = '';
+            const existingTracks = getProductTrackItems(item, (item && item.name) || 'Produk');
+            existingTracks.forEach((tr, tIdx) => {
+              tracksList.appendChild(createTrackRowElement(tr, tIdx));
+            });
+          }
+        }
+
+        syncDetailOwnerNavUI();
+      }
+
+      function populateProductLetterboxContent(item, rIdx) {
+        currentDetailRackIndex = rIdx;
+        currentDetailItem = item;
         const title = (item && item.name) || 'Indobeat HipDut';
         const imgUrl = normalizeDirectImageUrl((item && (item.imageUrl || item.dataUrl)) || '');
         const shelfLabel = 'T' + (((item && item.shelfIndex) || 0) + 1);
@@ -3293,11 +3620,20 @@
             tracksListEl.appendChild(row);
           });
         }
+      }
 
+      function openProductLetterbox(item, rackIndex) {
+        const modal = document.getElementById('productLetterboxModal');
+        if (!modal) return;
+        const rIdx = typeof rackIndex === 'number' ? rackIndex : ((item && typeof item.rackIndex === 'number') ? item.rackIndex : 0);
+        closeDetailOwnerForm();
+        populateProductLetterboxContent(item, rIdx);
+        syncDetailOwnerNavUI();
         modal.classList.add('open');
       }
 
       function closeProductLetterbox() {
+        closeDetailOwnerForm();
         const modal = document.getElementById('productLetterboxModal');
         if (modal) modal.classList.remove('open');
       }
@@ -3349,11 +3685,223 @@
         if (heading) heading.textContent = 'Daftar Produk • Rak ' + (activeRackIndex + 1);
       }
 
+      function setOwnerFormStatus(type, message) {
+        const box = document.getElementById('ownerFormStatusBox');
+        if (!box) return;
+        if (!message) {
+          box.className = 'status-box';
+          box.textContent = '';
+          return;
+        }
+        box.className = 'status-box visible ' + type;
+        box.textContent = message;
+      }
+
+      function closeOwnerInlineProductForm() {
+        ownerPanelFormMode = null;
+        ownerPanelEditingItemId = null;
+        const form = document.getElementById('ownerInlineProductForm');
+        if (form) {
+          form.classList.remove('open');
+          form.classList.remove('is-add-mode');
+        }
+        setOwnerFormStatus('', '');
+        renderRackProductListUI();
+      }
+
+      function openOwnerInlineProductForm(mode, itemToEdit, rackIdxOverride) {
+        if (!ownerSession || !ownerSession.login) return;
+        const targetRack = typeof rackIdxOverride === 'number' ? rackIdxOverride : activeRackIndex;
+        if (mode === 'add' && ownerPanelFormMode === 'add') {
+          closeOwnerInlineProductForm();
+          return;
+        }
+        if (mode === 'edit' && ownerPanelFormMode === 'edit' && itemToEdit && ownerPanelEditingItemId === itemToEdit.id) {
+          closeOwnerInlineProductForm();
+          return;
+        }
+
+        ownerPanelFormMode = mode;
+        ownerPanelEditingRackIndex = targetRack;
+        ownerPanelEditingItemId = mode === 'edit' && itemToEdit ? itemToEdit.id : null;
+
+        const form = document.getElementById('ownerInlineProductForm');
+        const titleEl = document.getElementById('ownerInlineFormTitle');
+        const badgeEl = document.getElementById('ownerInlineFormBadge');
+        const rackSel = document.getElementById('ownerFormRackSelect');
+        const shelfSel = document.getElementById('ownerFormShelfSelect');
+        const colSel = document.getElementById('ownerFormColSelect');
+        const imgInput = document.getElementById('ownerFormImgUrlInput');
+        const nameInput = document.getElementById('ownerFormNameInput');
+        const depthInput = document.getElementById('ownerFormDepthInput');
+        const articleInput = document.getElementById('ownerFormArticleInput');
+        const tracksList = document.getElementById('ownerTracksEditorList');
+        const saveBtn = document.getElementById('ownerSaveProductFormBtn');
+
+        setOwnerFormStatus('', '');
+        if (form) {
+          form.classList.add('open');
+          form.classList.toggle('is-add-mode', mode === 'add');
+        }
+
+        if (mode === 'add') {
+          if (titleEl) titleEl.textContent = 'Tambah Produk Baru';
+          if (badgeEl) badgeEl.textContent = 'Rak ' + (targetRack + 1) + ' • Slot Baru';
+          if (saveBtn) saveBtn.textContent = '+ Simpan Produk';
+          if (rackSel) rackSel.value = String(targetRack);
+          if (shelfSel) shelfSel.value = '2';
+          if (colSel) colSel.value = '0';
+          if (imgInput) imgInput.value = 'https://lh3.googleusercontent.com/d/';
+          if (nameInput) nameInput.value = '';
+          if (depthInput) depthInput.value = '10';
+          if (articleInput) articleInput.value = '';
+          if (tracksList) {
+            tracksList.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+              tracksList.appendChild(createTrackRowElement({ label: '', url: '' }, i));
+            }
+          }
+        } else if (itemToEdit) {
+          const sIdx = typeof itemToEdit.shelfIndex === 'number' ? itemToEdit.shelfIndex : 0;
+          const cIdx = typeof itemToEdit.colIndex === 'number' ? itemToEdit.colIndex : 0;
+          if (titleEl) titleEl.textContent = 'Edit Produk';
+          if (badgeEl) badgeEl.textContent = 'Rak ' + (targetRack + 1) + ' • T' + (sIdx + 1) + ' • K' + (cIdx + 1);
+          if (saveBtn) saveBtn.textContent = 'Simpan Perubahan';
+          if (rackSel) rackSel.value = String(targetRack);
+          if (shelfSel) shelfSel.value = String(sIdx);
+          if (colSel) colSel.value = String(cIdx);
+          if (imgInput) imgInput.value = normalizeDirectImageUrl(itemToEdit.imageUrl || itemToEdit.dataUrl || '');
+          if (nameInput) nameInput.value = itemToEdit.name || '';
+          if (depthInput) depthInput.value = String(itemToEdit.depthCount || 10);
+          if (articleInput) articleInput.value = itemToEdit.article || '';
+          if (tracksList) {
+            tracksList.innerHTML = '';
+            const existingTracks = getProductTrackItems(itemToEdit, itemToEdit.name || 'Produk');
+            existingTracks.forEach((tr, tIdx) => {
+              tracksList.appendChild(createTrackRowElement(tr, tIdx));
+            });
+          }
+        }
+
+        renderRackProductListUI();
+      }
+
+      function handleSaveOwnerInlineProductForm() {
+        if (!ownerSession || !ownerSession.login) return;
+        const rackSel = document.getElementById('ownerFormRackSelect');
+        const shelfSel = document.getElementById('ownerFormShelfSelect');
+        const colSel = document.getElementById('ownerFormColSelect');
+        const imgInput = document.getElementById('ownerFormImgUrlInput');
+        const nameInput = document.getElementById('ownerFormNameInput');
+        const depthInput = document.getElementById('ownerFormDepthInput');
+        const articleInput = document.getElementById('ownerFormArticleInput');
+        const tracksList = document.getElementById('ownerTracksEditorList');
+
+        const targetRack = THREE.MathUtils.clamp(parseInt(rackSel ? rackSel.value : '0', 10) || 0, 0, 2);
+        const targetShelf = THREE.MathUtils.clamp(parseInt(shelfSel ? shelfSel.value : '0', 10) || 0, 0, 3);
+        const targetCol = THREE.MathUtils.clamp(parseInt(colSel ? colSel.value : '0', 10) || 0, 0, 3);
+        const rawUrl = normalizeDirectImageUrl(imgInput ? imgInput.value : '');
+        if (!rawUrl || !isValidImageUrl(rawUrl)) {
+          setOwnerFormStatus('error', 'Masukkan URL gambar sampul yang valid (https://lh3.googleusercontent.com/d/...).');
+          return;
+        }
+        const nextName = (nameInput ? nameInput.value.trim() : '') || ('Produk Rak ' + (targetRack + 1));
+        const nextDepth = THREE.MathUtils.clamp(parseInt(depthInput ? depthInput.value : '10', 10) || 10, 1, 10);
+        const nextArticle = articleInput ? articleInput.value.trim() : '';
+        const nextTracks = normalizeTrackInputs(readTracksFromContainer(tracksList), nextName);
+
+        let savedItem = null;
+
+        if (ownerPanelFormMode === 'edit' && ownerPanelEditingItemId) {
+          const oldRack = THREE.MathUtils.clamp(ownerPanelEditingRackIndex, 0, 2);
+          const oldList = racksProducts[oldRack] || [];
+          const existingIdx = oldList.findIndex((p) => p && p.id === ownerPanelEditingItemId);
+          const baseItem = existingIdx >= 0 ? oldList[existingIdx] : { id: ownerPanelEditingItemId };
+
+          savedItem = {
+            ...baseItem,
+            id: sanitizeProductId(baseItem.id, Date.now()),
+            name: nextName,
+            imageUrl: rawUrl,
+            dataUrl: rawUrl,
+            article: nextArticle,
+            tracks: nextTracks,
+            downloadUrl: (nextTracks[0] && nextTracks[0].url) || '',
+            shelfIndex: targetShelf,
+            colIndex: targetCol,
+            depthCount: nextDepth
+          };
+
+          if (oldRack === targetRack && existingIdx >= 0) {
+            oldList[existingIdx] = savedItem;
+            racksProducts[oldRack] = oldList;
+          } else {
+            if (existingIdx >= 0) {
+              oldList.splice(existingIdx, 1);
+              racksProducts[oldRack] = oldList;
+            }
+            const destList = racksProducts[targetRack] || [];
+            const slotIdx = destList.findIndex((p) => p && p.shelfIndex === targetShelf && p.colIndex === targetCol);
+            if (slotIdx >= 0) destList[slotIdx] = savedItem;
+            else destList.push(savedItem);
+            racksProducts[targetRack] = destList;
+          }
+          rebuildRackProductMeshes(oldRack);
+          if (targetRack !== oldRack) rebuildRackProductMeshes(targetRack);
+        } else {
+          savedItem = {
+            id: sanitizeProductId('', Date.now()),
+            name: nextName,
+            imageUrl: rawUrl,
+            dataUrl: rawUrl,
+            aspect: 0.75,
+            article: nextArticle,
+            tracks: nextTracks,
+            downloadUrl: (nextTracks[0] && nextTracks[0].url) || '',
+            shelfIndex: targetShelf,
+            colIndex: targetCol,
+            depthCount: nextDepth
+          };
+          const destList = racksProducts[targetRack] || [];
+          const slotIdx = destList.findIndex((p) => p && p.shelfIndex === targetShelf && p.colIndex === targetCol);
+          if (slotIdx >= 0) destList[slotIdx] = savedItem;
+          else destList.push(savedItem);
+          racksProducts[targetRack] = destList;
+          rebuildRackProductMeshes(targetRack);
+        }
+
+        activeRackIndex = targetRack;
+        if (focusedProductItem && focusedProductItem.id === savedItem.id) {
+          focusedProductItem = savedItem;
+        }
+        if (currentDetailItem && currentDetailItem.id === savedItem.id) {
+          populateProductLetterboxContent(savedItem, targetRack);
+        }
+        const updatedGrp = rackProductMeshGroups[targetRack];
+        if (updatedGrp && focusedProductMesh && focusedProductMesh.userData && focusedProductMesh.userData.productId === savedItem.id) {
+          const replacementMesh = updatedGrp.children.find(
+            (m) => m && m.userData && m.userData.productId === savedItem.id
+          );
+          if (replacementMesh) focusedProductMesh = replacementMesh;
+        }
+
+        saveRacksProducts();
+        syncRackTabsUI();
+        closeOwnerInlineProductForm();
+        redrawMonitorScreen();
+        scheduleRealtimePublish(true);
+        setOwnerStatus('success', 'Produk "' + nextName + '" tersimpan di Rak ' + (targetRack + 1) + '.');
+      }
+
       function renderRackProductListUI() {
         const listEl = document.getElementById('rackProductList');
         const countEl = document.getElementById('rackListCount');
+        const addTopBtn = document.getElementById('ownerOpenAddProductBtn');
         const items = racksProducts[activeRackIndex] || [];
 
+        if (addTopBtn) {
+          addTopBtn.textContent = ownerPanelFormMode === 'add' ? '× Tutup' : '+ Tambah';
+        }
         if (countEl) countEl.textContent = items.length + ' item';
         if (!listEl) return;
 
@@ -3362,7 +3910,7 @@
           const empty = document.createElement('div');
           empty.className = 'product-item-meta';
           empty.style.padding = '8px 4px';
-          empty.textContent = 'Belum ada produk di Rak ' + (activeRackIndex + 1) + '.';
+          empty.textContent = 'Belum ada produk di Rak ' + (activeRackIndex + 1) + '. Klik "+ Tambah" untuk mengisi rak.';
           listEl.appendChild(empty);
           return;
         }
@@ -3406,15 +3954,30 @@
           const actions = document.createElement('div');
           actions.className = 'product-item-actions';
 
-          const isEditing = editingProductId === item.id;
-
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
-          editBtn.className = 'btn-mini-edit';
-          editBtn.textContent = isEditing ? 'Batal' : 'Edit';
+          editBtn.className = 'owner-icon-btn edit-btn' + (ownerPanelFormMode === 'edit' && ownerPanelEditingItemId === item.id ? ' active' : '');
+          editBtn.title = 'Edit Produk';
+          editBtn.setAttribute('aria-label', 'Edit ' + (item.name || 'Produk'));
+          editBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>' +
+            '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
           editBtn.addEventListener('click', () => {
-            editingProductId = isEditing ? null : item.id;
-            renderRackProductListUI();
+            openOwnerInlineProductForm('edit', item, activeRackIndex);
+          });
+
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'btn-secondary';
+          viewBtn.style.minHeight = '30px';
+          viewBtn.style.padding = '4px 10px';
+          viewBtn.style.fontSize = '11px';
+          viewBtn.textContent = 'Lihat';
+          viewBtn.addEventListener('click', () => {
+            const ownerModal = document.getElementById('ownerModal');
+            if (ownerModal) ownerModal.classList.remove('open');
+            openProductLetterbox(item, activeRackIndex);
           });
 
           const delBtn = document.createElement('button');
@@ -3422,10 +3985,12 @@
           delBtn.className = 'btn-mini-del';
           delBtn.textContent = 'Hapus';
           delBtn.addEventListener('click', () => {
+            if (ownerPanelFormMode === 'edit' && ownerPanelEditingItemId === item.id) {
+              closeOwnerInlineProductForm();
+            }
             const currentItems = racksProducts[activeRackIndex] || [];
             currentItems.splice(idx, 1);
             racksProducts[activeRackIndex] = currentItems;
-            if (editingProductId === item.id) editingProductId = null;
             saveRacksProducts();
             syncRackTabsUI();
             renderRackProductListUI();
@@ -3435,169 +4000,11 @@
           });
 
           actions.appendChild(editBtn);
+          actions.appendChild(viewBtn);
           actions.appendChild(delBtn);
           row.appendChild(info);
           row.appendChild(actions);
           listEl.appendChild(row);
-
-          if (isEditing) {
-            const drawer = document.createElement('div');
-            drawer.className = 'product-edit-drawer open';
-
-            const nameEdit = document.createElement('input');
-            nameEdit.type = 'text';
-            nameEdit.className = 'field-input';
-            nameEdit.value = item.name || '';
-            nameEdit.placeholder = 'Nama produk';
-
-            const gridRow = document.createElement('div');
-            gridRow.className = 'product-grid-3';
-
-            const shelfEdit = document.createElement('select');
-            shelfEdit.className = 'field-input';
-            [
-              { v: 3, t: 'T4 (Atas)' },
-              { v: 2, t: 'T3' },
-              { v: 1, t: 'T2' },
-              { v: 0, t: 'T1 (Bawah)' }
-            ].forEach((opt) => {
-              const o = document.createElement('option');
-              o.value = String(opt.v);
-              o.textContent = opt.t;
-              if ((item.shelfIndex || 0) === opt.v) o.selected = true;
-              shelfEdit.appendChild(o);
-            });
-
-            const colEdit = document.createElement('select');
-            colEdit.className = 'field-input';
-            [
-              { v: 0, t: 'K1 (Kiri)' },
-              { v: 1, t: 'K2' },
-              { v: 2, t: 'K3' },
-              { v: 3, t: 'K4 (Kanan)' }
-            ].forEach((opt) => {
-              const o = document.createElement('option');
-              o.value = String(opt.v);
-              o.textContent = opt.t;
-              if ((item.colIndex || 0) === opt.v) o.selected = true;
-              colEdit.appendChild(o);
-            });
-
-            const depthEdit = document.createElement('input');
-            depthEdit.type = 'number';
-            depthEdit.min = '1';
-            depthEdit.max = '10';
-            depthEdit.className = 'field-input';
-            depthEdit.value = String(item.depthCount || 10);
-
-            gridRow.appendChild(shelfEdit);
-            gridRow.appendChild(colEdit);
-            gridRow.appendChild(depthEdit);
-
-            const urlEdit = document.createElement('input');
-            urlEdit.type = 'url';
-            urlEdit.className = 'field-input';
-            urlEdit.value = normalizeDirectImageUrl(item.imageUrl || item.dataUrl || '');
-            urlEdit.placeholder = 'https://lh3.googleusercontent.com/d/FILE_ID';
-
-            const articleEdit = document.createElement('textarea');
-            articleEdit.className = 'field-input';
-            articleEdit.rows = 3;
-            articleEdit.style.minHeight = '70px';
-            articleEdit.style.resize = 'vertical';
-            articleEdit.value = item.article || '';
-            articleEdit.placeholder = 'Deskripsi artikel produk...';
-
-            const tracksEditWrap = document.createElement('div');
-            tracksEditWrap.style.display = 'flex';
-            tracksEditWrap.style.flexDirection = 'column';
-            tracksEditWrap.style.gap = '6px';
-
-            const tracksEditHead = document.createElement('div');
-            tracksEditHead.className = 'panel-section-head';
-            const tracksEditTitle = document.createElement('span');
-            tracksEditTitle.className = 'panel-section-title';
-            tracksEditTitle.textContent = 'Daftar Lagu & Link Download';
-            const addEditTrackBtn = document.createElement('button');
-            addEditTrackBtn.type = 'button';
-            addEditTrackBtn.className = 'btn-secondary';
-            addEditTrackBtn.style.minHeight = '26px';
-            addEditTrackBtn.style.padding = '3px 9px';
-            addEditTrackBtn.style.fontSize = '11px';
-            addEditTrackBtn.textContent = '+ Tambah Lagu';
-            tracksEditHead.appendChild(tracksEditTitle);
-            tracksEditHead.appendChild(addEditTrackBtn);
-
-            const tracksEditRowsContainer = document.createElement('div');
-            tracksEditRowsContainer.style.display = 'flex';
-            tracksEditRowsContainer.style.flexDirection = 'column';
-            tracksEditRowsContainer.style.gap = '6px';
-
-            const existingTracks = getProductTrackItems(item, item.name || 'Produk');
-            existingTracks.forEach((tr, tIdx) => {
-              tracksEditRowsContainer.appendChild(createTrackRowElement(tr, tIdx));
-            });
-
-            addEditTrackBtn.addEventListener('click', () => {
-              const nextIdx = tracksEditRowsContainer.querySelectorAll('.product-track-editor-row').length;
-              tracksEditRowsContainer.appendChild(createTrackRowElement({ label: '', url: '' }, nextIdx));
-            });
-
-            tracksEditWrap.appendChild(tracksEditHead);
-            tracksEditWrap.appendChild(tracksEditRowsContainer);
-
-            const saveRow = document.createElement('div');
-            saveRow.className = 'modal-actions';
-            const saveEditBtn = document.createElement('button');
-            saveEditBtn.type = 'button';
-            saveEditBtn.className = 'btn-primary';
-            saveEditBtn.textContent = 'Simpan Perubahan';
-            saveEditBtn.addEventListener('click', () => {
-              const nextName = nameEdit.value.trim() || item.name || 'Produk';
-              const nextUrl = normalizeDirectImageUrl(urlEdit.value);
-              if (!nextUrl || !isValidImageUrl(nextUrl)) {
-                setOwnerStatus('error', 'Masukkan URL gambar sampul yang valid (https://lh3.googleusercontent.com/d/...).');
-                return;
-              }
-              const nextShelf = THREE.MathUtils.clamp(parseInt(shelfEdit.value, 10) || 0, 0, 3);
-              const nextCol = THREE.MathUtils.clamp(parseInt(colEdit.value, 10) || 0, 0, 3);
-              const nextDepth = THREE.MathUtils.clamp(parseInt(depthEdit.value, 10) || 10, 1, 10);
-              const nextArticle = articleEdit.value.trim();
-              const nextTracks = normalizeTrackInputs(readTracksFromContainer(tracksEditRowsContainer), nextName);
-
-              const currentItems = racksProducts[activeRackIndex] || [];
-              currentItems[idx] = {
-                ...item,
-                name: nextName,
-                imageUrl: nextUrl,
-                dataUrl: nextUrl,
-                article: nextArticle,
-                tracks: nextTracks,
-                downloadUrl: (nextTracks[0] && nextTracks[0].url) || '',
-                shelfIndex: nextShelf,
-                colIndex: nextCol,
-                depthCount: nextDepth
-              };
-              racksProducts[activeRackIndex] = currentItems;
-              editingProductId = null;
-              saveRacksProducts();
-              syncRackTabsUI();
-              renderRackProductListUI();
-              rebuildRackProductMeshes(activeRackIndex);
-              redrawMonitorScreen();
-              scheduleRealtimePublish(true);
-              setOwnerStatus('success', 'Perubahan "' + nextName + '" tersimpan & disinkronkan.');
-            });
-
-            saveRow.appendChild(saveEditBtn);
-            drawer.appendChild(nameEdit);
-            drawer.appendChild(gridRow);
-            drawer.appendChild(urlEdit);
-            drawer.appendChild(articleEdit);
-            drawer.appendChild(tracksEditWrap);
-            drawer.appendChild(saveRow);
-            listEl.appendChild(drawer);
-          }
         });
       }
 
@@ -3971,7 +4378,6 @@
         const logoutBtn = document.getElementById('ownerLogoutBtn');
         const productsSection = document.getElementById('ownerProductsSection');
         const loginForm = document.getElementById('ownerLoginForm');
-        const loginDesc = document.getElementById('ownerLoginDesc');
         const modalTitle = document.getElementById('ownerModalTitle');
         const gateDock = document.getElementById('gateDock');
         const logoDock = document.getElementById('logoDock');
@@ -3989,7 +4395,6 @@
           if (modalCard) modalCard.classList.add('is-owner');
           if (modalTitle) modalTitle.textContent = 'Owner Panel';
           if (loginForm) loginForm.style.display = 'none';
-          if (loginDesc) loginDesc.style.display = 'none';
           profileCard.classList.add('active');
           profileName.textContent = ownerSession.name || ownerSession.login;
           profileHandle.textContent = '@' + ownerSession.login;
@@ -4008,7 +4413,6 @@
           if (modalCard) modalCard.classList.remove('is-owner');
           if (modalTitle) modalTitle.textContent = 'Owner Login (GitHub Token)';
           if (loginForm) loginForm.style.display = 'flex';
-          if (loginDesc) loginDesc.style.display = 'block';
           profileCard.classList.remove('active');
           logoutBtn.style.display = 'none';
           if (productsSection) productsSection.classList.remove('active');
@@ -4016,8 +4420,11 @@
           setLogoControlsExpanded(false);
           if (gateDock) gateDock.classList.remove('visible');
           if (logoDock) logoDock.classList.remove('visible');
+          closeDetailOwnerForm();
+          closeOwnerInlineProductForm();
         }
 
+        syncDetailOwnerNavUI();
         redrawMonitorScreen();
       }
 
@@ -5104,639 +5511,814 @@
         housingGroup.add(bezel);
 
         const screenCanvas = document.createElement('canvas');
-        screenCanvas.width = isLowMemoryDevice ? 896 : 1280;
-        screenCanvas.height = isLowMemoryDevice ? 406 : 580;
-        const ctx = screenCanvas.getContext('2d');
-        drawAbstractScreen(ctx, screenCanvas.width, screenCanvas.height);
+        screenCanvas.width = 1600;
+        screenCanvas.height = 760;
+        const sctx = screenCanvas.getContext('2d');
+        drawMonitorScreen(sctx, screenCanvas.width, screenCanvas.height);
 
         screenTex = new THREE.CanvasTexture(screenCanvas);
         configureSharpTexture(screenTex);
-
-        screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.554, 0.248), new THREE.MeshBasicMaterial({ map: screenTex }));
-        screenMesh.position.set(0, 0.002, 0.011);
-        screenMesh.userData = { isMonitorScreen: true };
+        screenMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.556, 0.252),
+          new THREE.MeshBasicMaterial({ map: screenTex })
+        );
+        screenMesh.position.set(0, 0.002, 0.01);
         housingGroup.add(screenMesh);
 
-        ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.005, 0.006), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-        ledMesh.position.set(0, -0.129, 0.011);
+        ledMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.0045, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        );
+        ledMesh.position.set(0.245, -0.128, 0.01);
         housingGroup.add(ledMesh);
 
         monitorGroup.add(housingGroup);
-        monitorGroup.position.set(-0.64, 0.84, -0.22);
-        monitorGroup.rotation.y = 0.36;
+        monitorGroup.position.set(0, 0.84, 0.04);
         deskGroup.add(monitorGroup);
       }
 
-      function redrawMonitorScreen() {
-        if (!screenTex || !screenTex.image) return;
-        const ctx = screenTex.image.getContext('2d');
-        if (!ctx) return;
-        drawAbstractScreen(ctx, screenTex.image.width, screenTex.image.height);
-        screenTex.needsUpdate = true;
-      }
-
-      function roundRectPath(ctx, x, y, w, h, r) {
-        const rad = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + rad, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rad);
-        ctx.arcTo(x + w, y + h, x, y + h, rad);
-        ctx.arcTo(x, y + h, x, y, rad);
-        ctx.arcTo(x, y, x + w, y, rad);
-        ctx.closePath();
-      }
-
-      function drawAbstractScreen(ctx, w, h) {
-        monitorHitRects = [];
-
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-        bgGrad.addColorStop(0, '#0f172a');
-        bgGrad.addColorStop(1, '#1e293b');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
-        ctx.fillRect(0, 0, w, 92);
-
-        const activeLogoUrl = normalizeDirectImageUrl(getActiveModeLogoUrl());
-        const hasMonitorLogo = Boolean(
-          activeLogoUrl &&
-          monitorBrandLogoImg &&
-          monitorBrandLogoImg.complete &&
-          monitorBrandLogoImg.naturalWidth > 0
-        );
-
-        if (hasMonitorLogo) {
-          const maxLogoW = 340;
-          const maxLogoH = 62;
-          const logoScale = Math.min(maxLogoW / monitorBrandLogoImg.naturalWidth, maxLogoH / monitorBrandLogoImg.naturalHeight);
-          const drawW = monitorBrandLogoImg.naturalWidth * logoScale;
-          const drawH = monitorBrandLogoImg.naturalHeight * logoScale;
-          ctx.drawImage(monitorBrandLogoImg, 36, (92 - drawH) / 2, drawW, drawH);
-        } else {
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '700 32px Inter, system-ui, sans-serif';
-          ctx.fillText('TENTANG WEBSITE', 36, 58);
-        }
-
-        const badgeText = isStoreClosedByGate()
-          ? 'TOKO TUTUP'
-          : (ownerSession && ownerSession.login ? '@' + ownerSession.login : (isZoomedToMonitor ? 'TENTANG WEB' : 'KLIK ZOOM'));
-        ctx.fillStyle = isStoreClosedByGate()
-          ? 'rgba(239, 68, 68, 0.24)'
-          : (ownerSession ? 'rgba(16, 185, 129, 0.22)' : 'rgba(245, 158, 11, 0.2)');
-        roundRectPath(ctx, w - 310, 22, 274, 48, 24);
-        ctx.fill();
-        ctx.fillStyle = isStoreClosedByGate() ? '#f87171' : (ownerSession ? '#34d399' : '#fbbf24');
-        ctx.font = '700 22px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(badgeText, w - 173, 54);
-        ctx.textAlign = 'left';
-
-        const contentTop = 114;
-        const contentH = h - contentTop - 24;
-        const cardW = 360;
-        const gap = 24;
-
-        const cards = [
-          {
-            type: 'link',
-            title: 'Profil Fiveteen Group',
-            sub: 'Katalog produk & rak 3D interaktif',
-            cta: 'Buka Link',
-            url: 'https://github.com/' + ((ghSyncConfig && ghSyncConfig.repo) ? ghSyncConfig.repo.split('/')[0] : 'arisplrfifteen')
-          },
-          {
-            type: 'link',
-            title: 'Koleksi File & Drive',
-            sub: 'Akses link direct & aset sampul',
-            cta: 'Buka Link',
-            url: 'https://drive.google.com/'
-          },
-          {
-            type: 'link',
-            title: 'Repositori projects.json',
-            sub: (ghSyncConfig && ghSyncConfig.repo) || 'arisplrfifteen/product-arisplrfifteen',
-            cta: 'Buka Link',
-            url: 'https://github.com/' + ((ghSyncConfig && ghSyncConfig.repo) || 'arisplrfifteen/product-arisplrfifteen')
-          },
-          {
-            type: 'link',
-            title: 'Panduan Owner Panel',
-            sub: 'Kelola rak, logo & folding gate',
-            cta: 'Buka Link',
-            url: 'https://docs.github.com/'
-          }
-        ];
-
-        const totalContentW = cards.length * cardW + (cards.length - 1) * gap;
-        const viewportW = w - 72;
-        monitorMaxScrollX = Math.max(0, totalContentW - viewportW);
-        monitorScrollX = THREE.MathUtils.clamp(monitorScrollX, 0, monitorMaxScrollX);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(36, contentTop, viewportW, contentH);
-        ctx.clip();
-
-        cards.forEach((card, idx) => {
-          const cx = 36 + idx * (cardW + gap) - monitorScrollX;
-          const cy = contentTop + 8;
-          const ch = contentH - 16;
-
-          ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
-          roundRectPath(ctx, cx, cy, cardW, ch, 22);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '700 26px Inter, system-ui, sans-serif';
-          ctx.fillText(card.title, cx + 24, cy + 56);
-
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '500 19px Inter, system-ui, sans-serif';
-          ctx.fillText(card.sub, cx + 24, cy + 96);
-
-          const btnX = cx + 24;
-          const btnY = cy + ch - 78;
-          const btnW = cardW - 48;
-          const btnH = 54;
-          ctx.fillStyle = '#f59e0b';
-          roundRectPath(ctx, btnX, btnY, btnW, btnH, 14);
-          ctx.fill();
-
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '700 21px Inter, system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(card.cta, btnX + btnW / 2, btnY + 35);
-          ctx.textAlign = 'left';
-
-          monitorHitRects.push({
-            type: card.type,
-            x: cx,
-            y: cy,
-            w: cardW,
-            h: ch,
-            name: card.title,
-            url: card.url
-          });
-        });
-
-        ctx.restore();
-
-        if (monitorToastText) {
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-          roundRectPath(ctx, w / 2 - 260, h - 78, 520, 54, 16);
-          ctx.fill();
-          ctx.strokeStyle = '#10b981';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.fillStyle = '#34d399';
-          ctx.font = '700 21px Inter, system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(monitorToastText, w / 2, h - 43);
-          ctx.textAlign = 'left';
-        }
-      }
-
       function buildRealTimeWallClock() {
+        if (!deskGroup) return;
         clockGroup = new THREE.Group();
-        const radius = 0.24;
+        clockGroup.position.set(-0.74, 1.88, -0.20);
 
-        const bezel = new THREE.Mesh(
-          new THREE.CylinderGeometry(radius + 0.022, radius + 0.022, 0.04, 36),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.72 })
-        );
-        bezel.rotation.x = Math.PI / 2;
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.72 });
+        const innerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.1 });
+
+        const outerCase = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.036, 40), rimMat);
+        outerCase.rotation.x = Math.PI / 2;
+        clockGroup.add(outerCase);
+
+        const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.012, 12, 40), rimMat);
+        bezel.position.z = 0.018;
         clockGroup.add(bezel);
 
         const faceCanvas = document.createElement('canvas');
         faceCanvas.width = 512;
         faceCanvas.height = 512;
+        drawClockFace(faceCanvas.getContext('2d'), 512, 512);
         clockFaceTex = new THREE.CanvasTexture(faceCanvas);
         configureSharpTexture(clockFaceTex);
-        drawClockFaceCanvas(faceCanvas.getContext('2d'), 512, 512);
 
-        const faceMesh = new THREE.Mesh(
-          new THREE.CircleGeometry(radius, 36),
-          new THREE.MeshBasicMaterial({ map: clockFaceTex })
-        );
-        faceMesh.position.z = 0.022;
-        clockGroup.add(faceMesh);
+        const dial = new THREE.Mesh(new THREE.CircleGeometry(0.196, 40), new THREE.MeshBasicMaterial({ map: clockFaceTex }));
+        dial.position.z = 0.019;
+        clockGroup.add(dial);
+
+        const backPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.198, 0.006, 32), innerMat);
+        backPlate.rotation.x = Math.PI / 2;
+        backPlate.position.z = -0.016;
+        clockGroup.add(backPlate);
+
+        const hourMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+        const minMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+        const secMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
 
         clockHourHand = new THREE.Group();
-        clockHourHand.position.z = 0.028;
-        const hMesh = new THREE.Mesh(new THREE.BoxGeometry(0.018, radius * 0.52, 0.006), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-        hMesh.position.y = radius * 0.21;
-        clockHourHand.add(hMesh);
+        clockHourHand.position.z = 0.024;
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.095, 0.004), hourMat);
+        hBar.position.y = 0.035;
+        clockHourHand.add(hBar);
         clockGroup.add(clockHourHand);
 
         clockMinuteHand = new THREE.Group();
-        clockMinuteHand.position.z = 0.033;
-        const mMesh = new THREE.Mesh(new THREE.BoxGeometry(0.013, radius * 0.74, 0.006), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-        mMesh.position.y = radius * 0.31;
-        clockMinuteHand.add(mMesh);
+        clockMinuteHand.position.z = 0.028;
+        const mBar = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.138, 0.004), minMat);
+        mBar.position.y = 0.052;
+        clockMinuteHand.add(mBar);
         clockGroup.add(clockMinuteHand);
 
         clockSecondHand = new THREE.Group();
-        clockSecondHand.position.z = 0.038;
-        const sMesh = new THREE.Mesh(new THREE.BoxGeometry(0.006, radius * 0.84, 0.006), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-        sMesh.position.y = radius * 0.32;
-        clockSecondHand.add(sMesh);
+        clockSecondHand.position.z = 0.032;
+        const sBar = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.155, 0.004), secMat);
+        sBar.position.y = 0.054;
+        clockSecondHand.add(sBar);
         clockGroup.add(clockSecondHand);
 
-        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.016, 16), new THREE.MeshBasicMaterial({ color: 0xd97706 }));
-        pin.rotation.x = Math.PI / 2;
-        pin.position.z = 0.04;
-        clockGroup.add(pin);
+        const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 16), secMat);
+        centerCap.rotation.x = Math.PI / 2;
+        centerCap.position.z = 0.035;
+        clockGroup.add(centerCap);
 
-        clockGroup.position.set(-0.72, 2.18, -0.34);
         deskGroup.add(clockGroup);
-        updateRealTimeClockHands();
+        updateRealTimeClock();
       }
 
-      function drawClockFaceCanvas(ctx, w, h) {
-        const cx = w / 2, cy = h / 2, r = w * 0.46;
+      function drawClockFace(ctx, w, h) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = w * 0.45;
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 10; ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+
+        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.88, '#f8fafc');
+        grad.addColorStop(1, '#e2e8f0');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
 
         for (let i = 0; i < 60; i++) {
-          const ang = (i / 60) * Math.PI * 2;
+          const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
           const isHour = i % 5 === 0;
-          const inner = r * (isHour ? 0.80 : 0.88);
-          const outer = r * 0.94;
+          const rOut = r * 0.93;
+          const rIn = isHour ? r * 0.80 : r * 0.87;
+          ctx.strokeStyle = isHour ? '#0f172a' : '#94a3b8';
+          ctx.lineWidth = isHour ? 6 : 2.5;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
-          ctx.lineTo(cx + Math.cos(ang) * outer, cy + Math.sin(ang) * outer);
-          ctx.lineWidth = isHour ? 8 : 3;
-          ctx.strokeStyle = isHour ? '#0f172a' : '#64748b';
+          ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+          ctx.lineTo(cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
           ctx.stroke();
         }
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = '700 44px Inter, system-ui, sans-serif';
+        ctx.font = '800 32px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        [
-          { label: '12', angle: -Math.PI / 2 },
-          { label: '3', angle: 0 },
-          { label: '6', angle: Math.PI / 2 },
-          { label: '9', angle: Math.PI }
-        ].forEach((n) => {
-          ctx.fillText(n.label, cx + Math.cos(n.angle) * r * 0.63, cy + Math.sin(n.angle) * r * 0.63);
-        });
+        for (let n = 1; n <= 12; n++) {
+          const ang = (n / 12) * Math.PI * 2 - Math.PI / 2;
+          const rn = r * 0.65;
+          ctx.fillText(String(n), cx + Math.cos(ang) * rn, cy + Math.sin(ang) * rn);
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 16px Inter, system-ui, sans-serif';
+        ctx.fillText('FIVETEEN', cx, cy - r * 0.28);
       }
 
-      function updateRealTimeClockHands() {
+      function updateRealTimeClock() {
         if (!clockHourHand || !clockMinuteHand || !clockSecondHand) return;
         const now = new Date();
-        const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+        const sec = now.getSeconds();
         const min = now.getMinutes() + sec / 60;
         const hr = (now.getHours() % 12) + min / 60;
+
         clockSecondHand.rotation.z = -(sec / 60) * Math.PI * 2;
         clockMinuteHand.rotation.z = -(min / 60) * Math.PI * 2;
         clockHourHand.rotation.z = -(hr / 12) * Math.PI * 2;
+
+        if (sec !== lastClockSecond) {
+          lastClockSecond = sec;
+          syncThemeWithWallClock(false);
+          if (isZoomedToMonitor) redrawMonitorScreen();
+        }
       }
 
-      function fitCameraToViewport() {
-        if (!renderer || !camera || !stageEl) return;
-        const rect = stageEl.getBoundingClientRect();
-        const w = Math.max(rect.width || window.innerWidth || 360, 1);
-        const h = Math.max(rect.height || window.innerHeight || 640, 1);
-        const aspect = w / h;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
-        renderer.setSize(w, h, false);
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
 
-        if (aspect < 0.72) {
-          baseCamPos.set(0, 1.56, 7.2);
-          baseLookAt.set(0, 1.06, 0);
-          minGroupX = -4.25;
-          maxGroupX = 1.65;
-        } else if (aspect < 1.15) {
-          baseCamPos.set(0, 1.52, 6.2);
-          baseLookAt.set(0, 1.05, 0);
-          minGroupX = -4.45;
-          maxGroupX = 1.85;
-        } else {
-          baseCamPos.set(0, 1.44, 5.15);
-          baseLookAt.set(0, 1.04, 0);
-          minGroupX = -4.75;
-          maxGroupX = 2.15;
+      function redrawMonitorScreen() {
+        if (!screenTex || !screenTex.image) return;
+        const canvas = screenTex.image;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        drawMonitorScreen(ctx, canvas.width, canvas.height);
+        screenTex.needsUpdate = true;
+      }
+
+      function drawMonitorScreen(ctx, w, h) {
+        monitorHitRects = [];
+        ctx.clearRect(0, 0, w, h);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#070d19');
+        bgGrad.addColorStop(0.55, '#0b1324');
+        bgGrad.addColorStop(1, '#111c33');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = 28;
+        const topBarH = 82;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        roundRectPath(ctx, pad, 20, w - pad * 2, topBarH, 18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const hasSyncedBrandLogo = Boolean(
+          logoTransform.open &&
+          monitorBrandLogoImg &&
+          monitorBrandLogoImg.complete &&
+          monitorBrandLogoImg.naturalWidth > 0
+        );
+
+        let brandTextOffsetX = pad + 26;
+        if (hasSyncedBrandLogo) {
+          const nw = monitorBrandLogoImg.naturalWidth;
+          const nh = monitorBrandLogoImg.naturalHeight;
+          const maxLogoH = 54;
+          const maxLogoW = 190;
+          const ratio = Math.min(maxLogoW / nw, maxLogoH / nh);
+          const dw = Math.round(nw * ratio);
+          const dh = Math.round(nh * ratio);
+          const lx = pad + 22;
+          const ly = 20 + Math.round((topBarH - dh) / 2);
+          ctx.drawImage(monitorBrandLogoImg, lx, ly, dw, dh);
+          brandTextOffsetX = lx + dw + 18;
         }
-        targetGroupX = THREE.MathUtils.clamp(targetGroupX, minGroupX, maxGroupX);
-        currentGroupX = THREE.MathUtils.clamp(currentGroupX, minGroupX, maxGroupX);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 32px Inter, system-ui, sans-serif';
+        ctx.fillText('Fiveteen Group', brandTextOffsetX, 20 + topBarH * 0.42);
+
+        const now = new Date();
+        const clockStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const closed = isStoreClosedByGate();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 18px Inter, system-ui, sans-serif';
+        ctx.fillText((closed ? 'TOKO TUTUP' : 'KATALOG RAK 1 – 3') + '  •  ' + clockStr, brandTextOffsetX, 20 + topBarH * 0.76);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 20px Inter, system-ui, sans-serif';
+        ctx.fillText(isZoomedToMonitor ? 'Geser Kanan/Kiri  •  Klik Link' : 'Klik Monitor untuk Perbesar', w - pad - 24, 20 + topBarH * 0.5);
+
+        const flatProducts = [];
+        for (let r = 0; r < 3; r++) {
+          const list = racksProducts[r] || [];
+          for (let i = 0; i < list.length; i++) {
+            const p = list[i];
+            if (!p) continue;
+            const tracks = getProductTrackItems(p, p.name || 'Produk');
+            const firstLink = (tracks[0] && tracks[0].url) || sanitizeExternalUrl(p.downloadUrl || p.url, '');
+            flatProducts.push({
+              ...p,
+              rackIndex: r,
+              linkUrl: firstLink,
+              trackCount: tracks.length
+            });
+          }
+        }
+
+        const viewX = pad;
+        const viewY = 122;
+        const viewW = w - pad * 2;
+        const viewH = h - viewY - 34;
+
+        ctx.save();
+        roundRectPath(ctx, viewX, viewY, viewW, viewH, 20);
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.fillRect(viewX, viewY, viewW, viewH);
+
+        if (flatProducts.length === 0) {
+          monitorMaxScrollX = 0;
+          monitorScrollX = 0;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 28px Inter, system-ui, sans-serif';
+          ctx.fillText('Belum ada produk di Rak 1 – 3', viewX + viewW / 2, viewY + viewH * 0.44);
+          ctx.font = '500 20px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('Tambahkan produk melalui Owner Panel agar tampil di layar ini', viewX + viewW / 2, viewY + viewH * 0.54);
+          ctx.restore();
+          return;
+        }
+
+        const cardW = 330;
+        const cardH = viewH - 36;
+        const gap = 22;
+        const contentW = flatProducts.length * (cardW + gap) - gap + 32;
+        monitorMaxScrollX = Math.max(0, contentW - viewW);
+        monitorScrollX = THREE.MathUtils.clamp(monitorScrollX, 0, monitorMaxScrollX);
+
+        flatProducts.forEach((item, idx) => {
+          const cx = viewX + 16 + idx * (cardW + gap) - monitorScrollX;
+          const cy = viewY + 14;
+          if (cx + cardW < viewX || cx > viewX + viewW) return;
+
+          const isSelected = Boolean(focusedProductItem && focusedProductItem.id === item.id);
+          ctx.fillStyle = isSelected ? 'rgba(30, 41, 59, 0.98)' : 'rgba(15, 23, 42, 0.92)';
+          roundRectPath(ctx, cx, cy, cardW, cardH, 18);
+          ctx.fill();
+
+          ctx.strokeStyle = isSelected ? '#fbbf24' : 'rgba(148, 163, 184, 0.24)';
+          ctx.lineWidth = isSelected ? 3.5 : 2;
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+          roundRectPath(ctx, cx + 18, cy + 16, 134, 34, 999);
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '800 16px Inter, system-ui, sans-serif';
+          ctx.fillText('RAK ' + (item.rackIndex + 1) + ' • T' + ((item.shelfIndex || 0) + 1), cx + 32, cy + 33);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 16px Inter, system-ui, sans-serif';
+          ctx.fillText((item.trackCount || 3) + ' LAGU', cx + cardW - 20, cy + 33);
+
+          const imgBoxX = cx + 22;
+          const imgBoxY = cy + 62;
+          const imgBoxW = cardW - 44;
+          const imgBoxH = 260;
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+          roundRectPath(ctx, imgBoxX, imgBoxY, imgBoxW, imgBoxH, 14);
+          ctx.fill();
+
+          const imgUrl = normalizeDirectImageUrl(item.imageUrl || item.dataUrl || '');
+          const tex = imgUrl ? getOrLoadProductTexture(imgUrl) : null;
+          if (tex && tex.image && tex.image.complete && tex.image.naturalWidth > 0) {
+            const iw = tex.image.naturalWidth;
+            const ih = tex.image.naturalHeight;
+            const scale = Math.min((imgBoxW - 24) / iw, (imgBoxH - 24) / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(tex.image, imgBoxX + (imgBoxW - dw) / 2, imgBoxY + (imgBoxH - dh) / 2, dw, dh);
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#64748b';
+            ctx.font = '700 18px Inter, system-ui, sans-serif';
+            ctx.fillText('MEMUAT...', imgBoxX + imgBoxW / 2, imgBoxY + imgBoxH / 2);
+          }
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 24px Inter, system-ui, sans-serif';
+          const rawTitle = String(item.name || 'Produk');
+          const shortTitle = rawTitle.length > 20 ? rawTitle.slice(0, 19) + '…' : rawTitle;
+          ctx.fillText(shortTitle, cx + 22, cy + 354);
+
+          const btnX = cx + 22;
+          const btnY = cy + cardH - 68;
+          const btnW = cardW - 44;
+          const btnH = 48;
+          ctx.fillStyle = '#dc2626';
+          roundRectPath(ctx, btnX, btnY, btnW, btnH, 12);
+          ctx.fill();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 18px Inter, system-ui, sans-serif';
+          ctx.fillText('BUKA LINK', btnX + btnW / 2, btnY + btnH / 2);
+
+          monitorHitRects.push({
+            type: 'link',
+            x: btnX,
+            y: btnY,
+            w: btnW,
+            h: btnH,
+            url: item.linkUrl,
+            name: item.name || 'Produk'
+          });
+        });
+
+        ctx.restore();
+
+        if (monitorMaxScrollX > 0) {
+          const trackX = viewX + 20;
+          const trackY = h - 20;
+          const trackW = viewW - 40;
+          const thumbW = Math.max(80, trackW * (viewW / (viewW + monitorMaxScrollX)));
+          const thumbX = trackX + (trackW - thumbW) * (monitorScrollX / monitorMaxScrollX);
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+          roundRectPath(ctx, trackX, trackY, trackW, 6, 3);
+          ctx.fill();
+          ctx.fillStyle = '#38bdf8';
+          roundRectPath(ctx, thumbX, trackY, thumbW, 6, 3);
+          ctx.fill();
+        }
+
+        if (monitorToastText) {
+          const tw = Math.min(w - 120, 680);
+          const tx = (w - tw) / 2;
+          const ty = h - 92;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+          roundRectPath(ctx, tx, ty, tw, 52, 999);
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 20px Inter, system-ui, sans-serif';
+          ctx.fillText(monitorToastText, w / 2, ty + 26);
+        }
       }
 
       function updateLampSwitchPositions() {
         if (!camera || !stageEl) return;
         const rect = stageEl.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
-        if (w <= 0 || h <= 0) return;
+        const w = rect.width || stageEl.clientWidth || 1;
+        const h = rect.height || stageEl.clientHeight || 1;
 
-        const keys = ['desk', 'rack-0', 'rack-1', 'rack-2'];
-        for (let i = 0; i < keys.length; i++) {
-          const key = keys[i];
-          const btn = lampButtons[key] || document.querySelector('.lamp-toggle[data-lamp="' + key + '"]');
+        ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((key) => {
           const anchor = lampAnchors[key];
-          if (!btn || !anchor) continue;
+          const btn = lampButtons[key] || document.querySelector('.lamp-toggle[data-lamp="' + key + '"]');
+          if (!anchor || !btn) return;
           lampButtons[key] = btn;
-
-          if (isStoreClosedByGate()) {
-            btn.style.display = 'none';
-            continue;
-          }
-
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
-
-          const visible = projVec.z >= -1 && projVec.z <= 1 && projVec.x >= -1.15 && projVec.x <= 1.15;
-          if (!visible) {
-            btn.style.display = 'none';
-            continue;
-          }
-
           const sx = (projVec.x * 0.5 + 0.5) * w;
           const sy = (-projVec.y * 0.5 + 0.5) * h;
-          btn.style.display = 'inline-flex';
-          btn.style.transform = 'translate3d(' + (sx - 14).toFixed(1) + 'px,' + (sy - 18).toFixed(1) + 'px,0)';
+          const visible = projVec.z >= -1 && projVec.z <= 1 && sx >= -40 && sx <= w + 40 && sy >= -40 && sy <= h + 40;
+          btn.style.display = visible ? 'inline-flex' : 'none';
+          if (visible) {
+            btn.style.transform = 'translate3d(' + sx.toFixed(1) + 'px, ' + sy.toFixed(1) + 'px, 0) translate(-50%, -100%)';
+          }
+        });
+      }
+
+      function fitCameraToViewport() {
+        if (!camera || !renderer || !stageEl) return;
+        const w = stageEl.clientWidth || window.innerWidth || 1;
+        const h = stageEl.clientHeight || window.innerHeight || 1;
+        const aspect = w / Math.max(h, 1);
+        isLandscapeMode = aspect > 1.05;
+        document.body.classList.toggle('landscape-mode', isLandscapeMode);
+        stageEl.classList.toggle('is-landscape', isLandscapeMode);
+
+        camera.aspect = aspect;
+        camera.fov = isLandscapeMode ? 38 : 41;
+        baseCamPos.set(0, isLandscapeMode ? 1.48 : 1.56, isLandscapeMode ? 6.4 : 7.2);
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        updateLampSwitchPositions();
+      }
+
+      function handleSaveDetailOwnerForm() {
+        if (!ownerSession || !ownerSession.login) return;
+        const rackSel = document.getElementById('detailFormRackSelect');
+        const shelfSel = document.getElementById('detailFormShelfSelect');
+        const colSel = document.getElementById('detailFormColSelect');
+        const imgInput = document.getElementById('detailFormImgUrlInput');
+        const nameInput = document.getElementById('detailFormNameInput');
+        const depthInput = document.getElementById('detailFormDepthInput');
+        const articleInput = document.getElementById('detailFormArticleInput');
+        const tracksList = document.getElementById('detailTracksEditorList');
+
+        const targetRack = THREE.MathUtils.clamp(parseInt(rackSel ? rackSel.value : '0', 10) || 0, 0, 2);
+        const targetShelf = THREE.MathUtils.clamp(parseInt(shelfSel ? shelfSel.value : '0', 10) || 0, 0, 3);
+        const targetCol = THREE.MathUtils.clamp(parseInt(colSel ? colSel.value : '0', 10) || 0, 0, 3);
+        const rawUrl = normalizeDirectImageUrl(imgInput ? imgInput.value : '');
+        if (!rawUrl || !isValidImageUrl(rawUrl)) {
+          setDetailFormStatus('error', 'Masukkan URL gambar sampul yang valid (https://lh3.googleusercontent.com/d/...).');
+          return;
         }
+        const nextName = (nameInput ? nameInput.value.trim() : '') || ('Produk Rak ' + (targetRack + 1));
+        const nextDepth = THREE.MathUtils.clamp(parseInt(depthInput ? depthInput.value : '10', 10) || 10, 1, 10);
+        const nextArticle = articleInput ? articleInput.value.trim() : '';
+        const nextTracks = normalizeTrackInputs(readTracksFromContainer(tracksList), nextName);
+
+        let savedItem = null;
+
+        if (detailOwnerFormMode === 'edit' && currentDetailItem) {
+          const oldRack = THREE.MathUtils.clamp(typeof currentDetailRackIndex === 'number' ? currentDetailRackIndex : targetRack, 0, 2);
+          const oldList = racksProducts[oldRack] || [];
+          const existingIdx = oldList.findIndex((p) => p && p.id === currentDetailItem.id);
+
+          savedItem = {
+            ...currentDetailItem,
+            id: sanitizeProductId(currentDetailItem.id, Date.now()),
+            name: nextName,
+            imageUrl: rawUrl,
+            dataUrl: rawUrl,
+            article: nextArticle,
+            tracks: nextTracks,
+            downloadUrl: (nextTracks[0] && nextTracks[0].url) || '',
+            shelfIndex: targetShelf,
+            colIndex: targetCol,
+            depthCount: nextDepth
+          };
+
+          if (oldRack === targetRack && existingIdx >= 0) {
+            oldList[existingIdx] = savedItem;
+            racksProducts[oldRack] = oldList;
+          } else {
+            if (existingIdx >= 0) {
+              oldList.splice(existingIdx, 1);
+              racksProducts[oldRack] = oldList;
+            }
+            const destList = racksProducts[targetRack] || [];
+            const slotIdx = destList.findIndex((p) => p && p.shelfIndex === targetShelf && p.colIndex === targetCol);
+            if (slotIdx >= 0) destList[slotIdx] = savedItem;
+            else destList.push(savedItem);
+            racksProducts[targetRack] = destList;
+          }
+          rebuildRackProductMeshes(oldRack);
+          if (targetRack !== oldRack) rebuildRackProductMeshes(targetRack);
+        } else {
+          savedItem = {
+            id: sanitizeProductId('', Date.now()),
+            name: nextName,
+            imageUrl: rawUrl,
+            dataUrl: rawUrl,
+            aspect: 0.75,
+            article: nextArticle,
+            tracks: nextTracks,
+            downloadUrl: (nextTracks[0] && nextTracks[0].url) || '',
+            shelfIndex: targetShelf,
+            colIndex: targetCol,
+            depthCount: nextDepth
+          };
+          const destList = racksProducts[targetRack] || [];
+          const slotIdx = destList.findIndex((p) => p && p.shelfIndex === targetShelf && p.colIndex === targetCol);
+          if (slotIdx >= 0) destList[slotIdx] = savedItem;
+          else destList.push(savedItem);
+          racksProducts[targetRack] = destList;
+          rebuildRackProductMeshes(targetRack);
+        }
+
+        activeRackIndex = targetRack;
+        focusedProductItem = savedItem;
+        saveRacksProducts();
+        syncRackTabsUI();
+        renderRackProductListUI();
+        redrawMonitorScreen();
+        scheduleRealtimePublish(true);
+
+        // Perbarui referensi focusedProductMesh agar kamera tetap fokus ke mesh produk terbaru
+        const updatedGrp = rackProductMeshGroups[targetRack];
+        if (updatedGrp && focusedProductMesh) {
+          const replacementMesh = updatedGrp.children.find(
+            (m) => m && m.userData && m.userData.productId === savedItem.id
+          );
+          if (replacementMesh) focusedProductMesh = replacementMesh;
+        }
+
+        populateProductLetterboxContent(savedItem, targetRack);
+        closeDetailOwnerForm();
       }
 
       function bindEvents() {
         const canvas = renderer.domElement;
-        const ownerBtn = document.getElementById('ownerLoginBtn');
-        const ownerModal = document.getElementById('ownerModal');
-        const closeOwnerBtn = document.getElementById('closeOwnerModal');
-        const cancelOwnerBtn = document.getElementById('cancelOwnerBtn');
-        const doneOwnerBtn = document.getElementById('doneOwnerBtn');
-        const logoutBtn = document.getElementById('ownerLogoutBtn');
-        const loginForm = document.getElementById('ownerLoginForm');
-        const tokenInput = document.getElementById('ghTokenInput');
-        const rememberCheckbox = document.getElementById('rememberTokenCheckbox');
 
-        const gateNavToggle = document.getElementById('gateNavToggle');
-        const gateOpenBtn = document.getElementById('gateOpenBtn');
-        const gateCloseBtn = document.getElementById('gateCloseBtn');
-        const gateSlider = document.getElementById('gateSlider');
-        const logoNavToggle = document.getElementById('logoNavToggle');
-        const logoDockClose = document.getElementById('logoDockClose');
-        const logoToggleBtn = document.getElementById('logoToggleBtn');
-        const logoShrinkBtn = document.getElementById('logoShrinkBtn');
-        const logoGrowBtn = document.getElementById('logoGrowBtn');
-        const logoLeftBtn = document.getElementById('logoLeftBtn');
-        const logoRightBtn = document.getElementById('logoRightBtn');
-        const logoUpBtn = document.getElementById('logoUpBtn');
-        const logoDownBtn = document.getElementById('logoDownBtn');
-        const logoResetBtn = document.getElementById('logoResetBtn');
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          pointerDownPos = { x: e.clientX, y: e.clientY };
 
-        const saveLogoDayBtn = document.getElementById('saveOwnerLogoDayBtn');
-        const removeLogoDayBtn = document.getElementById('removeOwnerLogoDayBtn');
-        const saveLogoNightBtn = document.getElementById('saveOwnerLogoNightBtn');
-        const removeLogoNightBtn = document.getElementById('removeOwnerLogoNightBtn');
-        const removeBothLogosBtn = document.getElementById('removeBothLogosBtn');
-        const logoDayInput = document.getElementById('ownerLogoDayUrlInput');
-        const logoNightInput = document.getElementById('ownerLogoNightUrlInput');
+          if (raycastGateHandle(e.clientX, e.clientY)) {
+            isDraggingGateHandle = true;
+            gateDragStartClientX = e.clientX;
+            gateDragStartRatio = gateTargetRatio;
+            activeDragPointerId = e.pointerId;
+            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            return;
+          }
 
-        const addTrackRowBtn = document.getElementById('addTrackRowBtn');
-        const addProdBtn = document.getElementById('addRackProductBtn');
-        const saveGhCfgBtn = document.getElementById('saveGhSyncConfigBtn');
-        const pullGhBtn = document.getElementById('pullGithubProjectsBtn');
-        const pushGhBtn = document.getElementById('pushGithubProjectsBtn');
-        const resetZoomBtn = document.getElementById('resetZoomBtn');
-        const focusedViewBtn = document.getElementById('focusedProductViewBtn');
-        const letterboxCloseTopBtn = document.getElementById('letterboxCloseTopBtn');
-        const letterboxModal = document.getElementById('productLetterboxModal');
-        const detailArticleToggle = document.getElementById('detailArticleToggle');
+          if (isZoomedToMonitor) {
+            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (monHit && monHit.uv) {
+              isDraggingMonitorScreen = true;
+              monitorDragStartU = monHit.uv.x;
+              monitorDragStartScrollX = monitorScrollX;
+              monitorDragMoved = false;
+              activeDragPointerId = e.pointerId;
+              try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+              return;
+            }
+          }
 
-        ensureDefaultAddTracksEditor();
+          isDraggingX = true;
+          activeDragPointerId = e.pointerId;
+          lastPointerX = e.clientX;
+          velocityGroupX = 0;
+          lastMoveTimeMs = performance.now();
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        });
 
-        if (detailArticleToggle) {
-          detailArticleToggle.addEventListener('click', () => {
-            const bodyEl = document.getElementById('letterboxArticle');
-            const chevEl = document.getElementById('detailArticleChevron');
-            if (!bodyEl) return;
-            const isOpen = bodyEl.classList.toggle('open');
-            detailArticleToggle.setAttribute('aria-expanded', String(isOpen));
-            if (chevEl) chevEl.textContent = isOpen ? 'Deskripsi -' : 'Deskripsi +';
+        canvas.addEventListener('pointermove', (e) => {
+          const rect = stageEl.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+          targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
+          targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
+
+          if (isDraggingGateHandle && e.pointerId === activeDragPointerId) {
+            const dx = e.clientX - gateDragStartClientX;
+            const deltaRatio = (-dx / Math.max(rect.width * 0.42, 120));
+            setGateTarget(gateDragStartRatio + deltaRatio, { immediatePublish: false });
+            return;
+          }
+
+          if (isDraggingMonitorScreen && e.pointerId === activeDragPointerId) {
+            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
+            if (monHit && monHit.uv && screenTex && screenTex.image) {
+              const du = monHit.uv.x - monitorDragStartU;
+              if (Math.abs(du) > 0.008) monitorDragMoved = true;
+              const deltaPx = -du * screenTex.image.width * 1.15;
+              monitorScrollX = THREE.MathUtils.clamp(monitorDragStartScrollX + deltaPx, 0, monitorMaxScrollX);
+              redrawMonitorScreen();
+            }
+            return;
+          }
+
+          if (isDraggingX && e.pointerId === activeDragPointerId) {
+            const now = performance.now();
+            const dt = Math.max(now - lastMoveTimeMs, 1);
+            const dx = e.clientX - lastPointerX;
+            const worldDelta = (dx / Math.max(rect.width, 1)) * 5.4;
+            targetGroupX = THREE.MathUtils.clamp(targetGroupX + worldDelta, minGroupX, maxGroupX);
+            velocityGroupX = (worldDelta / dt) * 16.67;
+            lastPointerX = e.clientX;
+            lastMoveTimeMs = now;
+            return;
+          }
+
+          const nowHover = performance.now();
+          if (nowHover - lastHoverCheckTime > 90) {
+            lastHoverCheckTime = nowHover;
+            if (raycastGateHandle(e.clientX, e.clientY)) {
+              canvas.style.cursor = 'ew-resize';
+            } else if (isZoomedToMonitor && raycastMonitorScreen(e.clientX, e.clientY)) {
+              canvas.style.cursor = 'pointer';
+            } else {
+              canvas.style.cursor = 'grab';
+            }
+          }
+        });
+
+        const endPointerGesture = (e) => {
+          if (e.pointerId !== activeDragPointerId) return;
+          const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+
+          if (isDraggingGateHandle) {
+            isDraggingGateHandle = false;
+            activeDragPointerId = null;
+            if (ownerSession) scheduleGateRemotePublish(true);
+            return;
+          }
+
+          if (isDraggingMonitorScreen) {
+            isDraggingMonitorScreen = false;
+            activeDragPointerId = null;
+            saveSceneState();
+            if (!monitorDragMoved && moveDist < 10) {
+              handleSceneTap(e.clientX, e.clientY);
+            }
+            return;
+          }
+
+          if (isDraggingX) {
+            isDraggingX = false;
+            activeDragPointerId = null;
+            saveSceneState();
+            if (moveDist < 10) {
+              handleSceneTap(e.clientX, e.clientY);
+            }
+          }
+        };
+
+        canvas.addEventListener('pointerup', endPointerGesture);
+        canvas.addEventListener('pointercancel', endPointerGesture);
+
+        canvas.addEventListener('wheel', (e) => {
+          if (!isZoomedToMonitor) return;
+          e.preventDefault();
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          monitorScrollX = THREE.MathUtils.clamp(monitorScrollX + delta * 0.9, 0, monitorMaxScrollX);
+          redrawMonitorScreen();
+          saveSceneState();
+        }, { passive: false });
+
+        // Lamp wall switches
+        document.querySelectorAll('.lamp-toggle').forEach((btn) => {
+          const key = btn.getAttribute('data-lamp');
+          if (key) lampButtons[key] = btn;
+          btn.addEventListener('click', () => {
+            if (!key) return;
+            lampStates[key] = !lampStates[key];
+            applyLampVisualState(key);
+            saveSceneState();
+            markLocalMutation();
+            scheduleRealtimePublish();
+          });
+        });
+
+        // Night / Day toggle
+        const nightToggleBtn = document.getElementById('nightToggle');
+        if (nightToggleBtn) {
+          nightToggleBtn.addEventListener('click', () => {
+            autoClockTheme = false;
+            isNightMode = !isNightMode;
+            document.body.classList.toggle('night-mode', isNightMode);
+            nightToggleBtn.setAttribute('aria-pressed', String(isNightMode));
+            applyLightingMode();
+            ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((k) => applyLampVisualState(k));
+            applyTopBrandLogoUI();
+            saveSceneState();
           });
         }
 
-        if (focusedViewBtn) {
-          focusedViewBtn.addEventListener('click', () => {
+        // Top-left « Kembali button (reset zoom)
+        const resetZoomBtn = document.getElementById('resetZoomBtn');
+        if (resetZoomBtn) {
+          resetZoomBtn.addEventListener('click', () => {
+            clearProductFocus();
+          });
+        }
+
+        // Floating "Lihat" button when zoomed into a product
+        const focusedProductViewBtn = document.getElementById('focusedProductViewBtn');
+        if (focusedProductViewBtn) {
+          focusedProductViewBtn.addEventListener('click', () => {
             if (focusedProductItem) {
               const rIdx = focusedProductMesh && focusedProductMesh.userData && typeof focusedProductMesh.userData.rackIndex === 'number'
                 ? focusedProductMesh.userData.rackIndex
-                : activeRackIndex;
+                : 0;
               openProductLetterbox(focusedProductItem, rIdx);
             }
           });
         }
-        if (letterboxCloseTopBtn) letterboxCloseTopBtn.addEventListener('click', closeProductLetterbox);
-        if (letterboxModal) {
-          letterboxModal.addEventListener('click', (e) => {
-            if (e.target === letterboxModal) closeProductLetterbox();
+
+        // Product Detail ("Lihat") Modal controls + Owner Tambah & Edit Icon Navigation
+        const letterboxCloseTopBtn = document.getElementById('letterboxCloseTopBtn');
+        if (letterboxCloseTopBtn) {
+          letterboxCloseTopBtn.addEventListener('click', closeProductLetterbox);
+        }
+
+        const detailNavAddBtn = document.getElementById('detailNavAddBtn');
+        if (detailNavAddBtn) {
+          detailNavAddBtn.addEventListener('click', () => openDetailOwnerForm('add'));
+        }
+
+        const detailNavEditBtn = document.getElementById('detailNavEditBtn');
+        if (detailNavEditBtn) {
+          detailNavEditBtn.addEventListener('click', () => openDetailOwnerForm('edit'));
+        }
+
+        const detailAddTrackRowBtn = document.getElementById('detailAddTrackRowBtn');
+        if (detailAddTrackRowBtn) {
+          detailAddTrackRowBtn.addEventListener('click', () => {
+            const list = document.getElementById('detailTracksEditorList');
+            if (!list) return;
+            const nextIdx = list.querySelectorAll('.product-track-editor-row').length;
+            list.appendChild(createTrackRowElement({ label: '', url: '' }, nextIdx));
           });
         }
 
-        document.querySelectorAll('.owner-subtab').forEach((tab) => {
-          tab.addEventListener('click', () => {
-            const target = tab.getAttribute('data-owner-tab');
-            document.querySelectorAll('.owner-subtab').forEach((t) => {
-              const active = t === tab;
-              t.classList.toggle('active', active);
-              t.setAttribute('aria-selected', String(active));
-            });
-            document.querySelectorAll('.owner-tab-pane').forEach((pane) => {
-              pane.classList.remove('active');
-            });
-            const paneMap = {
-              products: 'ownerTabProducts',
-              branding: 'ownerTabBranding',
-              github: 'ownerTabGithub'
-            };
-            const activePane = document.getElementById(paneMap[target] || 'ownerTabProducts');
-            if (activePane) activePane.classList.add('active');
-          });
-        });
+        const detailCancelFormBtn = document.getElementById('detailCancelFormBtn');
+        if (detailCancelFormBtn) {
+          detailCancelFormBtn.addEventListener('click', closeDetailOwnerForm);
+        }
 
-        document.querySelectorAll('.rack-tab').forEach((tab) => {
-          tab.addEventListener('click', () => {
-            activeRackIndex = parseInt(tab.getAttribute('data-rack') || '0', 10) || 0;
-            editingProductId = null;
-            syncRackTabsUI();
-            renderRackProductListUI();
-            saveSceneState();
-          });
-        });
+        const detailSaveFormBtn = document.getElementById('detailSaveFormBtn');
+        if (detailSaveFormBtn) {
+          detailSaveFormBtn.addEventListener('click', handleSaveDetailOwnerForm);
+        }
 
-        if (addTrackRowBtn) {
-          addTrackRowBtn.addEventListener('click', () => {
-            const wrap = document.getElementById('prodTracksEditorList');
-            if (!wrap) return;
-            const idx = wrap.querySelectorAll('.product-track-editor-row').length;
-            wrap.appendChild(createTrackRowElement({ label: '', url: '' }, idx));
+        const detailArticleToggle = document.getElementById('detailArticleToggle');
+        if (detailArticleToggle) {
+          detailArticleToggle.addEventListener('click', () => {
+            const body = document.getElementById('letterboxArticle');
+            const chev = document.getElementById('detailArticleChevron');
+            if (!body) return;
+            const isOpen = body.classList.toggle('open');
+            detailArticleToggle.setAttribute('aria-expanded', String(isOpen));
+            if (chev) chev.textContent = isOpen ? 'Deskripsi −' : 'Deskripsi +';
           });
         }
 
-        if (addProdBtn) {
-          addProdBtn.addEventListener('click', () => {
-            const urlInput = document.getElementById('prodImgUrlInput');
-            const nameInput = document.getElementById('prodNameInput');
-            const articleInput = document.getElementById('prodArticleInput');
-            const tracksEditorWrap = document.getElementById('prodTracksEditorList');
-            const shelfSelect = document.getElementById('prodShelfSelect');
-            const colSelect = document.getElementById('prodColSelect');
-            const depthInput = document.getElementById('prodDepthCountInput');
-
-            const rawUrl = urlInput ? urlInput.value.trim() : '';
-            const normalizedUrl = normalizeDirectImageUrl(rawUrl);
-            if (!normalizedUrl || !isValidImageUrl(normalizedUrl)) {
-              setOwnerStatus('error', 'Masukkan URL gambar sampul yang valid (https://lh3.googleusercontent.com/d/...).');
-              return;
-            }
-
-            const shelfIndex = THREE.MathUtils.clamp(parseInt(shelfSelect ? shelfSelect.value : '2', 10) || 0, 0, 3);
-            const colIndex = THREE.MathUtils.clamp(parseInt(colSelect ? colSelect.value : '0', 10) || 0, 0, 3);
-            const depthCount = THREE.MathUtils.clamp(parseInt(depthInput ? depthInput.value : '10', 10) || 10, 1, 10);
-            const customName = nameInput ? nameInput.value.trim() : '';
-            const articleText = articleInput ? articleInput.value.trim() : '';
-            const finalName = customName || ('Produk Rak ' + (activeRackIndex + 1) + ' T' + (shelfIndex + 1) + 'K' + (colIndex + 1));
-            const normalizedTracks = normalizeTrackInputs(readTracksFromContainer(tracksEditorWrap), finalName);
-
-            const newItem = {
-              id: sanitizeProductId(Date.now() + '_' + Math.random().toString(36).slice(2, 7), Date.now()),
-              name: finalName,
-              article: articleText,
-              tracks: normalizedTracks,
-              downloadUrl: (normalizedTracks[0] && normalizedTracks[0].url) || '',
-              imageUrl: normalizedUrl,
-              dataUrl: normalizedUrl,
-              aspect: 0.75,
-              shelfIndex: shelfIndex,
-              colIndex: colIndex,
-              depthCount: depthCount
-            };
-
-            const list = racksProducts[activeRackIndex] || [];
-            const existingIdx = list.findIndex((p) => (p.shelfIndex || 0) === shelfIndex && (p.colIndex || 0) === colIndex);
-            if (existingIdx >= 0) list[existingIdx] = newItem;
-            else list.push(newItem);
-            racksProducts[activeRackIndex] = list;
-
-            saveRacksProducts();
-            syncRackTabsUI();
-            renderRackProductListUI();
-            rebuildRackProductMeshes(activeRackIndex);
-            redrawMonitorScreen();
-            scheduleRealtimePublish(true);
-
-            if (nameInput) nameInput.value = '';
-            if (articleInput) articleInput.value = '';
-            if (tracksEditorWrap) {
-              tracksEditorWrap.innerHTML = '';
-              ensureDefaultAddTracksEditor();
-            }
-            setOwnerStatus('success', 'Produk "' + finalName + '" tersimpan ke Rak ' + (activeRackIndex + 1) + '.');
-          });
-        }
-
-        if (saveLogoDayBtn) {
-          saveLogoDayBtn.addEventListener('click', () => {
-            const val = logoDayInput ? logoDayInput.value.trim() : '';
-            if (!val || !isValidImageUrl(normalizeDirectImageUrl(val))) {
-              setOwnerStatus('error', 'Masukkan URL PNG Logo Siang yang valid.');
-              return;
-            }
-            saveOwnerLogoSlot('day', val, true);
-            setOwnerStatus('success', 'Logo Siang tersimpan & disinkronkan.');
-          });
-        }
-        if (removeLogoDayBtn) {
-          removeLogoDayBtn.addEventListener('click', () => {
-            saveOwnerLogoSlot('day', '', true);
-            setOwnerStatus('success', 'Logo Siang dihapus.');
-          });
-        }
-        if (saveLogoNightBtn) {
-          saveLogoNightBtn.addEventListener('click', () => {
-            const val = logoNightInput ? logoNightInput.value.trim() : '';
-            if (!val || !isValidImageUrl(normalizeDirectImageUrl(val))) {
-              setOwnerStatus('error', 'Masukkan URL PNG Logo Malam yang valid.');
-              return;
-            }
-            saveOwnerLogoSlot('night', val, true);
-            setOwnerStatus('success', 'Logo Malam tersimpan & disinkronkan.');
-          });
-        }
-        if (removeLogoNightBtn) {
-          removeLogoNightBtn.addEventListener('click', () => {
-            saveOwnerLogoSlot('night', '', true);
-            setOwnerStatus('success', 'Logo Malam dihapus.');
-          });
-        }
-        if (removeBothLogosBtn) {
-          removeBothLogosBtn.addEventListener('click', () => {
-            saveOwnerLogoSlot('day', '', false);
-            saveOwnerLogoSlot('night', '', true);
-            setOwnerStatus('success', 'Semua logo dihapus.');
-          });
-        }
-
-        if (saveGhCfgBtn) {
-          saveGhCfgBtn.addEventListener('click', () => {
-            const cfg = readGhSyncForm();
-            ghSyncConfig = {
-              repo: cfg.repo,
-              branch: cfg.branch,
-              path: cfg.path,
-              token: cfg.customToken,
-              autoPush: cfg.autoPush
-            };
-            safeStorage.set(GH_SYNC_CONFIG_KEY, JSON.stringify(ghSyncConfig));
-            setGhSyncStatus('success', 'Konfigurasi GitHub Sync tersimpan.');
-          });
-        }
-        if (pullGhBtn) pullGhBtn.addEventListener('click', () => pullProjectsFromGitHub());
-        if (pushGhBtn) pushGhBtn.addEventListener('click', () => pushProjectsToGitHub(false));
-
+        // Folding Gate controls
+        const gateNavToggle = document.getElementById('gateNavToggle');
         if (gateNavToggle) {
-          gateNavToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setGateControlsExpanded(!gateControlsExpanded);
-          });
+          gateNavToggle.addEventListener('click', () => setGateControlsExpanded(!gateControlsExpanded));
         }
-        if (gateOpenBtn) gateOpenBtn.addEventListener('click', () => { setGateTarget(0, { immediatePublish: true }); setGateControlsExpanded(false); });
-        if (gateCloseBtn) gateCloseBtn.addEventListener('click', () => { setGateTarget(1, { immediatePublish: true }); setGateControlsExpanded(false); });
+        const gateOpenBtn = document.getElementById('gateOpenBtn');
+        if (gateOpenBtn) {
+          gateOpenBtn.addEventListener('click', () => setGateTarget(0, { immediatePublish: true }));
+        }
+        const gateCloseBtn = document.getElementById('gateCloseBtn');
+        if (gateCloseBtn) {
+          gateCloseBtn.addEventListener('click', () => setGateTarget(1, { immediatePublish: true }));
+        }
+        const gateSlider = document.getElementById('gateSlider');
         if (gateSlider) {
-          gateSlider.addEventListener('input', (e) => {
-            const pct = parseInt(e.target.value, 10) || 0;
-            setGateTarget(pct / 100, { immediatePublish: false });
+          gateSlider.addEventListener('input', () => {
+            const val = parseInt(gateSlider.value, 10) || 0;
+            setGateTarget(val / 100, { immediatePublish: false });
           });
-          gateSlider.addEventListener('change', (e) => {
-            const pct = parseInt(e.target.value, 10) || 0;
-            setGateTarget(pct / 100, { immediatePublish: true });
+          gateSlider.addEventListener('change', () => {
+            const val = parseInt(gateSlider.value, 10) || 0;
+            setGateTarget(val / 100, { immediatePublish: true });
           });
         }
 
+        // Logo dock controls
+        const logoNavToggle = document.getElementById('logoNavToggle');
         if (logoNavToggle) {
-          logoNavToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setLogoControlsExpanded(!logoControlsExpanded);
-          });
+          logoNavToggle.addEventListener('click', () => setLogoControlsExpanded(!logoControlsExpanded));
         }
+        const logoDockClose = document.getElementById('logoDockClose');
         if (logoDockClose) {
-          logoDockClose.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setLogoControlsExpanded(false);
-          });
+          logoDockClose.addEventListener('click', () => setLogoControlsExpanded(false));
         }
+        const logoToggleBtn = document.getElementById('logoToggleBtn');
         if (logoToggleBtn) {
           logoToggleBtn.addEventListener('click', () => {
             logoTransform.open = !logoTransform.open;
@@ -5744,48 +6326,55 @@
             saveLogoTransform(true);
           });
         }
+        const logoShrinkBtn = document.getElementById('logoShrinkBtn');
         if (logoShrinkBtn) {
           logoShrinkBtn.addEventListener('click', () => {
-            logoTransform.scale = Math.max(40, (logoTransform.scale || 100) - 8);
+            logoTransform.scale = Math.max(40, (Number(logoTransform.scale) || 100) - 8);
             applyTopBrandLogoUI();
             saveLogoTransform(true);
           });
         }
+        const logoGrowBtn = document.getElementById('logoGrowBtn');
         if (logoGrowBtn) {
           logoGrowBtn.addEventListener('click', () => {
-            logoTransform.scale = Math.min(200, (logoTransform.scale || 100) + 8);
+            logoTransform.scale = Math.min(200, (Number(logoTransform.scale) || 100) + 8);
             applyTopBrandLogoUI();
             saveLogoTransform(true);
           });
         }
+        const logoLeftBtn = document.getElementById('logoLeftBtn');
         if (logoLeftBtn) {
           logoLeftBtn.addEventListener('click', () => {
-            logoTransform.x = Math.max(-180, (logoTransform.x || 0) - 10);
+            logoTransform.x = Math.max(-140, (Number(logoTransform.x) || 0) - 8);
             applyTopBrandLogoUI();
             saveLogoTransform(true);
           });
         }
+        const logoRightBtn = document.getElementById('logoRightBtn');
         if (logoRightBtn) {
           logoRightBtn.addEventListener('click', () => {
-            logoTransform.x = Math.min(180, (logoTransform.x || 0) + 10);
+            logoTransform.x = Math.min(140, (Number(logoTransform.x) || 0) + 8);
             applyTopBrandLogoUI();
             saveLogoTransform(true);
           });
         }
+        const logoUpBtn = document.getElementById('logoUpBtn');
         if (logoUpBtn) {
           logoUpBtn.addEventListener('click', () => {
-            logoTransform.y = Math.max(0, (logoTransform.y || 12) - 8);
+            logoTransform.y = Math.max(0, (Number(logoTransform.y) || 12) - 6);
             applyTopBrandLogoUI();
             saveLogoTransform(true);
           });
         }
+        const logoDownBtn = document.getElementById('logoDownBtn');
         if (logoDownBtn) {
           logoDownBtn.addEventListener('click', () => {
-            logoTransform.y = Math.min(240, (logoTransform.y || 12) + 8);
+            logoTransform.y = Math.min(180, (Number(logoTransform.y) || 12) + 6);
             applyTopBrandLogoUI();
             saveLogoTransform(true);
           });
         }
+        const logoResetBtn = document.getElementById('logoResetBtn');
         if (logoResetBtn) {
           logoResetBtn.addEventListener('click', () => {
             logoTransform = { open: true, scale: 100, x: 0, y: 12 };
@@ -5794,305 +6383,323 @@
           });
         }
 
-        if (resetZoomBtn) resetZoomBtn.addEventListener('click', clearProductFocus);
+        // Owner Modal open/close & login
+        const ownerModal = document.getElementById('ownerModal');
+        const ownerLoginBtn = document.getElementById('ownerLoginBtn');
+        const closeOwnerModal = document.getElementById('closeOwnerModal');
+        const cancelOwnerBtn = document.getElementById('cancelOwnerBtn');
+        const doneOwnerBtn = document.getElementById('doneOwnerBtn');
 
         const openOwnerModal = () => {
           setOwnerStatus('', '');
           setGhSyncStatus('', '');
-          if (tokenInput) tokenInput.value = '';
-          loadGhSyncConfigUI();
-          updateOwnerUI();
+          closeOwnerInlineProductForm();
           syncRackTabsUI();
           renderRackProductListUI();
-          applyTopBrandLogoUI();
-          ownerModal.classList.add('open');
+          if (ownerModal) ownerModal.classList.add('open');
         };
-        const closeOwnerModal = () => ownerModal.classList.remove('open');
+        const closeOwnerModalFn = () => {
+          closeOwnerInlineProductForm();
+          if (ownerModal) ownerModal.classList.remove('open');
+        };
 
-        if (ownerBtn) ownerBtn.addEventListener('click', openOwnerModal);
-        if (closeOwnerBtn) closeOwnerBtn.addEventListener('click', closeOwnerModal);
-        if (cancelOwnerBtn) cancelOwnerBtn.addEventListener('click', closeOwnerModal);
-        if (doneOwnerBtn) doneOwnerBtn.addEventListener('click', closeOwnerModal);
+        if (ownerLoginBtn) ownerLoginBtn.addEventListener('click', openOwnerModal);
+        if (closeOwnerModal) closeOwnerModal.addEventListener('click', closeOwnerModalFn);
+        if (cancelOwnerBtn) cancelOwnerBtn.addEventListener('click', closeOwnerModalFn);
+        if (doneOwnerBtn) doneOwnerBtn.addEventListener('click', closeOwnerModalFn);
         if (ownerModal) {
           ownerModal.addEventListener('click', (e) => {
-            if (e.target === ownerModal) closeOwnerModal();
+            if (e.target === ownerModal) closeOwnerModalFn();
           });
         }
 
-        if (loginForm) {
-          loginForm.addEventListener('submit', async (e) => {
+        const ownerLoginForm = document.getElementById('ownerLoginForm');
+        if (ownerLoginForm) {
+          ownerLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const tokenInput = document.getElementById('ghTokenInput');
+            const rememberBox = document.getElementById('rememberTokenCheckbox');
+            const submitBtn = document.getElementById('submitOwnerBtn');
             const token = tokenInput ? tokenInput.value.trim() : '';
             if (!token) {
-              setOwnerStatus('error', 'Token GitHub wajib diisi.');
+              setOwnerStatus('error', 'Masukkan Personal Access Token GitHub.');
               return;
             }
-            const submitBtn = document.getElementById('submitOwnerBtn');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Verifying...';
-            setOwnerStatus('', '');
+            if (submitBtn) submitBtn.disabled = true;
+            setOwnerStatus('success', 'Memverifikasi akun GitHub...');
             try {
-              const profile = await verifyGitHubToken(token);
-              ownerSession = profile;
+              const user = await verifyGitHubToken(token);
+              ownerSession = user;
               ownerAuthToken = token;
-              const serialized = JSON.stringify(profile);
-              if (rememberCheckbox && rememberCheckbox.checked) {
+              const serialized = JSON.stringify(user);
+              if (rememberBox && rememberBox.checked) {
                 try { window.localStorage.setItem(OWNER_SESSION_KEY, serialized); } catch (_) {}
               } else {
                 try { window.sessionStorage.setItem(OWNER_SESSION_KEY, serialized); } catch (_) {}
               }
+              if (!ghSyncConfig.token) {
+                ghSyncConfig.token = token;
+                safeStorage.set(GH_SYNC_CONFIG_KEY, JSON.stringify(ghSyncConfig));
+                const ghTokEl = document.getElementById('ghSyncTokenInput');
+                if (ghTokEl) ghTokEl.value = token;
+              }
+              if (tokenInput) tokenInput.value = '';
               updateOwnerUI();
-              syncRackTabsUI();
-              renderRackProductListUI();
-              setOwnerStatus('success', 'Login berhasil sebagai @' + profile.login + '.');
+              setOwnerStatus('success', 'Berhasil masuk sebagai @' + user.login);
             } catch (err) {
-              setOwnerStatus('error', err && err.message ? err.message : 'Verifikasi gagal.');
+              setOwnerStatus('error', err && err.message ? err.message : 'Gagal verifikasi token.');
             } finally {
-              submitBtn.disabled = false;
-              submitBtn.textContent = 'Verify & Login';
+              if (submitBtn) submitBtn.disabled = false;
             }
           });
         }
 
-        if (logoutBtn) {
-          logoutBtn.addEventListener('click', () => {
+        const ownerLogoutBtn = document.getElementById('ownerLogoutBtn');
+        if (ownerLogoutBtn) {
+          ownerLogoutBtn.addEventListener('click', () => {
             ownerSession = null;
             ownerAuthToken = '';
             try { window.localStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
             try { window.sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
             updateOwnerUI();
-            setOwnerStatus('success', 'Sesi Owner telah diakhiri.');
+            setOwnerStatus('success', 'Sesi Owner telah keluar.');
           });
         }
 
-        document.querySelectorAll('.lamp-toggle').forEach((btn) => {
-          const key = btn.getAttribute('data-lamp');
-          lampButtons[key] = btn;
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (isStoreClosedByGate()) return;
-            lampStates[key] = !lampStates[key];
-            applyLampVisualState(key);
-            saveSceneState();
-            redrawMonitorScreen();
-            if (ownerSession) scheduleRealtimePublish(true);
+        // Owner Subtabs
+        document.querySelectorAll('.owner-subtab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-owner-tab');
+            document.querySelectorAll('.owner-subtab').forEach((t) => {
+              const active = t === tab;
+              t.classList.toggle('active', active);
+              t.setAttribute('aria-selected', String(active));
+            });
+            const panes = {
+              products: document.getElementById('ownerTabProducts'),
+              branding: document.getElementById('ownerTabBranding'),
+              github: document.getElementById('ownerTabGithub')
+            };
+            Object.keys(panes).forEach((k) => {
+              if (panes[k]) panes[k].classList.toggle('active', k === target);
+            });
           });
         });
 
-        const nightBtn = document.getElementById('nightToggle');
-        if (nightBtn) {
-          nightBtn.addEventListener('click', () => {
-            autoClockTheme = false;
-            isNightMode = !isNightMode;
-            document.body.classList.toggle('night-mode', isNightMode);
-            nightBtn.setAttribute('aria-pressed', String(isNightMode));
-            applyLightingMode();
-            ['desk', 'rack-0', 'rack-1', 'rack-2'].forEach((k) => applyLampVisualState(k));
-            applyTopBrandLogoUI();
+        // Rack Tabs inside Owner Modal
+        document.querySelectorAll('.rack-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const rIdx = parseInt(tab.getAttribute('data-rack') || '0', 10);
+            activeRackIndex = THREE.MathUtils.clamp(rIdx, 0, 2);
+            closeOwnerInlineProductForm();
             saveSceneState();
-            redrawMonitorScreen();
+            syncRackTabsUI();
+            renderRackProductListUI();
+          });
+        });
+
+        // Owner Panel inline Tambah & Edit Product controls
+        const ownerOpenAddProductBtn = document.getElementById('ownerOpenAddProductBtn');
+        if (ownerOpenAddProductBtn) {
+          ownerOpenAddProductBtn.addEventListener('click', () => {
+            openOwnerInlineProductForm('add', null, activeRackIndex);
           });
         }
+        const ownerAddTrackRowBtn = document.getElementById('ownerAddTrackRowBtn');
+        if (ownerAddTrackRowBtn) {
+          ownerAddTrackRowBtn.addEventListener('click', () => {
+            const list = document.getElementById('ownerTracksEditorList');
+            if (!list) return;
+            const nextIdx = list.querySelectorAll('.product-track-editor-row').length;
+            list.appendChild(createTrackRowElement({ label: '', url: '' }, nextIdx));
+          });
+        }
+        const ownerCancelProductFormBtn = document.getElementById('ownerCancelProductFormBtn');
+        if (ownerCancelProductFormBtn) {
+          ownerCancelProductFormBtn.addEventListener('click', closeOwnerInlineProductForm);
+        }
+        const ownerSaveProductFormBtn = document.getElementById('ownerSaveProductFormBtn');
+        if (ownerSaveProductFormBtn) {
+          ownerSaveProductFormBtn.addEventListener('click', handleSaveOwnerInlineProductForm);
+        }
 
-        canvas.addEventListener('pointerdown', (e) => {
-          pointerDownPos = { x: e.clientX, y: e.clientY };
-          monitorDragMoved = false;
-
-          if (isZoomedToMonitor) {
-            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
-            if (monHit && monHit.uv) {
-              isDraggingMonitorScreen = true;
-              activeDragPointerId = e.pointerId;
-              monitorDragStartU = monHit.uv.x;
-              monitorDragStartScrollX = monitorScrollX;
-              canvas.setPointerCapture(e.pointerId);
-              canvas.style.cursor = 'grabbing';
+        // Brand Logo Day & Night controls
+        const saveOwnerLogoDayBtn = document.getElementById('saveOwnerLogoDayBtn');
+        if (saveOwnerLogoDayBtn) {
+          saveOwnerLogoDayBtn.addEventListener('click', () => {
+            const inp = document.getElementById('ownerLogoDayUrlInput');
+            const val = inp ? inp.value.trim() : '';
+            if (val && !isValidImageUrl(normalizeDirectImageUrl(val))) {
+              setOwnerStatus('error', 'URL Logo Siang tidak valid.');
               return;
             }
-          }
-
-          if (ownerSession && raycastGateHandle(e.clientX, e.clientY)) {
-            isDraggingGateHandle = true;
-            activeDragPointerId = e.pointerId;
-            gateDragStartClientX = e.clientX;
-            gateDragStartRatio = gateTargetRatio;
-            canvas.setPointerCapture(e.pointerId);
-            canvas.style.cursor = 'ew-resize';
-            return;
-          }
-
-          if (focusedProductMesh || isZoomedToMonitor) return;
-          isDraggingX = true;
-          activeDragPointerId = e.pointerId;
-          lastPointerX = e.clientX;
-          velocityGroupX = 0;
-          lastMoveTimeMs = performance.now();
-          canvas.setPointerCapture(e.pointerId);
-          canvas.style.cursor = 'grabbing';
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-          if (isDraggingMonitorScreen && e.pointerId === activeDragPointerId) {
-            const monHit = raycastMonitorScreen(e.clientX, e.clientY);
-            if (monHit && monHit.uv) {
-              const deltaU = monHit.uv.x - monitorDragStartU;
-              if (Math.abs(e.clientX - pointerDownPos.x) > 5) monitorDragMoved = true;
-              const nextScroll = monitorDragStartScrollX - deltaU * (monitorMaxScrollX + 420);
-              monitorScrollX = THREE.MathUtils.clamp(nextScroll, 0, monitorMaxScrollX);
-              redrawMonitorScreen();
-            }
-            return;
-          }
-
-          if (isDraggingGateHandle && e.pointerId === activeDragPointerId) {
-            const rect = canvas.getBoundingClientRect();
-            const deltaX = (e.clientX - gateDragStartClientX) / Math.max(rect.width, 1);
-            const nextRatio = THREE.MathUtils.clamp(gateDragStartRatio + deltaX * 1.65, 0, 1);
-            setGateTarget(nextRatio, { immediatePublish: false });
-            return;
-          }
-
-          if (isDraggingX && e.pointerId === activeDragPointerId) {
-            const now = performance.now();
-            const dt = Math.max((now - lastMoveTimeMs) / 1000, 0.008);
-            const dx = e.clientX - lastPointerX;
-            lastPointerX = e.clientX;
-            lastMoveTimeMs = now;
-            const worldDelta = dx * 0.0115;
-            targetGroupX = THREE.MathUtils.clamp(targetGroupX + worldDelta, minGroupX, maxGroupX);
-            velocityGroupX = THREE.MathUtils.clamp(worldDelta / dt, -9, 9);
-            return;
-          }
-
-          if (!focusedProductMesh && !isZoomedToMonitor) {
-            const rect = canvas.getBoundingClientRect();
-            const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-            const ny = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-            targetParallaxX = THREE.MathUtils.clamp(nx, -1, 1);
-            targetParallaxY = THREE.MathUtils.clamp(ny, -1, 1);
-          }
-
-          const nowHover = performance.now();
-          if (nowHover - lastHoverCheckTime > 90) {
-            lastHoverCheckTime = nowHover;
-            const overHandle = ownerSession && raycastGateHandle(e.clientX, e.clientY);
-            const overMonitor = !isStoreClosedByGate() && Boolean(raycastMonitorScreen(e.clientX, e.clientY));
-            canvas.style.cursor = overHandle ? 'ew-resize' : (overMonitor ? 'pointer' : 'grab');
-          }
-        });
-
-        const endDrag = (e) => {
-          if (e && activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
-          const wasDraggingGate = isDraggingGateHandle;
-          const wasDraggingMonitor = isDraggingMonitorScreen;
-          const wasDraggingX = isDraggingX;
-          isDraggingX = false;
-          isDraggingGateHandle = false;
-          isDraggingMonitorScreen = false;
-          activeDragPointerId = null;
-          canvas.style.cursor = 'grab';
-          if (wasDraggingGate) {
-            setGateTarget(gateTargetRatio, { immediatePublish: true });
-            return;
-          }
-          if (wasDraggingMonitor) return;
-          if (!wasDraggingX) return;
-          const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-          if (dist < 7) handleSceneTap(e.clientX, e.clientY);
-          else saveSceneState();
-        };
-
-        canvas.addEventListener('pointerup', endDrag);
-        canvas.addEventListener('pointercancel', endDrag);
-        window.addEventListener('resize', fitCameraToViewport);
-        if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', fitCameraToViewport);
+            saveOwnerLogoSlot('day', val, true);
+            setOwnerStatus('success', 'Logo Siang disimpan.');
+          });
         }
+        const removeOwnerLogoDayBtn = document.getElementById('removeOwnerLogoDayBtn');
+        if (removeOwnerLogoDayBtn) {
+          removeOwnerLogoDayBtn.addEventListener('click', () => {
+            saveOwnerLogoSlot('day', '', true);
+            setOwnerStatus('success', 'Logo Siang dihapus.');
+          });
+        }
+        const saveOwnerLogoNightBtn = document.getElementById('saveOwnerLogoNightBtn');
+        if (saveOwnerLogoNightBtn) {
+          saveOwnerLogoNightBtn.addEventListener('click', () => {
+            const inp = document.getElementById('ownerLogoNightUrlInput');
+            const val = inp ? inp.value.trim() : '';
+            if (val && !isValidImageUrl(normalizeDirectImageUrl(val))) {
+              setOwnerStatus('error', 'URL Logo Malam tidak valid.');
+              return;
+            }
+            saveOwnerLogoSlot('night', val, true);
+            setOwnerStatus('success', 'Logo Malam disimpan.');
+          });
+        }
+        const removeOwnerLogoNightBtn = document.getElementById('removeOwnerLogoNightBtn');
+        if (removeOwnerLogoNightBtn) {
+          removeOwnerLogoNightBtn.addEventListener('click', () => {
+            saveOwnerLogoSlot('night', '', true);
+            setOwnerStatus('success', 'Logo Malam dihapus.');
+          });
+        }
+        const removeBothLogosBtn = document.getElementById('removeBothLogosBtn');
+        if (removeBothLogosBtn) {
+          removeBothLogosBtn.addEventListener('click', () => {
+            saveOwnerLogoSlot('day', '', false);
+            saveOwnerLogoSlot('night', '', true);
+            setOwnerStatus('success', 'Semua logo toko dihapus.');
+          });
+        }
+
+        // GitHub Sync controls
+        const saveGhSyncConfigBtn = document.getElementById('saveGhSyncConfigBtn');
+        if (saveGhSyncConfigBtn) {
+          saveGhSyncConfigBtn.addEventListener('click', () => {
+            const cfg = readGhSyncForm();
+            ghSyncConfig = {
+              repo: cfg.repo,
+              branch: cfg.branch,
+              path: cfg.path,
+              token: cfg.customToken || ghSyncConfig.token || '',
+              autoPush: cfg.autoPush
+            };
+            safeStorage.set(GH_SYNC_CONFIG_KEY, JSON.stringify(ghSyncConfig));
+            setGhSyncStatus('success', 'Konfigurasi GitHub Sync tersimpan.');
+          });
+        }
+        const pullGithubProjectsBtn = document.getElementById('pullGithubProjectsBtn');
+        if (pullGithubProjectsBtn) {
+          pullGithubProjectsBtn.addEventListener('click', pullProjectsFromGitHub);
+        }
+        const pushGithubProjectsBtn = document.getElementById('pushGithubProjectsBtn');
+        if (pushGithubProjectsBtn) {
+          pushGithubProjectsBtn.addEventListener('click', () => pushProjectsToGitHub(false));
+        }
+
+        window.addEventListener('resize', fitCameraToViewport);
+        window.addEventListener('orientationchange', () => setTimeout(fitCameraToViewport, 80));
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
-            if (letterboxModal && letterboxModal.classList.contains('open')) closeProductLetterbox();
-            else if (ownerModal && ownerModal.classList.contains('open')) closeOwnerModal();
-            else if (focusedProductMesh || isZoomedToMonitor) clearProductFocus();
+            if (detailOwnerFormMode) {
+              closeDetailOwnerForm();
+              return;
+            }
+            if (ownerPanelFormMode) {
+              closeOwnerInlineProductForm();
+              return;
+            }
+            const lb = document.getElementById('productLetterboxModal');
+            if (lb && lb.classList.contains('open')) {
+              closeProductLetterbox();
+              return;
+            }
+            if (ownerModal && ownerModal.classList.contains('open')) {
+              closeOwnerModalFn();
+              return;
+            }
+            if (focusedProductMesh || isZoomedToMonitor) {
+              clearProductFocus();
+            }
           }
         });
       }
 
       function animate(nowMs) {
         animationFrameId = requestAnimationFrame(animate);
-        const frameNow = typeof nowMs === 'number' ? nowMs : performance.now();
-        if (TARGET_FRAME_MS > 0 && frameNow - lastRenderTimeMs < TARGET_FRAME_MS) {
-          return;
-        }
-        lastRenderTimeMs = frameNow;
+        if (TARGET_FRAME_MS > 0 && nowMs - lastRenderTimeMs < TARGET_FRAME_MS) return;
+        lastRenderTimeMs = nowMs;
 
-        const nowSec = Math.floor(Date.now() / 1000);
-        if (nowSec !== lastClockSecond) {
-          lastClockSecond = nowSec;
-          updateRealTimeClockHands();
-          if (nowSec % 30 === 0) {
-            syncThemeWithWallClock(false);
+        updateRealTimeClock();
+
+        if (!isDraggingX) {
+          if (Math.abs(velocityGroupX) > 0.0002) {
+            targetGroupX = THREE.MathUtils.clamp(targetGroupX + velocityGroupX, minGroupX, maxGroupX);
+            velocityGroupX *= 0.91;
+          } else {
+            velocityGroupX = 0;
           }
         }
 
+        currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, 0.14);
+        if (deskGroup) deskGroup.position.x = currentGroupX;
+        if (streetGroup) streetGroup.position.x = currentGroupX;
+
         const gateDiff = gateTargetRatio - gateCurrentRatio;
         if (Math.abs(gateDiff) > 0.0004 || Math.abs(gateVelocity) > 0.0004) {
-          gateVelocity = gateVelocity * 0.8 + gateDiff * 0.14;
+          gateVelocity = gateVelocity * 0.72 + gateDiff * 0.14;
           gateCurrentRatio = THREE.MathUtils.clamp(gateCurrentRatio + gateVelocity, 0, 1);
           updateFoldingGateGeometry(gateCurrentRatio);
           updateHangingTagStatus(false);
         }
 
-        if (!isDraggingX) {
-          if (Math.abs(velocityGroupX) > 0.001) {
-            targetGroupX = THREE.MathUtils.clamp(targetGroupX + velocityGroupX * 0.016, minGroupX, maxGroupX);
-            velocityGroupX *= 0.91;
-          }
-          currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, 0.16);
-        } else {
-          currentGroupX = THREE.MathUtils.lerp(currentGroupX, targetGroupX, 0.35);
-        }
-
-        if (deskGroup) deskGroup.position.x = currentGroupX;
-        if (streetGroup) streetGroup.position.x = currentGroupX;
+        currentParallaxX = THREE.MathUtils.lerp(currentParallaxX, targetParallaxX, 0.08);
+        currentParallaxY = THREE.MathUtils.lerp(currentParallaxY, targetParallaxY, 0.08);
 
         if (isZoomedToMonitor && screenMesh) {
           screenMesh.getWorldPosition(tempWorldPos);
           screenMesh.getWorldQuaternion(tempWorldQuat);
           tempScreenNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
           desiredLookAt.copy(tempWorldPos);
-          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, 0.42);
-          desiredCamPos.y += 0.01;
-          currentCamPos.lerp(desiredCamPos, 0.14);
-          currentLookAt.lerp(desiredLookAt, 0.14);
-        } else if (focusedProductMesh) {
+          desiredCamPos.copy(tempWorldPos).addScaledVector(tempScreenNormal, isLandscapeMode ? 0.44 : 0.62);
+        } else if (focusedProductMesh && focusedProductMesh.parent) {
           focusedProductMesh.getWorldPosition(tempWorldPos);
           focusedProductMesh.getWorldQuaternion(tempWorldQuat);
           tempProductNormal.set(0, 0, 1).applyQuaternion(tempWorldQuat).normalize();
           desiredLookAt.copy(tempWorldPos);
           desiredCamPos.copy(tempWorldPos).addScaledVector(tempProductNormal, 0.88);
           desiredCamPos.y += 0.04;
-          currentCamPos.lerp(desiredCamPos, 0.14);
-          currentLookAt.lerp(desiredLookAt, 0.14);
         } else {
-          currentParallaxX = THREE.MathUtils.lerp(currentParallaxX, targetParallaxX, 0.08);
-          currentParallaxY = THREE.MathUtils.lerp(currentParallaxY, targetParallaxY, 0.08);
-          desiredCamPos.set(baseCamPos.x + currentParallaxX * 0.24, baseCamPos.y + currentParallaxY * 0.1, baseCamPos.z);
-          desiredLookAt.set(baseLookAt.x + currentParallaxX * 0.12, baseLookAt.y + currentParallaxY * 0.06, baseLookAt.z);
-          currentCamPos.lerp(desiredCamPos, 0.12);
-          currentLookAt.lerp(desiredLookAt, 0.12);
+          desiredCamPos.set(
+            baseCamPos.x + currentParallaxX * 0.22,
+            baseCamPos.y - currentParallaxY * 0.12,
+            baseCamPos.z
+          );
+          desiredLookAt.set(
+            baseLookAt.x + currentParallaxX * 0.14,
+            baseLookAt.y - currentParallaxY * 0.08,
+            baseLookAt.z
+          );
         }
 
+        currentCamPos.lerp(desiredCamPos, 0.14);
+        currentLookAt.lerp(desiredLookAt, 0.14);
         camera.position.copy(currentCamPos);
         camera.lookAt(currentLookAt);
+
         updateLampSwitchPositions();
         renderer.render(scene, camera);
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => { init(); animationFrameId = requestAnimationFrame(animate); });
+        document.addEventListener('DOMContentLoaded', () => {
+          init();
+          animate(0);
+        });
       } else {
         init();
-        animationFrameId = requestAnimationFrame(animate);
+        animate(0);
       }
     })();
   </script>
