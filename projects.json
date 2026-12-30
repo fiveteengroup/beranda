@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T03:43:42.068Z"
+    "updatedAt": "2026-12-30T06:14:56.686Z"
   },
   "products": [
     {
@@ -489,6 +489,35 @@
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1qWoOij0QMVrLNbPKtqfRSXKxQN6p1pjK",
       "downloadUrl": "https://drive.google.com/file/d/1CuecI-ea3d_j3oRTE3VzRgrCg2D4qqLa/view?usp=drivesdk",
+      "isRackProduct": true
+    },
+    {
+      "id": "rack_2_1798611276260",
+      "title": "Indobeat Bootleg",
+      "category": "RAK 2",
+      "size": "10 pcs",
+      "article": "",
+      "tracks": [
+        {
+          "label": "fiveteengroup - Lagu 1",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%201"
+        },
+        {
+          "label": "fiveteengroup - Lagu 2",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%202"
+        },
+        {
+          "label": "fiveteengroup - Lagu 3",
+          "url": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%203"
+        }
+      ],
+      "rackIndex": 1,
+      "shelfIndex": 3,
+      "colIndex": 3,
+      "depthCount": 10,
+      "aspect": 0.75,
+      "coverArt": "https://lh3.googleusercontent.com/d/1MA3MUT8ChmI1frezZFWHihAxBEA0Xw-e",
+      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%201",
       "isRackProduct": true
     }
   ]
