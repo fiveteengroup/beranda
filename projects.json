@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T01:03:31.816Z"
+    "updatedAt": "2026-12-30T01:20:50.697Z"
   },
   "products": [
     {
@@ -114,16 +114,20 @@
       "article": "arisplrfifteen -",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20ENAFF%20Lagu%201"
+          "label": "Ala Bali",
+          "url": "https://drive.google.com/file/d/1CjN0QRYpFkIBJs6HTxs4pgIthRETTuOy/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20ENAFF%20Lagu%202"
+          "label": "Bosil",
+          "url": "https://drive.google.com/file/d/1PyQvQjXDwmOaXTz6FaHXwklAHkCf6jFR/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20ENAFF%20Lagu%203"
+          "label": "Drop Asiq",
+          "url": "https://drive.google.com/file/d/1D344UjZmfgubVX0L9K_TFFe8GPzN88Jx/view?usp=drivesdk"
+        },
+        {
+          "label": "Jedag Jedug Asiq",
+          "url": "https://drive.google.com/file/d/1TBREDsmJttiq57YwhJd-KAeAJCAhGZe0/view?usp=drivesdk"
         }
       ],
       "rackIndex": 0,
@@ -132,7 +136,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1BLSUkgq_v7gN61MEiVyWA-e3wsHvhy8G",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20ENAFF%20Lagu%201",
+      "downloadUrl": "https://drive.google.com/file/d/1CjN0QRYpFkIBJs6HTxs4pgIthRETTuOy/view?usp=drivesdk",
       "isRackProduct": true
     },
     {
