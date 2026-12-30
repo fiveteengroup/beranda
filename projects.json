@@ -14,9 +14,9 @@
       "desk": false,
       "rack-0": true,
       "rack-1": true,
-      "rack-2": false
+      "rack-2": true
     },
-    "updatedAt": "2026-12-30T06:15:45.331Z"
+    "updatedAt": "2026-12-30T06:46:28.213Z"
   },
   "products": [
     {
@@ -413,23 +413,27 @@
       "isRackProduct": true
     },
     {
-      "id": "rack_2_1798544314548_hnm08",
-      "title": "Indobeat Lambada",
+      "id": "rack_2_1798612905703",
+      "title": "Indobeat Bootleg",
       "category": "RAK 2",
       "size": "10 pcs",
       "article": "",
       "tracks": [
         {
-          "label": "Wali - Yank",
-          "url": "https://drive.google.com/file/d/1vHu_4Dus_YvrRDdtNT69s9eLWI1Zv-MS/view?usp=drivesdk"
+          "label": "Teh Hijau",
+          "url": "https://drive.google.com/file/d/1AP-dykt3LfnFrXgPvcLaVSmG9QpyYuG5/view?usp=drivesdk"
         },
         {
-          "label": "Tia Monika",
-          "url": "https://drive.google.com/file/d/1TqQjQK9YBTDYuj-tiZsFEywIe6Ty0Tgd/view?usp=drivesdk"
+          "label": "Kamu Hoaxxx",
+          "url": "https://drive.google.com/file/d/1b_pOd1TWtuRpn-GrAbbbb8bkLfCbUwnj/view?usp=drivesdk"
         },
         {
-          "label": "Aku Meriang",
-          "url": "https://drive.google.com/file/d/1hvuH3QwibzmT2gZ7kiM0z5RB0L4e7wV6/view?usp=drivesdk"
+          "label": "Widodari",
+          "url": "https://drive.google.com/file/d/1KckItuYwDQU0Sor29dvGpqaUAmxb48iY/view?usp=drivesdk"
+        },
+        {
+          "label": "Terismukura",
+          "url": "https://drive.google.com/file/d/161eQk-It2ZBXLiZShJ9dCJtRxJ2Nn9YT/view?usp=drivesdk"
         }
       ],
       "rackIndex": 1,
@@ -437,8 +441,8 @@
       "colIndex": 0,
       "depthCount": 10,
       "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1kHMmPjodYtsod6ILNNPpsvtjLhxvruHd",
-      "downloadUrl": "https://drive.google.com/file/d/1vHu_4Dus_YvrRDdtNT69s9eLWI1Zv-MS/view?usp=drivesdk",
+      "coverArt": "https://lh3.googleusercontent.com/d/1MA3MUT8ChmI1frezZFWHihAxBEA0Xw-e",
+      "downloadUrl": "https://drive.google.com/file/d/1AP-dykt3LfnFrXgPvcLaVSmG9QpyYuG5/view?usp=drivesdk",
       "isRackProduct": true
     },
     {
@@ -493,22 +497,18 @@
     },
     {
       "id": "rack_2_1798611276260",
-      "title": "Indobeat Bootleg",
+      "title": "Indobeat Lambada",
       "category": "RAK 2",
       "size": "10 pcs",
       "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%201"
+          "label": "Aku Meriang",
+          "url": "https://drive.google.com/file/d/1hvuH3QwibzmT2gZ7kiM0z5RB0L4e7wV6/view?usp=drivesdk"
         },
         {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%203"
+          "label": "Tia Monika",
+          "url": "https://drive.google.com/file/d/1TqQjQK9YBTDYuj-tiZsFEywIe6Ty0Tgd/view?usp=drivesdk"
         }
       ],
       "rackIndex": 1,
@@ -516,8 +516,8 @@
       "colIndex": 3,
       "depthCount": 10,
       "aspect": 0.75,
-      "coverArt": "https://lh3.googleusercontent.com/d/1MA3MUT8ChmI1frezZFWHihAxBEA0Xw-e",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Bootleg%20Lagu%201",
+      "coverArt": "https://lh3.googleusercontent.com/d/1kHMmPjodYtsod6ILNNPpsvtjLhxvruHd",
+      "downloadUrl": "https://drive.google.com/file/d/1hvuH3QwibzmT2gZ7kiM0z5RB0L4e7wV6/view?usp=drivesdk",
       "isRackProduct": true
     },
     {
@@ -528,16 +528,8 @@
       "article": "",
       "tracks": [
         {
-          "label": "fiveteengroup - Lagu 1",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%201"
-        },
-        {
-          "label": "fiveteengroup - Lagu 2",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%202"
-        },
-        {
-          "label": "fiveteengroup - Lagu 3",
-          "url": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%203"
+          "label": "Kamu Hoaxxx",
+          "url": "https://drive.google.com/file/d/1b_pOd1TWtuRpn-GrAbbbb8bkLfCbUwnj/view?usp=drivesdk"
         }
       ],
       "rackIndex": 2,
@@ -546,7 +538,7 @@
       "depthCount": 10,
       "aspect": 0.75,
       "coverArt": "https://lh3.googleusercontent.com/d/1gROTDwe0o9vVfoWt_5ceIVXb1dwM2bpz",
-      "downloadUrl": "https://drive.google.com/drive/search?q=Indobeat%20Breakfunk%20Lagu%201",
+      "downloadUrl": "https://drive.google.com/file/d/1b_pOd1TWtuRpn-GrAbbbb8bkLfCbUwnj/view?usp=drivesdk",
       "isRackProduct": true
     }
   ]
