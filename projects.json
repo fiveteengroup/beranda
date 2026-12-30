@@ -16,7 +16,7 @@
       "rack-1": true,
       "rack-2": false
     },
-    "updatedAt": "2026-12-30T01:20:50.697Z"
+    "updatedAt": "2026-12-30T01:23:13.050Z"
   },
   "products": [
     {
@@ -54,6 +54,18 @@
         {
           "label": "You Got  Me Honey In The Morning",
           "url": "https://drive.google.com/file/d/1uElpOO7LlKN7XurEMtmXHctzxR3scWgx/view?usp=drivesdk"
+        },
+        {
+          "label": "Visi Foya Misi Foya",
+          "url": "https://drive.google.com/file/d/1RsSJNsx9apMhcTZibIkNqvG-dNDJjdzF/view?usp=drivesdk"
+        },
+        {
+          "label": "Aku Lagi Goyang",
+          "url": "https://drive.google.com/file/d/1MKldmAJWVAyAWdaTmZ2IYCU0jVExKUuK/view?usp=drivesdk"
+        },
+        {
+          "label": "Make It Bundem",
+          "url": "https://drive.google.com/file/d/1Tv7V9J4otnzMQpnnjtNAOdbLecnjIojb/view?usp=drivesdk"
         }
       ],
       "rackIndex": 0,
